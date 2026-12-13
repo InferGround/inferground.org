@@ -7,6 +7,15 @@ InferGround repository (release 2026.12.14, 8x NVIDIA B200).
 SITE_URL = "https://inferground.org"
 GITHUB_REPO = "https://github.com/InferGround/inferground"
 CONTACT_EMAIL = "jansonwon@gmail.com"
+DEVICE_ISSUE_URL = (
+    f"{GITHUB_REPO}/issues/new"
+    "?title=Call+for+Devices%3A+%5BDevice+Model%5D"
+    "&body=Device+model%2C+devices+per+node%2C+interconnect%3A%0A"
+    "Vendor+software+stack+%26+version%3A%0A"
+    "Target+models%3A%0A"
+    "Test+access+you+can+offer%3A"
+)
+DEVICE_MAILTO_URL = f"mailto:{CONTACT_EMAIL}?subject=InferGround%20Call%20for%20Devices"
 RELEASE_VERSION = "2026.12.14"
 FIRST_RELEASE = "2026.12.7"
 
@@ -174,6 +183,7 @@ COPY = {
         "site_desc": "An LLM and video inference engine written in Rust and CUDA for single-node NVIDIA Blackwell servers. One model, one device, one codebase.",
         "nav": {
             "home": "Overview",
+            "devices": "Call for Devices",
             "benchmarks": "Benchmarks",
             "architecture": "Architecture",
             "models": "Models",
@@ -181,26 +191,61 @@ COPY = {
             "github": "GitHub",
         },
         "hero": {
-            "badge": f"RELEASE {RELEASE_VERSION} · 8× NVIDIA B200 · RUST + CUDA · APACHE 2.0",
+            "badge": f"RELEASE {RELEASE_VERSION} · 8× NVIDIA B200 · SEEKING TEST HARDWARE · APACHE 2.0",
             "title_line1": "Exploring the physical",
             "title_line2": "limits of inference.",
             "subtitle": (
                 "InferGround is an open-source inference engine written in Rust and CUDA for single-node "
-                "NVIDIA Blackwell servers. Every model × device combination is its own codebase, compiled "
-                "into a single zero-flag binary with no Python runtime."
+                "data-centre servers. Every model × device combination is its own codebase, compiled into "
+                "a single zero-flag binary—and we are actively seeking new accelerator hardware to push to its physical limit."
             ),
+            "cta_devices": "Call for Devices",
             "cta_blog": "Read the Blog",
             "cta_quickstart": "Quick Start",
-            "cta_github": "View on GitHub",
+            "cta_github": "GitHub",
             "metrics": [
                 {"value": "O(1)", "label": "Optimization regression scope"},
                 {"value": "24,255", "unit": "tok/s", "label": "DeepSeek-V4.1-Flash on 8× B200"},
-                {"value": "1 Binary", "label": "Rust + CUDA, no Python runtime"},
-                {"value": "5 Models", "label": "4 LLMs + MiniMax-H3 video/audio"},
+                {"value": "1 Binary", "label": "Rust + native stack, no Python"},
+                {"value": "Open Call", "label": "Seeking new accelerators to benchmark"},
             ],
         },
+        "call_devices": {
+            "eyebrow": "01 / CALL FOR TEST HARDWARE",
+            "badge": "ACTIVELY SEEKING ACCELERATORS",
+            "title": "Have a data-centre accelerator? Let’s take it to its physical limit.",
+            "subtitle": (
+                "First releases run on 8× NVIDIA B200, but InferGround’s device-free Rust serving layer is built "
+                "for any data-centre chip. If you are a hardware vendor, cloud provider, or cluster operator with "
+                "GPUs, NPUs, or ASICs InferGround does not yet support, we want to work with you."
+            ),
+            "pillars": [
+                {
+                    "title": "Vendor-native stack only",
+                    "body": "No third-party inference framework or Python runtime to port—only your runtime, kernel compiler, and collectives.",
+                },
+                {
+                    "title": "Zero-boilerplate serving layer",
+                    "body": "Inherit OpenAI/Anthropic APIs, structured output, 3-tier KV cache, and the full testkit suite out of the box.",
+                },
+                {
+                    "title": "Same transparent yardstick",
+                    "body": "We optimize side by side and publish reproducible throughput alongside attainable and theoretical hardware bounds.",
+                },
+            ],
+            "checklist_title": "WHAT TO INCLUDE WHEN REACHING OUT",
+            "checklist": [
+                {"num": "01", "label": "Hardware spec", "detail": "Device model, accelerators per node, and interconnect topology"},
+                {"num": "02", "label": "Software stack", "detail": "Vendor driver, runtime, kernel compiler, and collective library versions"},
+                {"num": "03", "label": "Target models", "detail": "Which LLMs or multimodal/video models you want to serve and benchmark"},
+                {"num": "04", "label": "Test access", "detail": "Remote machine access, SSH sandbox, or dedicated evaluation window"},
+            ],
+            "nda_note": "Testing unreleased silicon or prefer private coordination? Email us directly—no public issue required.",
+            "cta_email": f"Email {CONTACT_EMAIL}",
+            "cta_issue": "Open Device Issue on GitHub",
+        },
         "bounds": {
-            "eyebrow": "01 / DISTANCE TO THE PHYSICAL LIMIT",
+            "eyebrow": "02 / DISTANCE TO THE PHYSICAL LIMIT",
             "title": "How far from the bound",
             "subtitle": (
                 "We care less about “how much faster than last time” and more about how far each model sits "
@@ -242,7 +287,7 @@ COPY = {
             "video_link": "Read MiniMax-H3 performance report",
         },
         "arch": {
-            "eyebrow": "02 / ARCHITECTURE",
+            "eyebrow": "03 / ARCHITECTURE",
             "title": "One model, one device, one codebase",
             "subtitle": (
                 "General frameworks accumulate shared abstractions whose regression surface grows as O(N). "
@@ -294,7 +339,7 @@ COPY = {
             ],
         },
         "models": {
-            "eyebrow": "03 / VALIDATED MATRIX",
+            "eyebrow": "04 / VALIDATED MATRIX",
             "title": "Supported models on 8× NVIDIA B200",
             "subtitle": "Every release on main passes the full GPU testkit (API, correctness, accuracy, stability, and official throughput) on 8× B200 before publication.",
             "th_model": "Model",
@@ -307,7 +352,7 @@ COPY = {
             "perf": "Perf",
         },
         "quickstart": {
-            "eyebrow": "04 / QUICK START",
+            "eyebrow": "05 / QUICK START",
             "title": "Build once. Serve with zero tuning flags.",
             "subtitle": "Compile a specialized binary for your model and hardware profile, then launch an OpenAI- and Anthropic-compatible server directly.",
             "code_comment_1": "# 1. Build for one model and one hardware profile (CUDA 13.0, Rust 1.98.1)",
@@ -322,23 +367,22 @@ COPY = {
             ],
         },
         "blog_section": {
-            "eyebrow": "05 / ENGINEERING BLOG",
+            "eyebrow": "06 / ENGINEERING BLOG",
             "title": "Latest notes from the limit",
             "subtitle": "Release deep dives, kernel and scheduler trade-offs, hardware roofline measurements, and honest post-mortems on what did and did not make the default build.",
             "view_all": "All posts",
             "read_more": "Read post",
         },
         "community": {
-            "eyebrow": "06 / EXPLORE WITH US",
-            "title": "Use InferGround as your baseline—or bring a new device.",
+            "eyebrow": "07 / OPEN SOURCE & CONTRIBUTING",
+            "title": "Use InferGround as your baseline—and build with us.",
             "subtitle": (
-                "InferGround is Apache 2.0 licensed. Have a data-centre accelerator not yet supported? "
-                "Open an issue with your device specs, vendor software stack, and target models—or reach out by email—and we will work "
-                "with you to push it toward its physical bound using the same transparent yardstick."
+                "InferGround is Apache 2.0 licensed. Every release on main is validated on real hardware via testkit. "
+                "Fork a model × device directory to push kernels further, or reach out to collaborate on new hardware."
             ),
-            "cta_devices": "Call for Devices (Open Issue)",
+            "cta_devices": "Submit Test Hardware",
             "cta_contrib": "Contributing Guide",
-            "cta_email": "Contact via Email",
+            "cta_email": "Email Us",
         },
         "blog_page": {
             "title": "Blog — InferGround",
@@ -383,6 +427,7 @@ COPY = {
         "site_desc": "用 Rust 和 CUDA 编写的开源推理引擎，面向单机 NVIDIA Blackwell 服务器。一个模型、一种设备、一套代码。",
         "nav": {
             "home": "概览",
+            "devices": "征集测试硬件",
             "benchmarks": "性能边界",
             "architecture": "架构设计",
             "models": "模型矩阵",
@@ -390,25 +435,59 @@ COPY = {
             "github": "GitHub",
         },
         "hero": {
-            "badge": f"版本 {RELEASE_VERSION} · 8× NVIDIA B200 · RUST + CUDA · APACHE 2.0",
+            "badge": f"版本 {RELEASE_VERSION} · 8× NVIDIA B200 · 长期征集测试硬件 · APACHE 2.0",
             "title_line1": "探索推理的",
             "title_line2": "物理极限。",
             "subtitle": (
-                "InferGround 是一个用 Rust 和 CUDA 编写的开源推理引擎，面向单机 NVIDIA Blackwell 服务器。"
-                "每一版模型在每一种设备上都是独立的代码库，编译为单个零调优参数的二进制文件，运行时不启动 Python 解释器。"
+                "InferGround 是一个用 Rust 和 CUDA 编写的开源推理引擎，面向数据中心单机服务器。"
+                "每一版模型在每一种设备上都是独立代码库，编译为单个零调优参数的二进制文件——我们正在长期征集各类加速硬件，共同探索其推理物理极限。"
             ),
+            "cta_devices": "提供测试硬件",
             "cta_blog": "阅读工程博客",
             "cta_quickstart": "快速开始",
-            "cta_github": "访问 GitHub",
+            "cta_github": "GitHub",
             "metrics": [
                 {"value": "O(1)", "label": "每次优化的回归影响范围"},
                 {"value": "24,255", "unit": "tok/s", "label": "DeepSeek-V4.1-Flash · 8× B200"},
-                {"value": "单二进制", "label": "Rust + CUDA，无 Python 运行时"},
-                {"value": "5 个模型", "label": "4 个语言模型 + MiniMax-H3 视频"},
+                {"value": "单二进制", "label": "Rust + 原生栈，无 Python 运行时"},
+                {"value": "硬件征集中", "label": "欢迎提供 GPU / NPU / ASIC 测机"},
             ],
         },
+        "call_devices": {
+            "eyebrow": "01 / 征集测试硬件 · CALL FOR DEVICES",
+            "badge": "长期征集数据中心加速卡与测试机",
+            "title": "拥有尚未支持的加速硬件？欢迎提供测试环境，我们一起把它推向物理极限。",
+            "subtitle": (
+                "首版运行在 8× NVIDIA B200，但 InferGround 的零设备代码 Rust 服务层从第一天起就为所有数据中心芯片设计。"
+                "如果你是芯片厂商、云厂商或算力集群团队，拥有尚未适配的 GPU、NPU 或专用加速卡，欢迎与我们合作适配与压测。"
+            ),
+            "pillars": [
+                {
+                    "title": "只依赖厂商原生软件栈",
+                    "body": "无需先移植第三方框架或 Python 运行时，只需提供运行时、构建期内核编译器与集合通信库即可接入。",
+                },
+                {
+                    "title": "整套服务层与测试套件现成可用",
+                    "body": "直接复用 OpenAI / Anthropic 协议、结构化输出、三级 KV 缓存与完整 testkit 黑盒验证体系。",
+                },
+                {
+                    "title": "用同一把物理标尺公开实测",
+                    "body": "与你的团队联合把硬件性能推到极限，并按统一方法报告实测吞吐与可达/理论上界的距离。",
+                },
+            ],
+            "checklist_title": "联系我们时，请附上以下信息",
+            "checklist": [
+                {"num": "01", "label": "硬件规格", "detail": "设备型号、单机卡数及卡间互联拓扑（如 NVLink / HCCS / RoCE / PCIe）"},
+                {"num": "02", "label": "软件栈版本", "detail": "驱动、设备运行时、内核编译器及集合通信库的版本信息"},
+                {"num": "03", "label": "目标模型", "detail": "希望在该设备上重点适配、调优与基准测试的模型清单"},
+                {"num": "04", "label": "测试方式", "detail": "可提供的远程测机权限、SSH 环境或阶段性评估窗口"},
+            ],
+            "nda_note": "涉及未发布芯片或需要私下沟通？可直接发送邮件联系，无需在公开 Issue 中披露细节。",
+            "cta_email": f"发送邮件至 {CONTACT_EMAIL}",
+            "cta_issue": "在 GitHub 提交硬件征集 Issue",
+        },
         "bounds": {
-            "eyebrow": "01 / 离物理极限还有多远",
+            "eyebrow": "02 / 离物理极限还有多远",
             "title": "实测吞吐与两道上界",
             "subtitle": (
                 "我们关心的不只是“比上一版快多少”，而是“离可达上界和芯片理论上界还有多远，究竟卡在哪一项物理资源上”。"
@@ -449,7 +528,7 @@ COPY = {
             "video_link": "查看 MiniMax-H3 完整性能报告",
         },
         "arch": {
-            "eyebrow": "02 / 架构设计",
+            "eyebrow": "03 / 架构设计",
             "title": "一个模型、一种设备、一套代码",
             "subtitle": (
                 "通用框架的共享抽象层会让每次优化的回归代价呈 O(N) 增长。"
@@ -501,7 +580,7 @@ COPY = {
             ],
         },
         "models": {
-            "eyebrow": "03 / 验证范围",
+            "eyebrow": "04 / 验证范围",
             "title": "8× NVIDIA B200 支持的模型矩阵",
             "subtitle": "main 分支上的每一个发布版本都在 8× B200 上通过了完整的 testkit 验证（API、正确性、精度、稳定性与官方吞吐）。",
             "th_model": "模型",
@@ -514,7 +593,7 @@ COPY = {
             "perf": "性能",
         },
         "quickstart": {
-            "eyebrow": "04 / 快速开始",
+            "eyebrow": "05 / 快速开始",
             "title": "一次构建，零调优参数直接上线。",
             "subtitle": "针对目标模型与硬件配置编译出专用二进制，官方服务配置已内置其中，直接启动兼容 OpenAI 与 Anthropic 协议的服务。",
             "code_comment_1": "# 1. 为指定模型与硬件配置构建（CUDA 13.0，Rust 1.98.1）",
@@ -529,20 +608,20 @@ COPY = {
             ],
         },
         "blog_section": {
-            "eyebrow": "05 / 工程博客",
+            "eyebrow": "06 / 工程博客",
             "title": "来自性能边界的最新记录",
             "subtitle": "版本发布拆解、内核与调度器权衡、硬件 Roofline 测量，以及关于“哪些优化最终没有默认开启”的坦诚工程复盘。",
             "view_all": "查看全部文章",
             "read_more": "阅读全文",
         },
         "community": {
-            "eyebrow": "06 / 一起探索",
-            "title": "以 InferGround 为基线，或带来你的新硬件。",
+            "eyebrow": "07 / 开源共建",
+            "title": "以 InferGround 为基线，与我们一起探索极限。",
             "subtitle": (
-                "InferGround 以 Apache 2.0 协议开源。如果你有尚未支持的数据中心加速设备，"
-                "欢迎提交 Issue 或通过邮件联系我们，说明设备型号、厂商软件栈与目标模型——我们愿意与你一起，用同一把尺子把它推向物理极限。"
+                "InferGround 以 Apache 2.0 协议开源，main 上每个发布版均通过真实硬件 testkit 全量验证。"
+                "欢迎基于独立模型 × 设备目录继续优化，或直接联系我们开展新硬件适配合作。"
             ),
-            "cta_devices": "硬件合作入口（提交 Issue）",
+            "cta_devices": "提供测试硬件",
             "cta_contrib": "贡献指南",
             "cta_email": "邮件联系",
         },

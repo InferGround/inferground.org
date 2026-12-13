@@ -28,6 +28,8 @@ from site_data import (  # noqa: E402
     BOUNDS_DATA,
     CONTACT_EMAIL,
     COPY,
+    DEVICE_ISSUE_URL,
+    DEVICE_MAILTO_URL,
     GITHUB_REPO,
     MODELS_MATRIX,
     RELEASE_VERSION,
@@ -212,6 +214,7 @@ def render_shell(
       </a>
 
       <nav class="site-nav" aria-label="Primary">
+        <a href="{home_href}#call-for-devices" class="nav-link nav-cta mono">{c['nav']['devices']}</a>
         <a href="{home_href}#benchmarks" class="nav-link">{c['nav']['benchmarks']}</a>
         <a href="{home_href}#architecture" class="nav-link">{c['nav']['architecture']}</a>
         <a href="{home_href}#models" class="nav-link">{c['nav']['models']}</a>
@@ -237,6 +240,7 @@ def render_shell(
       </div>
     </div>
     <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="{home_href}#call-for-devices" class="accent-text strong">{c['nav']['devices']}</a>
       <a href="{home_href}#benchmarks">{c['nav']['benchmarks']}</a>
       <a href="{home_href}#architecture">{c['nav']['architecture']}</a>
       <a href="{home_href}#models">{c['nav']['models']}</a>
@@ -262,6 +266,7 @@ def render_shell(
       </div>
       <div class="footer-col">
         <div class="footer-heading mono">{c['footer']['links_project']}</div>
+        <a href="{home_href}#call-for-devices" class="accent-text">{c['nav']['devices']}</a>
         <a href="{home_href}#benchmarks">{c['nav']['benchmarks']}</a>
         <a href="{home_href}#architecture">{c['nav']['architecture']}</a>
         <a href="{home_href}#models">{c['nav']['models']}</a>
@@ -441,6 +446,24 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
             </article>"""
         )
 
+    cd_pillars_html = "".join(
+        f"""<div class="device-pillar">
+          <h3>{p['title']}</h3>
+          <p>{p['body']}</p>
+        </div>"""
+        for p in c["call_devices"]["pillars"]
+    )
+    cd_checklist_html = "".join(
+        f"""<li class="device-check-item">
+          <span class="device-check-num mono">{item['num']}</span>
+          <div>
+            <div class="strong">{item['label']}</div>
+            <div class="small muted">{item['detail']}</div>
+          </div>
+        </li>"""
+        for item in c["call_devices"]["checklist"]
+    )
+
     body = f"""
     <section class="hero">
       <div class="container">
@@ -454,12 +477,45 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
         </h1>
         <p class="hero-subtitle">{c['hero']['subtitle']}</p>
         <div class="hero-actions">
-          <a href="{blog_href}" class="btn btn-primary">{c['hero']['cta_blog']} →</a>
-          <a href="#quickstart" class="btn btn-secondary">{c['hero']['cta_quickstart']}</a>
+          <a href="#call-for-devices" class="btn btn-primary">{c['hero']['cta_devices']} →</a>
+          <a href="{blog_href}" class="btn btn-secondary">{c['hero']['cta_blog']}</a>
+          <a href="#quickstart" class="btn btn-ghost">{c['hero']['cta_quickstart']}</a>
           <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{c['hero']['cta_github']} ↗</a>
         </div>
         <div class="metrics-strip">
           {hero_metrics_html}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-featured" id="call-for-devices">
+      <div class="container">
+        <div class="device-call-card">
+          <div class="device-call-main">
+            <div class="device-call-top">
+              <span class="eyebrow mono">{c['call_devices']['eyebrow']}</span>
+              <span class="device-pill mono"><span class="status-dot" aria-hidden="true"></span>{c['call_devices']['badge']}</span>
+            </div>
+            <h2>{c['call_devices']['title']}</h2>
+            <p class="section-sub">{c['call_devices']['subtitle']}</p>
+
+            <div class="device-pillars">
+              {cd_pillars_html}
+            </div>
+
+            <div class="device-call-actions">
+              <a href="{DEVICE_MAILTO_URL}" class="btn btn-primary">{c['call_devices']['cta_email']}</a>
+              <a href="{DEVICE_ISSUE_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">{c['call_devices']['cta_issue']} ↗</a>
+            </div>
+            <p class="small muted device-nda-note">{c['call_devices']['nda_note']}</p>
+          </div>
+
+          <aside class="device-call-aside">
+            <div class="device-aside-title mono">{c['call_devices']['checklist_title']}</div>
+            <ol class="device-checklist">
+              {cd_checklist_html}
+            </ol>
+          </aside>
         </div>
       </div>
     </section>
@@ -685,9 +741,9 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
             <p class="section-sub">{c['community']['subtitle']}</p>
           </div>
           <div class="cta-actions">
-            <a href="{GITHUB_REPO}/issues" target="_blank" rel="noopener noreferrer" class="btn btn-primary">{c['community']['cta_devices']} ↗</a>
+            <a href="#call-for-devices" class="btn btn-primary">{c['community']['cta_devices']} ↑</a>
             <a href="{GITHUB_REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">{c['community']['cta_contrib']} ↗</a>
-            <a href="mailto:{CONTACT_EMAIL}" class="btn btn-ghost mono">{c['community']['cta_email']}: {CONTACT_EMAIL}</a>
+            <a href="{DEVICE_MAILTO_URL}" class="btn btn-ghost mono">{c['community']['cta_email']}: {CONTACT_EMAIL}</a>
           </div>
         </div>
       </div>
