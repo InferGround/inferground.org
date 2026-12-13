@@ -6,6 +6,7 @@ InferGround repository (release 2026.12.14, 8x NVIDIA B200).
 
 SITE_URL = "https://inferground.org"
 GITHUB_REPO = "https://github.com/InferGround/inferground"
+CONTACT_EMAIL = "jansonwon@gmail.com"
 RELEASE_VERSION = "2026.12.14"
 FIRST_RELEASE = "2026.12.7"
 
@@ -332,11 +333,12 @@ COPY = {
             "title": "Use InferGround as your baseline—or bring a new device.",
             "subtitle": (
                 "InferGround is Apache 2.0 licensed. Have a data-centre accelerator not yet supported? "
-                "Open an issue with your device specs, vendor software stack, and target models—we will work "
+                "Open an issue with your device specs, vendor software stack, and target models—or reach out by email—and we will work "
                 "with you to push it toward its physical bound using the same transparent yardstick."
             ),
             "cta_devices": "Call for Devices (Open Issue)",
             "cta_contrib": "Contributing Guide",
+            "cta_email": "Contact via Email",
         },
         "blog_page": {
             "title": "Blog — InferGround",
@@ -356,6 +358,7 @@ COPY = {
         "footer": {
             "tagline": "Exploring the physical limits of inference.",
             "license": "Apache License 2.0 · Open Source",
+            "contact_label": "Contact",
             "links_project": "Project",
             "links_resources": "Resources",
             "docs": "Documentation",
@@ -537,10 +540,11 @@ COPY = {
             "title": "以 InferGround 为基线，或带来你的新硬件。",
             "subtitle": (
                 "InferGround 以 Apache 2.0 协议开源。如果你有尚未支持的数据中心加速设备，"
-                "欢迎提交 Issue 说明设备型号、厂商软件栈与目标模型——我们愿意与你一起，用同一把尺子把它推向物理极限。"
+                "欢迎提交 Issue 或通过邮件联系我们，说明设备型号、厂商软件栈与目标模型——我们愿意与你一起，用同一把尺子把它推向物理极限。"
             ),
             "cta_devices": "硬件合作入口（提交 Issue）",
             "cta_contrib": "贡献指南",
+            "cta_email": "邮件联系",
         },
         "blog_page": {
             "title": "工程博客 — InferGround",
@@ -560,6 +564,7 @@ COPY = {
         "footer": {
             "tagline": "探索推理的物理极限。",
             "license": "Apache License 2.0 · 开源项目",
+            "contact_label": "联系邮箱",
             "links_project": "项目",
             "links_resources": "资源",
             "docs": "技术文档",

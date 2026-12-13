@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from md import ParsedDoc, parse_markdown  # noqa: E402
 from site_data import (  # noqa: E402
     BOUNDS_DATA,
+    CONTACT_EMAIL,
     COPY,
     GITHUB_REPO,
     MODELS_MATRIX,
@@ -257,6 +258,7 @@ def render_shell(
         </div>
         <p class="muted">{c['footer']['tagline']}</p>
         <p class="mono small muted">{c['footer']['license']}</p>
+        <p class="mono small muted">{c['footer']['contact_label']}: <a class="accent-text" href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p>
       </div>
       <div class="footer-col">
         <div class="footer-heading mono">{c['footer']['links_project']}</div>
@@ -685,6 +687,7 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
           <div class="cta-actions">
             <a href="{GITHUB_REPO}/issues" target="_blank" rel="noopener noreferrer" class="btn btn-primary">{c['community']['cta_devices']} ↗</a>
             <a href="{GITHUB_REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">{c['community']['cta_contrib']} ↗</a>
+            <a href="mailto:{CONTACT_EMAIL}" class="btn btn-ghost mono">{c['community']['cta_email']}: {CONTACT_EMAIL}</a>
           </div>
         </div>
       </div>
