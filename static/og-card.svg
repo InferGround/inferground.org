@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0b0e13"/>
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#18202d" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <rect x="80" y="84" width="380" height="36" rx="18" fill="#141923" stroke="#2d3a4f"/>
+  <circle cx="104" cy="102" r="5" fill="#2dd4bf"/>
+  <text x="122" y="108" fill="#c8d2df" font-family="monospace" font-size="16">INFERGROUND.ORG · RUST + CUDA</text>
+  <text x="80" y="235" fill="#eef2f7" font-family="system-ui, sans-serif" font-size="72" font-weight="700">InferGround</text>
+  <text x="80" y="315" fill="#ff7847" font-family="system-ui, sans-serif" font-size="44" font-weight="600">Exploring the physical limits of inference.</text>
+  <text x="80" y="385" fill="#8b98ab" font-family="system-ui, sans-serif" font-size="26">One model, one device, one codebase. O(1) optimization on 8× NVIDIA B200.</text>
+  <rect x="80" y="470" width="1040" height="86" rx="8" fill="#141923" stroke="#232c3b"/>
+  <text x="112" y="510" fill="#eef2f7" font-family="monospace" font-size="24" font-weight="600">24,255 tok/s</text>
+  <text x="112" y="538" fill="#8b98ab" font-family="monospace" font-size="14">DeepSeek-V4.1-Flash</text>
+  <text x="412" y="510" fill="#eef2f7" font-family="monospace" font-size="24" font-weight="600">8,558 tok/s</text>
+  <text x="412" y="538" fill="#8b98ab" font-family="monospace" font-size="14">GLM-5.3 (+17.2%)</text>
+  <text x="702" y="510" fill="#eef2f7" font-family="monospace" font-size="24" font-weight="600">8,494 tok/s</text>
+  <text x="702" y="538" fill="#8b98ab" font-family="monospace" font-size="14">DeepSeek-V4-Pro (95–99% bound)</text>
+</svg>

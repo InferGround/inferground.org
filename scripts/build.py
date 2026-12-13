@@ -1,0 +1,1023 @@
+#!/usr/bin/env python3
+"""Static site generator for inferground.org.
+
+Zero external dependencies (Python 3.8+ standard library only).
+Usage:
+    python3 scripts/build.py
+    python3 scripts/build.py --output dist
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import re
+import shutil
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, List, Optional
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from md import ParsedDoc, parse_markdown  # noqa: E402
+from site_data import (  # noqa: E402
+    BOUNDS_DATA,
+    COPY,
+    GITHUB_REPO,
+    MODELS_MATRIX,
+    RELEASE_VERSION,
+    SITE_URL,
+)
+
+
+@dataclass
+class Post:
+    slug: str
+    lang: str
+    title: str
+    date: str
+    author: str
+    tags: List[str]
+    summary: str
+    translation: Optional[str]
+    featured: bool
+    doc: ParsedDoc
+
+    @property
+    def url(self) -> str:
+        prefix = "/zh" if self.lang == "zh" else ""
+        return f"{prefix}/blog/{self.slug}/"
+
+    @property
+    def abs_url(self) -> str:
+        return f"{SITE_URL}{self.url}"
+
+
+def load_posts(content_dir: Path, lang: str) -> List[Post]:
+    lang_dir = content_dir / "blog" / lang
+    if not lang_dir.exists():
+        return []
+
+    posts: List[Post] = []
+    for path in sorted(lang_dir.glob("*.md")):
+        raw = path.read_text(encoding="utf-8")
+        doc = parse_markdown(raw)
+        meta = doc.meta
+        if meta.get("draft") is True:
+            continue
+
+        # Default slug strips leading YYYY-MM-DD- from filename if present
+        default_slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
+        slug = str(meta.get("slug") or default_slug).strip()
+        title = str(meta.get("title") or slug).strip()
+        date = str(meta.get("date") or "2026-12-14").strip()
+        author = str(meta.get("author") or "InferGround Team").strip()
+        raw_tags = meta.get("tags") or []
+        tags = [str(t).strip() for t in raw_tags] if isinstance(raw_tags, list) else []
+        summary = str(meta.get("summary") or "").strip()
+        translation = str(meta.get("translation")).strip() if meta.get("translation") else None
+        featured = bool(meta.get("featured", False))
+
+        posts.append(
+            Post(
+                slug=slug,
+                lang=lang,
+                title=title,
+                date=date,
+                author=author,
+                tags=tags,
+                summary=summary,
+                translation=translation,
+                featured=featured,
+                doc=doc,
+            )
+        )
+
+    posts.sort(key=lambda p: (p.date, p.slug), reverse=True)
+    return posts
+
+
+def format_date(date_str: str, lang: str) -> str:
+    try:
+        d = dt.date.fromisoformat(date_str)
+    except ValueError:
+        return date_str
+    if lang == "zh":
+        return f"{d.year} 年 {d.month} 月 {d.day} 日"
+    return d.strftime("%b %d, %Y")
+
+
+def rfc822_date(date_str: str) -> str:
+    try:
+        d = dt.datetime.fromisoformat(date_str).replace(tzinfo=dt.timezone.utc)
+    except ValueError:
+        d = dt.datetime(2026, 12, 14, tzinfo=dt.timezone.utc)
+    return d.strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+
+def render_shell(
+    *,
+    lang: str,
+    title: str,
+    description: str,
+    canonical_path: str,
+    alt_path: str,
+    active_nav: str,
+    body_html: str,
+    has_math: bool = False,
+    og_type: str = "website",
+) -> str:
+    c = COPY[lang]
+    prefix = "/zh" if lang == "zh" else ""
+    home_href = f"{prefix}/" if prefix else "/"
+    blog_href = f"{prefix}/blog/"
+    rss_href = f"{prefix}/rss.xml"
+    canonical_url = f"{SITE_URL}{canonical_path}"
+    alt_url = f"{SITE_URL}{alt_path}"
+    en_href = canonical_path if lang == "en" else alt_path
+    zh_href = canonical_path if lang == "zh" else alt_path
+
+    katex_head = ""
+    if has_math:
+        katex_head = """
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+      onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>"""
+
+    return f"""<!DOCTYPE html>
+<html lang="{c['lang_code']}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(description)}">
+  <link rel="canonical" href="{canonical_url}">
+  <link rel="alternate" hreflang="en" href="{SITE_URL}{en_href}">
+  <link rel="alternate" hreflang="zh-CN" href="{SITE_URL}{zh_href}">
+  <link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_href}">
+  <link rel="alternate" type="application/rss+xml" title="InferGround Blog ({c['lang_name']})" href="{rss_href}">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta property="og:type" content="{og_type}">
+  <meta property="og:site_name" content="InferGround">
+  <meta property="og:title" content="{html.escape(title)}">
+  <meta property="og:description" content="{html.escape(description)}">
+  <meta property="og:url" content="{canonical_url}">
+  <meta property="og:image" content="{SITE_URL}/assets/og-card.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(title)}">
+  <meta name="twitter:description" content="{html.escape(description)}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script>
+    (function() {{
+      var stored = localStorage.getItem('ig-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = stored || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    }})();
+  </script>{katex_head}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{home_href}" aria-label="InferGround Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="3" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M6.5 16.5L10.5 7.5H13.5L17.5 16.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"/>
+            <line x1="6" y1="16.5" x2="18" y2="16.5" stroke="var(--accent)" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="brand-name">InferGround</span>
+        <span class="brand-ver mono">v{RELEASE_VERSION}</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="{home_href}#benchmarks" class="nav-link">{c['nav']['benchmarks']}</a>
+        <a href="{home_href}#architecture" class="nav-link">{c['nav']['architecture']}</a>
+        <a href="{home_href}#models" class="nav-link">{c['nav']['models']}</a>
+        <a href="{blog_href}" class="nav-link{' is-active' if active_nav == 'blog' else ''}">{c['nav']['blog']}</a>
+        <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="nav-link nav-ext">{c['nav']['github']} <span aria-hidden="true">↗</span></a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="pill-btn mono" href="{alt_path}" title="Switch language">{c['alt_lang_label']}</a>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn nav-burger" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="{home_href}#benchmarks">{c['nav']['benchmarks']}</a>
+      <a href="{home_href}#architecture">{c['nav']['architecture']}</a>
+      <a href="{home_href}#models">{c['nav']['models']}</a>
+      <a href="{blog_href}">{c['nav']['blog']}</a>
+      <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer">{c['nav']['github']} ↗</a>
+    </div>
+  </header>
+
+  <main>
+{body_html}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <span class="brand-name">InferGround</span>
+          <span class="brand-ver mono">inferground.org</span>
+        </div>
+        <p class="muted">{c['footer']['tagline']}</p>
+        <p class="mono small muted">{c['footer']['license']}</p>
+      </div>
+      <div class="footer-col">
+        <div class="footer-heading mono">{c['footer']['links_project']}</div>
+        <a href="{home_href}#benchmarks">{c['nav']['benchmarks']}</a>
+        <a href="{home_href}#architecture">{c['nav']['architecture']}</a>
+        <a href="{home_href}#models">{c['nav']['models']}</a>
+        <a href="{blog_href}">{c['nav']['blog']}</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-heading mono">{c['footer']['links_resources']}</div>
+        <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="{GITHUB_REPO}/blob/main/docs/en/architecture.md" target="_blank" rel="noopener noreferrer">{c['footer']['docs']} ↗</a>
+        <a href="{GITHUB_REPO}/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">{c['footer']['changelog']} ↗</a>
+        <a href="{GITHUB_REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">{c['footer']['contributing']} ↗</a>
+        <a href="{rss_href}">{c['footer']['rss']}</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
+"""
+
+
+def render_homepage(lang: str, posts: List[Post]) -> str:
+    c = COPY[lang]
+    prefix = "/zh" if lang == "zh" else ""
+    blog_href = f"{prefix}/blog/"
+    alt_path = "/zh/" if lang == "en" else "/"
+
+    # Hero metrics strip
+    hero_metrics_html = "".join(
+        f"""<div class="metric-cell">
+          <div class="metric-value mono">{m['value']}{f'<span class="metric-unit">{m["unit"]}</span>' if m.get('unit') else ''}</div>
+          <div class="metric-label">{m['label']}</div>
+        </div>"""
+        for m in c["hero"]["metrics"]
+    )
+
+    # Visual bounds bars + table
+    bounds_bars_html = []
+    bounds_rows_html = []
+    peer_cards_html = []
+
+    for row in BOUNDS_DATA:
+        att_text = row["attainable_en"] if lang == "en" else row["attainable_zh"]
+        att_share = row["attainable_share_en"] if lang == "en" else row["attainable_share_zh"]
+        att_marker = ""
+        if row["attainable_bar_pct"] is not None:
+            att_marker = (
+                f'<span class="bound-marker" style="left:{row["attainable_bar_pct"]}%" '
+                f'title="{c["bounds"]["legend_attainable"]}: {att_text} tok/s"></span>'
+            )
+
+        bounds_bars_html.append(
+            f"""<div class="bound-row">
+              <div class="bound-row-head">
+                <div class="bound-model">
+                  <a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer">{row['model']} ↗</a>
+                  <span class="delta-badge mono">{row['delta']}</span>
+                </div>
+                <div class="bound-nums mono">
+                  <span class="num-primary">{row['curr_tps']:,}</span>
+                  <span class="muted">/ {row['theoretical_tps']:,} tok/s ({row['measured_pct_of_theory']}%)</span>
+                </div>
+              </div>
+              <div class="bound-track" role="img" aria-label="{row['model']}: {row['curr_tps']:,} of {row['theoretical_tps']:,} tok/s theoretical bound">
+                <div class="bound-fill-curr" style="width:{row['measured_pct_of_theory']}%"></div>
+                <div class="bound-fill-prev" style="width:{row['prev_pct_of_theory']}%"></div>
+                {att_marker}
+              </div>
+              <div class="bound-meta mono small muted">
+                <span>{c['bounds']['th_attainable']}: {att_text}{f' ({att_share})' if att_share != '—' else ''}</span>
+                <span>Node {row['node']}</span>
+              </div>
+            </div>"""
+        )
+
+        bounds_rows_html.append(
+            f"""<tr>
+              <td><a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer" class="table-link">{row['model']}</a></td>
+              <td class="num mono">{row['prev_tps']:,}</td>
+              <td class="num mono strong">{row['curr_tps']:,}</td>
+              <td class="num mono delta-text">{row['delta']}</td>
+              <td class="num mono">{att_text}</td>
+              <td class="num mono muted">{row['theoretical_tps']:,}</td>
+            </tr>"""
+        )
+
+        # Peer comparison card
+        max_tps = max([row["curr_tps"]] + [p["tps"] for p in row["peers"]])
+        peer_bars = [
+            f"""<div class="peer-bar-row is-ig">
+              <div class="peer-bar-label"><span>InferGround {RELEASE_VERSION}</span><span class="mono strong">{row['curr_tps']:,} tok/s</span></div>
+              <div class="peer-track"><div class="peer-fill is-ig" style="width:{round(row['curr_tps']/max_tps*100,1)}%"></div></div>
+            </div>"""
+        ]
+        for p in row["peers"]:
+            peer_bars.append(
+                f"""<div class="peer-bar-row">
+                  <div class="peer-bar-label">
+                    <span>{p['name']}</span>
+                    <span class="mono">{p['tps']:,} tok/s <em class="ratio-pill">{p['ratio']}</em></span>
+                  </div>
+                  <div class="peer-track"><div class="peer-fill" style="width:{round(p['tps']/max_tps*100,1)}%"></div></div>
+                </div>"""
+            )
+        peer_cards_html.append(
+            f"""<div class="peer-card">
+              <div class="peer-card-head">
+                <h3>{row['model']}</h3>
+                <span class="mono small muted">8× B200 · Node {row['node']} · DP8+EP8</span>
+              </div>
+              {''.join(peer_bars)}
+            </div>"""
+        )
+
+    video_stats_html = "".join(
+        f"""<div class="video-stat">
+          <div class="video-stat-val mono">{s['value']}</div>
+          <div class="video-stat-lbl">{s['label']}</div>
+        </div>"""
+        for s in c["bounds"]["video_stats"]
+    )
+
+    bad_points = "".join(f"<li>{pt}</li>" for pt in c["arch"]["compare_bad_points"])
+    good_points = "".join(f"<li>{pt}</li>" for pt in c["arch"]["compare_good_points"])
+
+    walls_html = "".join(
+        f"""<article class="wall-card">
+          <div class="wall-num mono">{w['num']}</div>
+          <h3>{w['title']}</h3>
+          <p>{w['body']}</p>
+        </article>"""
+        for w in c["arch"]["walls"]
+    )
+
+    models_rows_html = []
+    for m in MODELS_MATRIX:
+        mod = m["modality_en"] if lang == "en" else m["modality_zh"]
+        models_rows_html.append(
+            f"""<tr>
+              <td>
+                <div class="strong">{m['name']}</div>
+                <div class="mono small muted">{m['build_cmd']}</div>
+              </td>
+              <td>{mod}</td>
+              <td class="mono">{m['layout']}</td>
+              <td class="mono">{m['context']}</td>
+              <td class="mono">{m['spec_decode']}</td>
+              <td class="mono">
+                <a href="{m['guide_url']}" target="_blank" rel="noopener noreferrer">{c['models']['guide']} ↗</a>
+                <span class="sep">·</span>
+                <a href="{m['perf_url']}" target="_blank" rel="noopener noreferrer">{c['models']['perf']} ↗</a>
+              </td>
+            </tr>"""
+        )
+
+    qs_badges_html = "".join(
+        f'<span class="feature-chip mono">{b}</span>' for b in c["quickstart"]["badges"]
+    )
+
+    # Latest blog posts (up to 3)
+    post_cards_html = []
+    for p in posts[:3]:
+        tags_html = "".join(f'<span class="tag mono">{html.escape(t)}</span>' for t in p.tags[:3])
+        post_cards_html.append(
+            f"""<article class="post-card">
+              <div class="post-card-meta mono small muted">
+                <time datetime="{p.date}">{format_date(p.date, lang)}</time>
+                <span>·</span>
+                <span>{p.doc.reading_minutes} {c['blog_page']['min_read']}</span>
+              </div>
+              <h3 class="post-card-title"><a href="{p.url}">{html.escape(p.title)}</a></h3>
+              <p class="post-card-summary">{html.escape(p.summary)}</p>
+              <div class="post-card-foot">
+                <div class="tag-row">{tags_html}</div>
+                <a class="read-link mono" href="{p.url}">{c['blog_section']['read_more']} →</a>
+              </div>
+            </article>"""
+        )
+
+    body = f"""
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge mono">
+          <span class="status-dot" aria-hidden="true"></span>
+          {c['hero']['badge']}
+        </div>
+        <h1 class="hero-title">
+          {c['hero']['title_line1']}<br>
+          <span class="accent-text">{c['hero']['title_line2']}</span>
+        </h1>
+        <p class="hero-subtitle">{c['hero']['subtitle']}</p>
+        <div class="hero-actions">
+          <a href="{blog_href}" class="btn btn-primary">{c['hero']['cta_blog']} →</a>
+          <a href="#quickstart" class="btn btn-secondary">{c['hero']['cta_quickstart']}</a>
+          <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{c['hero']['cta_github']} ↗</a>
+        </div>
+        <div class="metrics-strip">
+          {hero_metrics_html}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">{c['bounds']['eyebrow']}</div>
+          <h2>{c['bounds']['title']}</h2>
+          <p class="section-sub">{c['bounds']['subtitle']}</p>
+        </div>
+
+        <div class="tabs" data-tabs>
+          <div class="tab-list" role="tablist">
+            <button type="button" class="tab-btn is-active mono" role="tab" aria-selected="true" data-tab="bounds">{c['bounds']['tab_bounds']}</button>
+            <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-tab="peers">{c['bounds']['tab_peers']}</button>
+            <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-tab="video">{c['bounds']['tab_video']}</button>
+          </div>
+
+          <div class="tab-panel is-active" data-panel="bounds">
+            <div class="panel-card">
+              <div class="bound-legend mono small">
+                <span><i class="swatch swatch-curr"></i>{c['bounds']['legend_curr']}</span>
+                <span><i class="swatch swatch-prev"></i>{c['bounds']['legend_prev']}</span>
+                <span><i class="swatch swatch-att"></i>{c['bounds']['legend_attainable']}</span>
+                <span><i class="swatch swatch-theory"></i>{c['bounds']['legend_theory']}</span>
+              </div>
+              <div class="bounds-chart">
+                {''.join(bounds_bars_html)}
+              </div>
+              <div class="table-wrap compact-top">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{c['bounds']['th_model']}</th>
+                      <th class="num">{c['bounds']['th_prev']}</th>
+                      <th class="num">{c['bounds']['th_curr']}</th>
+                      <th class="num">{c['bounds']['th_delta']}</th>
+                      <th class="num">{c['bounds']['th_attainable']}</th>
+                      <th class="num">{c['bounds']['th_theory']}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {''.join(bounds_rows_html)}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="peers" hidden>
+            <div class="peers-grid">
+              {''.join(peer_cards_html)}
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="video" hidden>
+            <div class="panel-card video-panel">
+              <h3>{c['bounds']['video_title']}</h3>
+              <p class="muted">{c['bounds']['video_desc']}</p>
+              <div class="video-stats-grid">
+                {video_stats_html}
+              </div>
+              <a href="{GITHUB_REPO}/blob/main/models/mxh3/b200x8/PERFORMANCE-v2026.12.14.md" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                {c['bounds']['video_link']} ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p class="footnote">{c['bounds']['method_note']}</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">{c['arch']['eyebrow']}</div>
+          <h2>{c['arch']['title']}</h2>
+          <p class="section-sub">{c['arch']['subtitle']}</p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card is-muted">
+            <div class="compare-tag mono">{c['arch']['compare_bad_tag']}</div>
+            <h3>{c['arch']['compare_bad_title']}</h3>
+            <ul>{bad_points}</ul>
+          </div>
+          <div class="compare-card is-highlight">
+            <div class="compare-tag mono">{c['arch']['compare_good_tag']}</div>
+            <h3>{c['arch']['compare_good_title']}</h3>
+            <ul>{good_points}</ul>
+          </div>
+        </div>
+
+        <div class="arch-diagram">
+          <div class="arch-diagram-title mono small muted">{c['arch']['layers_title']}</div>
+          <div class="arch-layer arch-serving">
+            <div class="arch-layer-head">
+              <span class="mono strong">{c['arch']['serving_name']}</span>
+              <span class="mono small accent-text">crates/ · devicefree CI gate</span>
+            </div>
+            <p class="small">{c['arch']['serving_items']}</p>
+          </div>
+          <div class="arch-connector mono small muted">
+            <span>▼</span> Compile-time feature boundary (batch → step → tokens) <span>▼</span>
+          </div>
+          <div class="arch-devices">
+            <div class="arch-device-box">
+              <div class="mono strong">models/glm53/b200x8</div>
+              <div class="small muted">Mega MoE · MTP · FP8</div>
+            </div>
+            <div class="arch-device-box">
+              <div class="mono strong">models/dsv4/b200x8</div>
+              <div class="small muted">1M Context · MTP · EP8</div>
+            </div>
+            <div class="arch-device-box">
+              <div class="mono strong">models/dsv41f/b200x8</div>
+              <div class="small muted">DSpark · Engram · Vision</div>
+            </div>
+            <div class="arch-device-box">
+              <div class="mono strong">models/hy4/b200x8</div>
+              <div class="small muted">Pooled Prefill · DFly2</div>
+            </div>
+            <div class="arch-device-box is-dashed">
+              <div class="mono strong">models/&lt;m&gt;/&lt;your-hw&gt;</div>
+              <div class="small muted">Vendor-native stack</div>
+            </div>
+          </div>
+          <p class="small muted arch-caption">{c['arch']['device_name']}: {c['arch']['device_items']}</p>
+        </div>
+
+        <div class="sub-eyebrow mono">{c['arch']['walls_eyebrow']}</div>
+        <div class="walls-grid">
+          {walls_html}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="models">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">{c['models']['eyebrow']}</div>
+          <h2>{c['models']['title']}</h2>
+          <p class="section-sub">{c['models']['subtitle']}</p>
+        </div>
+        <div class="panel-card no-pad">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{c['models']['th_model']}</th>
+                  <th>{c['models']['th_modality']}</th>
+                  <th>{c['models']['th_layout']}</th>
+                  <th>{c['models']['th_context']}</th>
+                  <th>{c['models']['th_spec']}</th>
+                  <th>{c['models']['th_links']}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {''.join(models_rows_html)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow mono">{c['quickstart']['eyebrow']}</div>
+          <h2>{c['quickstart']['title']}</h2>
+          <p class="section-sub">{c['quickstart']['subtitle']}</p>
+        </div>
+
+        <div class="code-block" data-lang="bash">
+          <div class="code-header">
+            <span class="code-lang">BASH · 8× NVIDIA B200</span>
+            <button type="button" class="copy-btn" data-copy-code aria-label="Copy commands">Copy</button>
+          </div>
+          <pre><code><span class="tok-comment">{html.escape(c['quickstart']['code_comment_1'])}</span>
+<span class="tok-cmd">./build.sh</span> <span class="tok-flag">--model</span> glm53 <span class="tok-flag">--hw</span> b200x8
+
+<span class="tok-comment">{html.escape(c['quickstart']['code_comment_2'])}</span>
+<span class="tok-cmd">./target/release/inferground</span> serve <span class="tok-flag">--model-path</span> /path/to/GLM-5.3 <span class="tok-flag">--port</span> 30000
+
+<span class="tok-comment">{html.escape(c['quickstart']['code_comment_3'])}</span>
+<span class="tok-cmd">curl</span> http://127.0.0.1:30000/v1/chat/completions \\
+  <span class="tok-flag">-H</span> <span class="tok-str">'Content-Type: application/json'</span> \\
+  <span class="tok-flag">-d</span> <span class="tok-str">'{{"model": "glm-5.3", "messages": [{{"role": "user", "content": "Hello"}}]}}'</span></code></pre>
+        </div>
+
+        <div class="chip-row">
+          {qs_badges_html}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="blog">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <div class="eyebrow mono">{c['blog_section']['eyebrow']}</div>
+            <h2>{c['blog_section']['title']}</h2>
+            <p class="section-sub">{c['blog_section']['subtitle']}</p>
+          </div>
+          <a href="{blog_href}" class="btn btn-secondary">{c['blog_section']['view_all']} →</a>
+        </div>
+
+        <div class="posts-grid">
+          {''.join(post_cards_html)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <div class="eyebrow mono">{c['community']['eyebrow']}</div>
+            <h2>{c['community']['title']}</h2>
+            <p class="section-sub">{c['community']['subtitle']}</p>
+          </div>
+          <div class="cta-actions">
+            <a href="{GITHUB_REPO}/issues" target="_blank" rel="noopener noreferrer" class="btn btn-primary">{c['community']['cta_devices']} ↗</a>
+            <a href="{GITHUB_REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">{c['community']['cta_contrib']} ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+"""
+
+    canonical_path = "/" if lang == "en" else "/zh/"
+    return render_shell(
+        lang=lang,
+        title=c["site_title"],
+        description=c["site_desc"],
+        canonical_path=canonical_path,
+        alt_path=alt_path,
+        active_nav="home",
+        body_html=body,
+    )
+
+
+def render_blog_index(lang: str, posts: List[Post]) -> str:
+    c = COPY[lang]
+    prefix = "/zh" if lang == "zh" else ""
+    canonical_path = f"{prefix}/blog/"
+    alt_path = "/zh/blog/" if lang == "en" else "/blog/"
+    rss_href = f"{prefix}/rss.xml"
+
+    all_tags = sorted({t for p in posts for t in p.tags})
+    tag_buttons = [
+        f'<button type="button" class="filter-chip is-active mono" data-tag="all">{c["blog_page"]["all_tags"]} ({len(posts)})</button>'
+    ]
+    for t in all_tags:
+        cnt = sum(1 for p in posts if t in p.tags)
+        tag_buttons.append(
+            f'<button type="button" class="filter-chip mono" data-tag="{html.escape(t.lower())}">{html.escape(t)} ({cnt})</button>'
+        )
+
+    items_html = []
+    for p in posts:
+        tags_attr = ",".join(t.lower() for t in p.tags)
+        tags_html = "".join(f'<span class="tag mono">{html.escape(t)}</span>' for t in p.tags)
+        search_blob = html.escape(f"{p.title} {p.summary} {' '.join(p.tags)}".lower())
+        items_html.append(
+            f"""<article class="blog-list-item" data-tags="{html.escape(tags_attr)}" data-search="{search_blob}">
+              <div class="blog-list-date mono small muted">
+                <time datetime="{p.date}">{format_date(p.date, lang)}</time>
+                <div class="reading-time">{p.doc.reading_minutes} {c['blog_page']['min_read']}</div>
+              </div>
+              <div class="blog-list-body">
+                <h2><a href="{p.url}">{html.escape(p.title)}</a></h2>
+                <p>{html.escape(p.summary)}</p>
+                <div class="post-card-foot">
+                  <div class="tag-row">{tags_html}</div>
+                  <a class="read-link mono" href="{p.url}">{c['blog_section']['read_more']} →</a>
+                </div>
+              </div>
+            </article>"""
+        )
+
+    body = f"""
+    <section class="page-hero">
+      <div class="container">
+        <div class="eyebrow mono">INFERGROUND.ORG / BLOG</div>
+        <div class="page-hero-row">
+          <div>
+            <h1>{c['blog_page']['heading']}</h1>
+            <p class="section-sub">{c['blog_page']['subtitle']}</p>
+          </div>
+          <a href="{rss_href}" class="btn btn-secondary mono">RSS ↗</a>
+        </div>
+
+        <div class="blog-controls">
+          <div class="filter-bar" role="group" aria-label="Filter by tag">
+            {''.join(tag_buttons)}
+          </div>
+          <input type="search" id="blog-search" class="search-input mono" placeholder="{html.escape(c['blog_page']['search_placeholder'])}" aria-label="{html.escape(c['blog_page']['search_placeholder'])}">
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="blog-list" id="blog-list">
+          {''.join(items_html)}
+        </div>
+        <p id="blog-empty" class="empty-state mono muted" hidden>{c['blog_page']['empty']}</p>
+      </div>
+    </section>
+"""
+
+    return render_shell(
+        lang=lang,
+        title=c["blog_page"]["title"],
+        description=c["blog_page"]["subtitle"],
+        canonical_path=canonical_path,
+        alt_path=alt_path,
+        active_nav="blog",
+        body_html=body,
+    )
+
+
+def render_post(
+    post: Post,
+    all_posts_in_lang: List[Post],
+    other_lang_posts: Dict[str, Post],
+) -> str:
+    lang = post.lang
+    c = COPY[lang]
+    prefix = "/zh" if lang == "zh" else ""
+    blog_href = f"{prefix}/blog/"
+
+    # Resolve language switch target: exact translated post if present, else blog index
+    other_prefix = "/zh" if lang == "en" else ""
+    alt_post = None
+    if post.translation and post.translation in other_lang_posts:
+        alt_post = other_lang_posts[post.translation]
+    elif post.slug in other_lang_posts:
+        alt_post = other_lang_posts[post.slug]
+    alt_path = alt_post.url if alt_post else f"{other_prefix}/blog/"
+
+    tags_html = "".join(f'<span class="tag mono">{html.escape(t)}</span>' for t in post.tags)
+    alt_banner = ""
+    if alt_post:
+        alt_banner = f'<a class="alt-lang-pill mono" href="{alt_post.url}">{c["blog_page"]["read_in_alt"]} →</a>'
+
+    toc_html = ""
+    if post.doc.toc:
+        toc_links = "".join(
+            f'<a href="#{item.slug}" class="toc-link toc-l{item.level}">{html.escape(item.text)}</a>'
+            for item in post.doc.toc
+        )
+        toc_html = f"""
+        <aside class="post-toc" aria-label="Table of contents">
+          <div class="toc-title mono">{c['blog_page']['on_this_page']}</div>
+          <nav class="toc-nav">{toc_links}</nav>
+        </aside>"""
+
+    # Previous / Next posts
+    idx = next((i for i, p in enumerate(all_posts_in_lang) if p.slug == post.slug), -1)
+    newer = all_posts_in_lang[idx - 1] if idx > 0 else None
+    older = all_posts_in_lang[idx + 1] if 0 <= idx < len(all_posts_in_lang) - 1 else None
+
+    nav_cards = []
+    if newer:
+        lbl = "Newer" if lang == "en" else "上一篇"
+        nav_cards.append(
+            f'<a class="post-nav-card" href="{newer.url}"><span class="mono small muted">← {lbl}</span><span class="strong">{html.escape(newer.title)}</span></a>'
+        )
+    else:
+        nav_cards.append("<div></div>")
+    if older:
+        lbl = "Older" if lang == "en" else "下一篇"
+        nav_cards.append(
+            f'<a class="post-nav-card is-right" href="{older.url}"><span class="mono small muted">{lbl} →</span><span class="strong">{html.escape(older.title)}</span></a>'
+        )
+
+    body = f"""
+    <article class="post-page">
+      <header class="post-header">
+        <div class="container post-header-inner">
+          <div class="post-top-bar">
+            <a href="{blog_href}" class="back-link mono">{c['blog_page']['back_to_blog']}</a>
+            {alt_banner}
+          </div>
+          <h1 class="post-title">{html.escape(post.title)}</h1>
+          <p class="post-summary">{html.escape(post.summary)}</p>
+          <div class="post-meta mono small muted">
+            <span>{c['blog_page']['published']}: <time datetime="{post.date}">{format_date(post.date, lang)}</time></span>
+            <span>·</span>
+            <span>{c['blog_page']['author']}: {html.escape(post.author)}</span>
+            <span>·</span>
+            <span>{post.doc.reading_minutes} {c['blog_page']['min_read']}</span>
+          </div>
+          <div class="tag-row">{tags_html}</div>
+        </div>
+      </header>
+
+      <div class="container post-layout">
+        <div class="prose">
+          {post.doc.html}
+          <nav class="post-pager" aria-label="Post navigation">
+            {''.join(nav_cards)}
+          </nav>
+        </div>
+        {toc_html}
+      </div>
+    </article>
+"""
+
+    return render_shell(
+        lang=lang,
+        title=f"{post.title} — InferGround",
+        description=post.summary or c["site_desc"],
+        canonical_path=post.url,
+        alt_path=alt_path,
+        active_nav="blog",
+        body_html=body,
+        has_math=post.doc.has_math,
+        og_type="article",
+    )
+
+
+def render_404() -> str:
+    c = COPY["en"]
+    body = f"""
+    <section class="not-found">
+      <div class="container">
+        <div class="eyebrow mono">ERROR 404</div>
+        <h1>{c['not_found']['heading']}</h1>
+        <p class="section-sub">{c['not_found']['body']}</p>
+        <div class="hero-actions">
+          <a href="/" class="btn btn-primary">{c['not_found']['home_cta']}</a>
+          <a href="/blog/" class="btn btn-secondary">{c['not_found']['blog_cta']}</a>
+          <a href="/zh/" class="btn btn-ghost">中文首页</a>
+        </div>
+      </div>
+    </section>
+"""
+    return render_shell(
+        lang="en",
+        title=c["not_found"]["title"],
+        description=c["not_found"]["body"],
+        canonical_path="/404.html",
+        alt_path="/zh/",
+        active_nav="",
+        body_html=body,
+    )
+
+
+def render_rss(lang: str, posts: List[Post]) -> str:
+    c = COPY[lang]
+    prefix = "/zh" if lang == "zh" else ""
+    self_url = f"{SITE_URL}{prefix}/rss.xml"
+    blog_url = f"{SITE_URL}{prefix}/blog/"
+    items = []
+    for p in posts:
+        cats = "".join(f"<category>{html.escape(t)}</category>" for t in p.tags)
+        items.append(
+            f"""    <item>
+      <title>{html.escape(p.title)}</title>
+      <link>{p.abs_url}</link>
+      <guid isPermaLink="true">{p.abs_url}</guid>
+      <pubDate>{rfc822_date(p.date)}</pubDate>
+      <description>{html.escape(p.summary)}</description>
+      {cats}
+    </item>"""
+        )
+
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{html.escape(c['blog_page']['title'])}</title>
+    <link>{blog_url}</link>
+    <atom:link href="{self_url}" rel="self" type="application/rss+xml"/>
+    <description>{html.escape(c['blog_page']['subtitle'])}</description>
+    <language>{c['lang_code']}</language>
+{chr(10).join(items)}
+  </channel>
+</rss>
+"""
+
+
+def render_sitemap(urls: List[str]) -> str:
+    entries = "\n".join(
+        f"  <url><loc>{SITE_URL}{u}</loc></url>" for u in sorted(set(urls))
+    )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{entries}
+</urlset>
+"""
+
+
+def write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+def build(output_dir: Path) -> None:
+    content_dir = ROOT / "content"
+    static_dir = ROOT / "static"
+
+    if output_dir.exists():
+        shutil.rmtree(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Copy static assets
+    if static_dir.exists():
+        shutil.copytree(static_dir, output_dir / "assets")
+
+    en_posts = load_posts(content_dir, "en")
+    zh_posts = load_posts(content_dir, "zh")
+    en_map = {p.slug: p for p in en_posts}
+    zh_map = {p.slug: p for p in zh_posts}
+
+    sitemap_urls = ["/", "/zh/", "/blog/", "/zh/blog/"]
+
+    # Homepages
+    write_text(output_dir / "index.html", render_homepage("en", en_posts))
+    write_text(output_dir / "zh" / "index.html", render_homepage("zh", zh_posts))
+
+    # Blog indices
+    write_text(output_dir / "blog" / "index.html", render_blog_index("en", en_posts))
+    write_text(output_dir / "zh" / "blog" / "index.html", render_blog_index("zh", zh_posts))
+
+    # Individual posts
+    for p in en_posts:
+        write_text(
+            output_dir / "blog" / p.slug / "index.html",
+            render_post(p, en_posts, zh_map),
+        )
+        sitemap_urls.append(p.url)
+
+    for p in zh_posts:
+        write_text(
+            output_dir / "zh" / "blog" / p.slug / "index.html",
+            render_post(p, zh_posts, en_map),
+        )
+        sitemap_urls.append(p.url)
+
+    # RSS feeds
+    write_text(output_dir / "rss.xml", render_rss("en", en_posts))
+    write_text(output_dir / "zh" / "rss.xml", render_rss("zh", zh_posts))
+
+    # 404, CNAME, .nojekyll, robots.txt, sitemap.xml
+    write_text(output_dir / "404.html", render_404())
+    write_text(output_dir / "CNAME", "inferground.org\n")
+    write_text(output_dir / ".nojekyll", "")
+    write_text(
+        output_dir / "robots.txt",
+        f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n",
+    )
+    write_text(output_dir / "sitemap.xml", render_sitemap(sitemap_urls))
+
+    print(
+        f"Built inferground.org -> {output_dir} "
+        f"({len(en_posts)} EN posts, {len(zh_posts)} ZH posts, {len(sitemap_urls)} pages)"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build inferground.org static site")
+    parser.add_argument("--output", default=str(ROOT / "dist"), help="Output directory")
+    args = parser.parse_args()
+    build(Path(args.output))
+
+
+if __name__ == "__main__":
+    main()
