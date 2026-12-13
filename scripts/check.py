@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import re
+import argparse
 import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -29,13 +29,17 @@ class LinkInspector(HTMLParser):
                 self.links.append(val)
 
 
-def resolve_local_path(dist_dir: Path, link: str) -> Path | None:
+def resolve_local_path(dist_dir: Path, link: str, base_path: str) -> Path | None:
     if link.startswith(("http://", "https://", "mailto:", "tel:", "javascript:")):
         return None
     clean = link.split("#", 1)[0].split("?", 1)[0]
     if not clean:
         return None
     if clean.startswith("/"):
+        if base_path:
+            if not (clean == base_path or clean.startswith(base_path + "/")):
+                return dist_dir / "__missing_base_path__"
+            clean = clean[len(base_path) :] or "/"
         rel = clean.lstrip("/")
         target = dist_dir / rel
         if target.is_dir():
@@ -45,6 +49,15 @@ def resolve_local_path(dist_dir: Path, link: str) -> Path | None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--base-path", default="")
+    args = parser.parse_args()
+    base_path = args.base_path.strip()
+    if base_path == "/":
+        base_path = ""
+    elif base_path:
+        base_path = "/" + base_path.strip("/")
+
     errors: list[str] = []
 
     required = [
@@ -53,7 +66,6 @@ def main() -> int:
         "blog/index.html",
         "zh/blog/index.html",
         "404.html",
-        "CNAME",
         ".nojekyll",
         "rss.xml",
         "zh/rss.xml",
@@ -68,9 +80,10 @@ def main() -> int:
         if not (DIST / rel).exists():
             errors.append(f"Missing required file: {rel}")
 
-    cname = (DIST / "CNAME").read_text(encoding="utf-8").strip() if (DIST / "CNAME").exists() else ""
-    if cname != "inferground.org":
-        errors.append(f"Unexpected CNAME content: {cname!r}")
+    if (DIST / "CNAME").exists():
+        cname = (DIST / "CNAME").read_text(encoding="utf-8").strip()
+        if cname != "inferground.org":
+            errors.append(f"Unexpected CNAME content: {cname!r}")
 
     for xml_rel in ("rss.xml", "zh/rss.xml", "sitemap.xml"):
         p = DIST / xml_rel
@@ -89,17 +102,17 @@ def main() -> int:
         if "\x00PH" in text:
             errors.append(f"Unreplaced placeholder token in {hf.relative_to(DIST)}")
 
-        parser = LinkInspector()
-        parser.feed(text)
-        for link in parser.links:
+        inspector = LinkInspector()
+        inspector.feed(text)
+        for link in inspector.links:
             if link.startswith("#"):
                 anchor = link[1:]
-                if anchor and anchor not in parser.ids:
+                if anchor and anchor not in inspector.ids:
                     errors.append(
                         f"Broken same-page anchor #{anchor} in {hf.relative_to(DIST)}"
                     )
                 continue
-            target = resolve_local_path(DIST, link)
+            target = resolve_local_path(DIST, link, base_path)
             if target is not None and not target.exists():
                 errors.append(
                     f"Broken internal link {link!r} in {hf.relative_to(DIST)} (missing {target.relative_to(DIST)})"
@@ -112,7 +125,7 @@ def main() -> int:
         return 1
 
     print(
-        f"PASSED: {len(html_files)} HTML pages, XML feeds/sitemap, CNAME ({cname}), and all internal links verified."
+        f"PASSED: {len(html_files)} HTML pages, XML feeds/sitemap, and all internal links verified (base_path={base_path!r})."
     )
     return 0
 

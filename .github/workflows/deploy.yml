@@ -26,14 +26,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build site
-        run: python3 scripts/build.py --output dist
-
-      - name: Verify links, XML, and CNAME
-        run: python3 scripts/check.py
-
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
+
+      - name: Build site
+        run: >
+          python3 scripts/build.py
+          --output dist
+          --base-path "${{ steps.pages.outputs.base_path }}"
+          --origin "${{ steps.pages.outputs.origin }}"
+
+      - name: Verify links and XML
+        run: python3 scripts/check.py --base-path "${{ steps.pages.outputs.base_path }}"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

@@ -52,9 +52,11 @@ class Post:
         prefix = "/zh" if self.lang == "zh" else ""
         return f"{prefix}/blog/{self.slug}/"
 
-    @property
-    def abs_url(self) -> str:
-        return f"{SITE_URL}{self.url}"
+    def href(self, base_path: str) -> str:
+        return f"{base_path}{self.url}"
+
+    def abs_url(self, base_url: str) -> str:
+        return f"{base_url}{self.url}"
 
 
 def load_posts(content_dir: Path, lang: str) -> List[Post]:
@@ -119,6 +121,12 @@ def rfc822_date(date_str: str) -> str:
     return d.strftime("%a, %d %b %Y %H:%M:%S +0000")
 
 
+def with_base(path: str, base_path: str) -> str:
+    if not base_path:
+        return path
+    return f"{base_path}{path}"
+
+
 def render_shell(
     *,
     lang: str,
@@ -128,18 +136,21 @@ def render_shell(
     alt_path: str,
     active_nav: str,
     body_html: str,
+    base_path: str = "",
+    base_url: str = SITE_URL,
     has_math: bool = False,
     og_type: str = "website",
 ) -> str:
     c = COPY[lang]
     prefix = "/zh" if lang == "zh" else ""
-    home_href = f"{prefix}/" if prefix else "/"
-    blog_href = f"{prefix}/blog/"
-    rss_href = f"{prefix}/rss.xml"
-    canonical_url = f"{SITE_URL}{canonical_path}"
-    alt_url = f"{SITE_URL}{alt_path}"
+    home_href = with_base(f"{prefix}/" if prefix else "/", base_path)
+    blog_href = with_base(f"{prefix}/blog/", base_path)
+    rss_href = with_base(f"{prefix}/rss.xml", base_path)
+    alt_href = with_base(alt_path, base_path)
+    canonical_url = f"{base_url}{canonical_path}"
     en_href = canonical_path if lang == "en" else alt_path
     zh_href = canonical_path if lang == "zh" else alt_path
+    assets_prefix = with_base("/assets", base_path)
 
     katex_head = ""
     if has_math:
@@ -157,24 +168,24 @@ def render_shell(
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(description)}">
   <link rel="canonical" href="{canonical_url}">
-  <link rel="alternate" hreflang="en" href="{SITE_URL}{en_href}">
-  <link rel="alternate" hreflang="zh-CN" href="{SITE_URL}{zh_href}">
-  <link rel="alternate" hreflang="x-default" href="{SITE_URL}{en_href}">
+  <link rel="alternate" hreflang="en" href="{base_url}{en_href}">
+  <link rel="alternate" hreflang="zh-CN" href="{base_url}{zh_href}">
+  <link rel="alternate" hreflang="x-default" href="{base_url}{en_href}">
   <link rel="alternate" type="application/rss+xml" title="InferGround Blog ({c['lang_name']})" href="{rss_href}">
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="{assets_prefix}/favicon.svg">
   <meta property="og:type" content="{og_type}">
   <meta property="og:site_name" content="InferGround">
   <meta property="og:title" content="{html.escape(title)}">
   <meta property="og:description" content="{html.escape(description)}">
   <meta property="og:url" content="{canonical_url}">
-  <meta property="og:image" content="{SITE_URL}/assets/og-card.svg">
+  <meta property="og:image" content="{base_url}/assets/og-card.svg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{html.escape(title)}">
   <meta name="twitter:description" content="{html.escape(description)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="{assets_prefix}/style.css">
   <script>
     (function() {{
       var stored = localStorage.getItem('ig-theme');
@@ -208,7 +219,7 @@ def render_shell(
       </nav>
 
       <div class="header-actions">
-        <a class="pill-btn mono" href="{alt_path}" title="Switch language">{c['alt_lang_label']}</a>
+        <a class="pill-btn mono" href="{alt_href}" title="Switch language">{c['alt_lang_label']}</a>
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
           <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
@@ -264,16 +275,16 @@ def render_shell(
       </div>
     </div>
   </footer>
-  <script src="/assets/app.js" defer></script>
+  <script src="{assets_prefix}/app.js" defer></script>
 </body>
 </html>
 """
 
 
-def render_homepage(lang: str, posts: List[Post]) -> str:
+def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url: str = SITE_URL) -> str:
     c = COPY[lang]
     prefix = "/zh" if lang == "zh" else ""
-    blog_href = f"{prefix}/blog/"
+    blog_href = with_base(f"{prefix}/blog/", base_path)
     alt_path = "/zh/" if lang == "en" else "/"
 
     # Hero metrics strip
@@ -419,11 +430,11 @@ def render_homepage(lang: str, posts: List[Post]) -> str:
                 <span>·</span>
                 <span>{p.doc.reading_minutes} {c['blog_page']['min_read']}</span>
               </div>
-              <h3 class="post-card-title"><a href="{p.url}">{html.escape(p.title)}</a></h3>
+              <h3 class="post-card-title"><a href="{p.href(base_path)}">{html.escape(p.title)}</a></h3>
               <p class="post-card-summary">{html.escape(p.summary)}</p>
               <div class="post-card-foot">
                 <div class="tag-row">{tags_html}</div>
-                <a class="read-link mono" href="{p.url}">{c['blog_section']['read_more']} →</a>
+                <a class="read-link mono" href="{p.href(base_path)}">{c['blog_section']['read_more']} →</a>
               </div>
             </article>"""
         )
@@ -689,15 +700,17 @@ def render_homepage(lang: str, posts: List[Post]) -> str:
         alt_path=alt_path,
         active_nav="home",
         body_html=body,
+        base_path=base_path,
+        base_url=base_url,
     )
 
 
-def render_blog_index(lang: str, posts: List[Post]) -> str:
+def render_blog_index(lang: str, posts: List[Post], base_path: str = "", base_url: str = SITE_URL) -> str:
     c = COPY[lang]
     prefix = "/zh" if lang == "zh" else ""
     canonical_path = f"{prefix}/blog/"
     alt_path = "/zh/blog/" if lang == "en" else "/blog/"
-    rss_href = f"{prefix}/rss.xml"
+    rss_href = with_base(f"{prefix}/rss.xml", base_path)
 
     all_tags = sorted({t for p in posts for t in p.tags})
     tag_buttons = [
@@ -721,11 +734,11 @@ def render_blog_index(lang: str, posts: List[Post]) -> str:
                 <div class="reading-time">{p.doc.reading_minutes} {c['blog_page']['min_read']}</div>
               </div>
               <div class="blog-list-body">
-                <h2><a href="{p.url}">{html.escape(p.title)}</a></h2>
+                <h2><a href="{p.href(base_path)}">{html.escape(p.title)}</a></h2>
                 <p>{html.escape(p.summary)}</p>
                 <div class="post-card-foot">
                   <div class="tag-row">{tags_html}</div>
-                  <a class="read-link mono" href="{p.url}">{c['blog_section']['read_more']} →</a>
+                  <a class="read-link mono" href="{p.href(base_path)}">{c['blog_section']['read_more']} →</a>
                 </div>
               </div>
             </article>"""
@@ -770,6 +783,8 @@ def render_blog_index(lang: str, posts: List[Post]) -> str:
         alt_path=alt_path,
         active_nav="blog",
         body_html=body,
+        base_path=base_path,
+        base_url=base_url,
     )
 
 
@@ -777,11 +792,13 @@ def render_post(
     post: Post,
     all_posts_in_lang: List[Post],
     other_lang_posts: Dict[str, Post],
+    base_path: str = "",
+    base_url: str = SITE_URL,
 ) -> str:
     lang = post.lang
     c = COPY[lang]
     prefix = "/zh" if lang == "zh" else ""
-    blog_href = f"{prefix}/blog/"
+    blog_href = with_base(f"{prefix}/blog/", base_path)
 
     # Resolve language switch target: exact translated post if present, else blog index
     other_prefix = "/zh" if lang == "en" else ""
@@ -795,7 +812,7 @@ def render_post(
     tags_html = "".join(f'<span class="tag mono">{html.escape(t)}</span>' for t in post.tags)
     alt_banner = ""
     if alt_post:
-        alt_banner = f'<a class="alt-lang-pill mono" href="{alt_post.url}">{c["blog_page"]["read_in_alt"]} →</a>'
+        alt_banner = f'<a class="alt-lang-pill mono" href="{alt_post.href(base_path)}">{c["blog_page"]["read_in_alt"]} →</a>'
 
     toc_html = ""
     if post.doc.toc:
@@ -818,14 +835,14 @@ def render_post(
     if newer:
         lbl = "Newer" if lang == "en" else "上一篇"
         nav_cards.append(
-            f'<a class="post-nav-card" href="{newer.url}"><span class="mono small muted">← {lbl}</span><span class="strong">{html.escape(newer.title)}</span></a>'
+            f'<a class="post-nav-card" href="{newer.href(base_path)}"><span class="mono small muted">← {lbl}</span><span class="strong">{html.escape(newer.title)}</span></a>'
         )
     else:
         nav_cards.append("<div></div>")
     if older:
         lbl = "Older" if lang == "en" else "下一篇"
         nav_cards.append(
-            f'<a class="post-nav-card is-right" href="{older.url}"><span class="mono small muted">{lbl} →</span><span class="strong">{html.escape(older.title)}</span></a>'
+            f'<a class="post-nav-card is-right" href="{older.href(base_path)}"><span class="mono small muted">{lbl} →</span><span class="strong">{html.escape(older.title)}</span></a>'
         )
 
     body = f"""
@@ -869,12 +886,14 @@ def render_post(
         alt_path=alt_path,
         active_nav="blog",
         body_html=body,
+        base_path=base_path,
+        base_url=base_url,
         has_math=post.doc.has_math,
         og_type="article",
     )
 
 
-def render_404() -> str:
+def render_404(base_path: str = "", base_url: str = SITE_URL) -> str:
     c = COPY["en"]
     body = f"""
     <section class="not-found">
@@ -883,9 +902,9 @@ def render_404() -> str:
         <h1>{c['not_found']['heading']}</h1>
         <p class="section-sub">{c['not_found']['body']}</p>
         <div class="hero-actions">
-          <a href="/" class="btn btn-primary">{c['not_found']['home_cta']}</a>
-          <a href="/blog/" class="btn btn-secondary">{c['not_found']['blog_cta']}</a>
-          <a href="/zh/" class="btn btn-ghost">中文首页</a>
+          <a href="{with_base('/', base_path)}" class="btn btn-primary">{c['not_found']['home_cta']}</a>
+          <a href="{with_base('/blog/', base_path)}" class="btn btn-secondary">{c['not_found']['blog_cta']}</a>
+          <a href="{with_base('/zh/', base_path)}" class="btn btn-ghost">中文首页</a>
         </div>
       </div>
     </section>
@@ -898,22 +917,25 @@ def render_404() -> str:
         alt_path="/zh/",
         active_nav="",
         body_html=body,
+        base_path=base_path,
+        base_url=base_url,
     )
 
 
-def render_rss(lang: str, posts: List[Post]) -> str:
+def render_rss(lang: str, posts: List[Post], base_url: str = SITE_URL) -> str:
     c = COPY[lang]
     prefix = "/zh" if lang == "zh" else ""
-    self_url = f"{SITE_URL}{prefix}/rss.xml"
-    blog_url = f"{SITE_URL}{prefix}/blog/"
+    self_url = f"{base_url}{prefix}/rss.xml"
+    blog_url = f"{base_url}{prefix}/blog/"
     items = []
     for p in posts:
         cats = "".join(f"<category>{html.escape(t)}</category>" for t in p.tags)
+        p_abs = p.abs_url(base_url)
         items.append(
             f"""    <item>
       <title>{html.escape(p.title)}</title>
-      <link>{p.abs_url}</link>
-      <guid isPermaLink="true">{p.abs_url}</guid>
+      <link>{p_abs}</link>
+      <guid isPermaLink="true">{p_abs}</guid>
       <pubDate>{rfc822_date(p.date)}</pubDate>
       <description>{html.escape(p.summary)}</description>
       {cats}
@@ -934,9 +956,9 @@ def render_rss(lang: str, posts: List[Post]) -> str:
 """
 
 
-def render_sitemap(urls: List[str]) -> str:
+def render_sitemap(urls: List[str], base_url: str = SITE_URL) -> str:
     entries = "\n".join(
-        f"  <url><loc>{SITE_URL}{u}</loc></url>" for u in sorted(set(urls))
+        f"  <url><loc>{base_url}{u}</loc></url>" for u in sorted(set(urls))
     )
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -950,9 +972,18 @@ def write_text(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
-def build(output_dir: Path) -> None:
+def build(output_dir: Path, base_path: str = "", origin: str = "") -> None:
     content_dir = ROOT / "content"
     static_dir = ROOT / "static"
+
+    norm_base = base_path.strip()
+    if norm_base == "/":
+        norm_base = ""
+    elif norm_base:
+        norm_base = "/" + norm_base.strip("/")
+
+    norm_origin = (origin.strip().rstrip("/") if origin else SITE_URL)
+    base_url = f"{norm_origin}{norm_base}"
 
     if output_dir.exists():
         shutil.rmtree(output_dir)
@@ -970,53 +1001,56 @@ def build(output_dir: Path) -> None:
     sitemap_urls = ["/", "/zh/", "/blog/", "/zh/blog/"]
 
     # Homepages
-    write_text(output_dir / "index.html", render_homepage("en", en_posts))
-    write_text(output_dir / "zh" / "index.html", render_homepage("zh", zh_posts))
+    write_text(output_dir / "index.html", render_homepage("en", en_posts, norm_base, base_url))
+    write_text(output_dir / "zh" / "index.html", render_homepage("zh", zh_posts, norm_base, base_url))
 
     # Blog indices
-    write_text(output_dir / "blog" / "index.html", render_blog_index("en", en_posts))
-    write_text(output_dir / "zh" / "blog" / "index.html", render_blog_index("zh", zh_posts))
+    write_text(output_dir / "blog" / "index.html", render_blog_index("en", en_posts, norm_base, base_url))
+    write_text(output_dir / "zh" / "blog" / "index.html", render_blog_index("zh", zh_posts, norm_base, base_url))
 
     # Individual posts
     for p in en_posts:
         write_text(
             output_dir / "blog" / p.slug / "index.html",
-            render_post(p, en_posts, zh_map),
+            render_post(p, en_posts, zh_map, norm_base, base_url),
         )
         sitemap_urls.append(p.url)
 
     for p in zh_posts:
         write_text(
             output_dir / "zh" / "blog" / p.slug / "index.html",
-            render_post(p, zh_posts, en_map),
+            render_post(p, zh_posts, en_map, norm_base, base_url),
         )
         sitemap_urls.append(p.url)
 
     # RSS feeds
-    write_text(output_dir / "rss.xml", render_rss("en", en_posts))
-    write_text(output_dir / "zh" / "rss.xml", render_rss("zh", zh_posts))
+    write_text(output_dir / "rss.xml", render_rss("en", en_posts, base_url))
+    write_text(output_dir / "zh" / "rss.xml", render_rss("zh", zh_posts, base_url))
 
-    # 404, CNAME, .nojekyll, robots.txt, sitemap.xml
-    write_text(output_dir / "404.html", render_404())
-    write_text(output_dir / "CNAME", "inferground.org\n")
+    # 404, .nojekyll, robots.txt, sitemap.xml (CNAME only when serving at custom root domain)
+    write_text(output_dir / "404.html", render_404(norm_base, base_url))
+    if not norm_base and "inferground.org" in norm_origin:
+        write_text(output_dir / "CNAME", "inferground.org\n")
     write_text(output_dir / ".nojekyll", "")
     write_text(
         output_dir / "robots.txt",
-        f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n",
     )
-    write_text(output_dir / "sitemap.xml", render_sitemap(sitemap_urls))
+    write_text(output_dir / "sitemap.xml", render_sitemap(sitemap_urls, base_url))
 
     print(
-        f"Built inferground.org -> {output_dir} "
-        f"({len(en_posts)} EN posts, {len(zh_posts)} ZH posts, {len(sitemap_urls)} pages)"
+        f"Built {base_url} -> {output_dir} "
+        f"(base_path={norm_base!r}, {len(en_posts)} EN posts, {len(zh_posts)} ZH posts, {len(sitemap_urls)} pages)"
     )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build inferground.org static site")
     parser.add_argument("--output", default=str(ROOT / "dist"), help="Output directory")
+    parser.add_argument("--base-path", default="", help="Optional URL base path (e.g. /inferground.org)")
+    parser.add_argument("--origin", default="", help="Optional site origin (e.g. https://inferground.github.io)")
     args = parser.parse_args()
-    build(Path(args.output))
+    build(Path(args.output), base_path=args.base_path, origin=args.origin)
 
 
 if __name__ == "__main__":
