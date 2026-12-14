@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostGround — Exploring the Physical Limits of Full-Pipeline LLM Post-Training</title>
+  <link rel="icon" type="image/svg+xml" href="{{ASSETS_PREFIX}}/favicon.svg" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --green-border: #bbf7d0;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --code-bg: #f1f5f9;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Site Nav Bar */
+    .ig-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      font-size: 13.5px;
+    }
+
+    .ig-topbar-left,
+    .ig-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .ig-topbar a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .ig-topbar a:hover {
+      color: var(--primary);
+    }
+
+    .ig-topbar .ig-brand {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .ig-topbar .ig-lang-btn {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 12.5px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0b1021 0%, #1e1b4b 54%, #4338ca 100%);
+      color: #f8fafc;
+      border-radius: 18px;
+      padding: 42px 44px 36px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .badge-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.22);
+      border: 1px solid rgba(199, 210, 254, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .print-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .print-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-tagline {
+      font-size: 17px;
+      color: #e2e8f0;
+      margin: 0 0 22px;
+      max-width: 820px;
+    }
+
+    .mission-banner {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(199, 210, 254, 0.28);
+      border-left: 4px solid #818cf8;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+
+    .mission-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      margin-bottom: 4px;
+    }
+
+    .mission-text {
+      font-size: 15.8px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .hero-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hero-pillar {
+      background: rgba(15, 23, 42, 0.36);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .hero-pillar-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #a5b4fc;
+      margin-bottom: 4px;
+    }
+
+    .hero-pillar p {
+      margin: 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px 36px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 750;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    ul, ol {
+      margin: 8px 0 14px;
+      padding-left: 20px;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    li strong {
+      color: var(--text);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 16px;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card.accent-indigo { border-top: 3px solid var(--primary); }
+    .card.accent-teal { border-top: 3px solid var(--teal); }
+    .card.accent-blue { border-top: 3px solid var(--blue); }
+    .card.accent-green { border-top: 3px solid var(--green); }
+    .card.accent-amber { border-top: 3px solid var(--amber); }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.8px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .tag-indigo {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .tag-teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+    }
+
+    .tag-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    .tag-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .tag-green {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    /* Model Spec Strip */
+    .model-strip {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin: 14px 0 20px;
+    }
+
+    .model-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .model-strip-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--primary-border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Architecture Diagram Box */
+    .arch-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin: 16px 0 20px;
+    }
+
+    .arch-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .arch-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .arch-pane {
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .arch-pane.train {
+      background: rgba(99, 102, 241, 0.22);
+      border: 1px solid rgba(165, 180, 252, 0.45);
+    }
+
+    .arch-pane.rollout {
+      background: rgba(20, 184, 166, 0.2);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+    }
+
+    .arch-pane strong {
+      display: block;
+      font-size: 14px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .arch-pane span {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: block;
+      line-height: 1.55;
+    }
+
+    .arch-pane code {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .arch-shared {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.48);
+      border-radius: 10px;
+      padding: 14px 18px;
+      text-align: center;
+    }
+
+    .arch-shared strong {
+      display: block;
+      font-size: 14px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .arch-shared span {
+      font-size: 12.5px;
+      color: #d1fae5;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 14px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.8px;
+      min-width: 620px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Innovation List */
+    .innov-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 18px 22px;
+      background: var(--surface-alt);
+      margin-bottom: 14px;
+    }
+
+    .innov-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .innov-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .innov-title {
+      font-size: 15.5px;
+      font-weight: 750;
+      color: var(--text);
+    }
+
+    .boundary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0 10px;
+    }
+
+    .boundary-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .boundary-pill strong {
+      color: var(--primary-dark);
+      display: block;
+      font-size: 12.8px;
+    }
+
+    /* Family Trio */
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .family-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--surface-alt);
+      transition: border-color 0.15s ease;
+    }
+
+    a.family-card:hover {
+      border-color: var(--primary);
+    }
+
+    .family-card.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .family-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .family-role {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .family-card p {
+      margin: 0;
+      font-size: 13.2px;
+    }
+
+    /* Status Box */
+    .status-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 820px) {
+      body { padding: 16px 12px 48px; }
+      .hero { padding: 26px 20px; }
+      .hero h1 { font-size: 24px; }
+      .section { padding: 22px 18px; }
+      .hero-pillars,
+      .grid-2,
+      .grid-3,
+      .stat-row,
+      .arch-split,
+      .boundary-grid,
+      .family-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .print-btn,
+      .ig-topbar { display: none !important; }
+      .hero, .arch-box {
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .section, .card, .innov-card, .family-card, .footer {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="ig-topbar" aria-label="Site navigation">
+      <div class="ig-topbar-left">
+        <a href="{{BLOG_HREF}}">← Back to Blog</a>
+        <span style="color:#cbd5e1;">|</span>
+        <a href="{{HOME_HREF}}" class="ig-brand">InferGround Home</a>
+      </div>
+      <div class="ig-topbar-right">
+        <a href="{{HOME_HREF}}#call-for-devices">Call for Devices</a>
+        <a href="{{ALT_HREF}}" class="ig-lang-btn">简体中文</a>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="badge-hero">InferGround Ecosystem · Full-Pipeline Post-Training Engine</span>
+        <button class="print-btn" onclick="window.print()">Print / Export PDF</button>
+      </div>
+      <h1>PostGround</h1>
+      <p class="hero-tagline">Exploring the Physical Limits of Full-Pipeline LLM Post-Training</p>
+
+      <div class="mission-banner">
+        <div class="mission-label">Core Mission</div>
+        <p class="mission-text">Unify the entire full-parameter LLM post-training pipeline in a single native Rust binary: SFT → Preference Optimization → Reward Modeling → Reinforcement Learning (including Multi-Turn Agent RL) → Online Distillation (flagship target: 8× NVIDIA B200).</p>
+      </div>
+
+      <div class="hero-pillars">
+        <div class="hero-pillar">
+          <div class="hero-pillar-title">Zero-Copy In-Process Weight Sharing</div>
+          <p>Training and the built-in Rollout engine share GPU weights in place—zero resharding, zero IPC copies, and cross-version CUDA Graph replay.</p>
+        </div>
+        <div class="hero-pillar">
+          <div class="hero-pillar-title">Pure Rust + SM100 Fused Kernels</div>
+          <p>Eliminate Python dispatch tax and push small-expert MoE, wide Hyper-Connection streams, GDN, and sparse QSA toward silicon limits.</p>
+        </div>
+        <div class="hero-pillar">
+          <div class="hero-pillar-title">Full Pipeline &amp; Physical Ledgers</div>
+          <p>Covers SFT, DPO, RM, GRPO family, multi-turn agents, OPD, and MTP co-training—every number backed by a hardware ledger.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">1</span>
+        <h2>Why PostGround?</h2>
+      </div>
+      <p>
+        As frontier models adopt large-scale MoE, hybrid linear/sparse attention, and multi-turn agentic RL, existing open-source post-training stacks hit four structural bottlenecks:
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>1. Split Train/Rollout &amp; Heavy Weight Sync</span></div>
+          <p>Conventional RL stacks glue separate Python training and inference processes together—triggering dependency conflicts plus expensive resharding, cross-process IPC copies, or CPU offload on every policy update.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>2. Python Dispatch Tax &amp; Low MFU</span></div>
+          <p>Small-expert MoE, 4-way Hyper-Connection residual streams, and hybrid linear/sparse attention are acutely sensitive to memory traffic and launch gaps, leaving Python frameworks stuck at 15%–28% MFU.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>3. Fragmented Post-Training Pipelines</span></div>
+          <p>Most frameworks only cover SFT or LoRA without full-parameter RL, RM, and online distillation—or suffer subtle state leakage and drift across variable-length packing, multi-turn tool calls, and MTP co-training.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>4. Missing Physical Hardware Yardsticks</span></div>
+          <p>Isolated throughput numbers without same-machine, same-recipe baselines—or complete MFU, HBM bandwidth, NVLink, and power ledgers—leave teams guessing how far they sit from silicon limits.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">2</span>
+        <h2>Launch Flagship Model &amp; Full-Pipeline Matrix</h2>
+      </div>
+
+      <div class="model-strip">
+        <div class="model-strip-head">
+          <span class="model-strip-title">Launch Flagship: Qwen4-35B-A3B × 8× NVIDIA B200</span>
+          <span class="tag tag-indigo">One Model · One Device · One Codebase</span>
+        </div>
+        <p style="margin:0;font-size:13.8px;">
+          Directly tackles today’s most demanding hybrid architecture: <strong>30 GDN (gated linear attention) layers + 10 QSA (sparse attention with sparse indexer) layers + 4-way Hyper-Connection + 256 routed experts (top-8) + 1 shared expert + 20.5B hashed n-gram PLE tables + MTP + ViT</strong>.
+        </p>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val">56.8B / ~3.3B</div>
+            <div class="stat-lbl">Total / Active Params per Token</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">40 Hybrid Layers</div>
+            <div class="stat-lbl">GDN×30 + QSA×10 + 4-way HC</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">Up to 64K</div>
+            <div class="stat-lbl">v1 Training Context Length</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">EP8 + ZeRO-1</div>
+            <div class="stat-lbl">8-GPU Full-Param + Co-Located Rollout</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:17%;">Tier</th>
+              <th style="width:21%;">Stage</th>
+              <th style="width:62%;">Core Capabilities &amp; Algorithms</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="8"><span class="tag tag-indigo">v1 Core Track</span></td>
+              <td><strong>Full-Param SFT</strong></td>
+              <td>Multi-turn chat, Thinking / Non-Thinking &amp; <code>reasoning_effort</code> templates, tool-call data, exact loss masks, and mathematically lossless variable-length packing.</td>
+            </tr>
+            <tr>
+              <td><strong>Preference Opt.</strong></td>
+              <td>DPO plus IPO / SimPO / ORPO / KTO variants, precomputed reference logprobs, and pairwise losses.</td>
+            </tr>
+            <tr>
+              <td><strong>Reward Model (RM)</strong></td>
+              <td>Bradley-Terry scalar head training; serves directly as an RL reward scorer after training.</td>
+            </tr>
+            <tr>
+              <td><strong>Reinforcement Learning</strong></td>
+              <td>GRPO, DAPO, Dr.GRPO, GSPO, CISPO, RLOO, REINFORCE++; rule/RM/external rewards; R3 routing replay + TIS/MIS mismatch correction; dynamic sampling; partial rollout &amp; 1-step async.</td>
+            </tr>
+            <tr>
+              <td><strong>Multi-Turn Agent RL</strong></td>
+              <td>Native integration with external tools and code sandboxes; exact tool-observation masking so environment outputs never corrupt policy loss.</td>
+            </tr>
+            <tr>
+              <td><strong>Online Distillation (OPD)</strong></td>
+              <td>Online teacher logprob serving with exact token-in scoring (zero text round-trip distortion).</td>
+            </tr>
+            <tr>
+              <td><strong>MTP Co-Training</strong></td>
+              <td>Jointly updates speculative MTP heads during SFT and RL so inference-time acceptance rates do not degrade.</td>
+            </tr>
+            <tr>
+              <td><strong>Production Foundation</strong></td>
+              <td>Bitwise-deterministic resume, standard Hugging Face <code>safetensors</code> export, and unified eval suite integration.</td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-teal">v1 Extensions</span></td>
+              <td><strong>Multimodal &amp; Efficiency</strong></td>
+              <td>PPO (with Critic offload), VLM image/video SFT &amp; RL, LoRA / Multi-LoRA, FP8/MXFP8 training &amp; low-precision rollout (gated by quality checks), and &gt;64K context parallelism.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">3</span>
+        <h2>Five Core Architectural Innovations</h2>
+      </div>
+
+      <!-- Visual shared-weight diagram -->
+      <div class="arch-box">
+        <div class="arch-title">C-W Zero-Copy In-Process Train/Rollout Weight Sharing (8× B200 · 1 Rust Process per GPU)</div>
+        <div class="arch-split">
+          <div class="arch-pane train">
+            <strong>Training Core (Train Path)</strong>
+            <span>Forward / Backward → Gradient Reduce-Scatter → FP32 Master Weight Optimizer Step → In-place BF16 writeback (routed experts updated locally with zero comm; dense params advance version via lightweight NVLink All-Gather)</span>
+          </div>
+          <div class="arch-pane rollout">
+            <strong>Built-In Rollout Engine (from InferGround)</strong>
+            <span>Await version event → Replay cross-version CUDA Graphs on fixed pointers → Prefill / Decode / MTP verify → Emit TITO trajectories, <code>behavior_logp</code>, and R3 routes</span>
+          </div>
+        </div>
+        <div class="arch-shared">
+          <strong>In-Place Shared GPU Weights (Single Checkpoint Layout · Zero Copy · Zero Reshard) + Time-Shared Memory Pool</strong>
+          <span>Resident BF16 weights (EP8 expert shards + dense replicas + 8-GPU row-sharded n-gram PLE); rollout state pools and training activations/gradients share one mutually exclusive memory pool across phases</span>
+        </div>
+      </div>
+
+      <div class="innov-card">
+        <div class="innov-head">
+          <span class="innov-title">1. Zero-Copy In-Process Train/Rollout Weight Sharing (C-W Contract)</span>
+          <span class="tag tag-indigo">Core Architectural Bet</span>
+        </div>
+        <p>
+          Training and the built-in high-throughput rollout engine execute inside the same set of Rust processes, eliminating cross-framework conflicts and IPC copies. Both paths read the exact same checkpoint-layout GPU weights at fixed buffer addresses that never reallocate after startup—enabling direct CUDA Graph replay across policy weight versions.
+        </p>
+      </div>
+
+      <div class="innov-card">
+        <div class="innov-head">
+          <span class="innov-title">2. Pure Rust Host Orchestration + Fused SM100 Kernels</span>
+          <span class="tag tag-blue">Chasing Silicon Limits</span>
+        </div>
+        <p>
+          Data pipelines, segmented tokenization, packing, RL scheduling, session serving, and checkpoint IO are written purely in Rust to remove Python launch tax. Elementwise bottlenecks across 8192-wide 4-way Hyper-Connections are aggressively fused and rematerialized, paired with Blackwell-validated kernels for GDN, sparse QSA, 256-expert grouped GEMMs, 248K-vocab fused linear cross-entropy (LCE), and host-sync-free 8-GPU sharded PLE lookups.
+        </p>
+      </div>
+
+      <div class="innov-card">
+        <div class="innov-head">
+          <span class="innov-title">3. Mathematically Equivalent 6-Boundary Lossless Packing (C-D Contract)</span>
+          <span class="tag tag-teal">Zero Cross-Sample Leakage</span>
+        </div>
+        <p>
+          Strict sample isolation is enforced from the data contract down to device kernels across all 6 stateful boundaries so packed micro-batches match single-sample forward math identically. Loss normalization is folded into per-token <code>loss_weight</code> to prevent batch-splitting gradient bias, while segmented tokenization eliminates template re-encoding drift:
+        </p>
+        <div class="boundary-grid">
+          <div class="boundary-pill"><strong>1. GDN conv1d</strong>Independent left zero-pad per sample</div>
+          <div class="boundary-pill"><strong>2. GDN Recurrence</strong>Zero initial state at every sample start</div>
+          <div class="boundary-pill"><strong>3. QSA Sparse Select</strong>Grouping &amp; causality strictly intra-sample</div>
+          <div class="boundary-pill"><strong>4. n-gram Context</strong>Reset at sample boundaries and EOS</div>
+          <div class="boundary-pill"><strong>5. PLE Dilated Conv</strong>Isolated per sample without crossing</div>
+          <div class="boundary-pill"><strong>6. mRoPE Positions</strong>Restarted independently from 0</div>
+        </div>
+      </div>
+
+      <div class="innov-card">
+        <div class="innov-head">
+          <span class="innov-title">4. Native TITO Session Protocol for Multi-Turn Agent RL (C-R Protocol)</span>
+          <span class="tag tag-green">Zero Text Round-Trip Drift</span>
+        </div>
+        <p>
+          Rollout workers host an OpenAI-compatible session server so external multi-turn agents, code sandboxes, math verifiers, and reward services integrate via a single <code>base_url</code>. The server retains exact <strong>Token-In / Token-Out (TITO)</strong> trajectories, per-token <code>behavior_logp</code>, policy versions, and R3 routing traces without ever detokenizing and re-tokenizing multi-turn histories—with native support for partial rollouts, 1-step async, and clean infrastructure fault isolation.
+        </p>
+      </div>
+
+      <div class="innov-card">
+        <div class="innov-head">
+          <span class="innov-title">5. Dual-Track Scientific Verification &amp; Transparent Hardware Ledgers</span>
+          <span class="tag tag-amber">Honest &amp; Reproducible</span>
+        </div>
+        <p>
+          Strictly separates <strong>deterministic single-step gates</strong> (aligned against official references with bitwise-continuous checkpoint resume) from <strong>chaotic multi-step distribution gates</strong> (multi-seed curves and unified eval benchmarks against the strongest open-source peers on the same node and recipe). Every step-time and throughput report ships with a full ledger of <strong>MFU, measured HBM bandwidth, NVLink time, power, and clocks</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">4</span>
+        <h2>The InferGround Open-Source Ecosystem</h2>
+      </div>
+      <p>PostGround, InferGround, and HardwareGround form a full-stack open-source foundation for AI compute infrastructure:</p>
+      <div class="family-grid">
+        <a class="family-card" href="{{HOME_HREF}}">
+          <div class="family-name">InferGround →</div>
+          <div class="family-role">Peak Inference Engine</div>
+          <p>LLM and video inference engine built around “one model × one device × one codebase” to explore the physical limits of inference.</p>
+        </a>
+        <div class="family-card active">
+          <div class="family-name">PostGround</div>
+          <div class="family-role">Full-Pipeline Post-Training Engine</div>
+          <p>Inherits InferGround’s serving core and engineering discipline with zero-copy in-process weight sharing to push post-training to the limit.</p>
+        </div>
+        <a class="family-card" href="{{BLOG_HREF}}hardwareground/">
+          <div class="family-name">HardwareGround →</div>
+          <div class="family-role">Open Hardware Operator Contract</div>
+          <p>Razor-thin C99 ABI + three automated certification gates so new accelerators join the ecosystem fast and at peak performance.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">5</span>
+        <h2>Current Progress &amp; Open Collaboration</h2>
+      </div>
+      <div class="status-box">
+        <p style="margin:0;color:var(--text);">
+          <strong>Current Status:</strong> PostGround has finalized the complete operator profile, memory/compute physical budget, peer landscape survey, per-domain kernel selection, and all three core architectural contracts (<strong>C-W train/rollout weight sharing, C-D data &amp; packing, and C-R reward &amp; environment protocol</strong>) for its flagship target (<code>Qwen4-35B-A3B</code>), and is now advancing same-node peer baselines and core engine implementation.
+        </p>
+      </div>
+      <p style="margin-bottom:0;">
+        We welcome systems engineers and research teams working on post-training performance, RL systems architecture, low-level CUDA/Triton kernels, and multi-turn agent environments to connect and collaborate with us.
+      </p>
+    </section>
+
+    <footer class="footer">
+      <div><strong>PostGround · InferGround Ecosystem</strong> · License: Apache-2.0 (planned)</div>
+      <div>
+        Contact: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a> ·
+        Main Repo: <a href="https://github.com/InferGround/inferground" target="_blank" rel="noopener noreferrer">github.com/InferGround/inferground</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

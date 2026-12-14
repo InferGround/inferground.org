@@ -89,6 +89,14 @@ def load_posts(content_dir: Path, lang: str) -> List[Post]:
         featured = bool(meta.get("featured", False))
         custom_html_rel = str(meta.get("custom_html")).strip() if meta.get("custom_html") else None
         custom_html_path = (lang_dir / custom_html_rel) if custom_html_rel else None
+        if custom_html_path and custom_html_path.exists() and doc.word_count < 20:
+            raw_custom = custom_html_path.read_text(encoding="utf-8")
+            no_style = re.sub(r"<(style|script)[\s\S]*?</\1>", " ", raw_custom, flags=re.I)
+            plain_custom = re.sub(r"<[^>]+>", " ", no_style)
+            cjk = len(re.findall(r"[\u4e00-\u9fff]", plain_custom))
+            latin = len(re.findall(r"[A-Za-z0-9_'-]+", plain_custom))
+            doc.word_count = cjk + latin
+            doc.reading_minutes = max(1, round(doc.word_count / 260))
 
         posts.append(
             Post(
