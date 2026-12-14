@@ -1,52 +1,54 @@
-/* inferground.org — Hardcore Minimalist Systems Engineering Theme */
+/* inferground.org — Brand Palette aligned with inferground.com */
 
 :root {
-  --bg: #f8f9fa;
-  --bg-alt: #f1f3f5;
+  --bg: #ffffff;
+  --bg-alt: #eef3f0;
   --surface: #ffffff;
-  --surface-hover: #f8f9fb;
-  --border: #dfe3e8;
-  --border-strong: #c5ccd6;
-  --ink: #111418;
-  --ink-secondary: #374151;
-  --muted: #5c6675;
-  --accent: #d94e1f;
-  --accent-soft: rgba(217, 78, 31, 0.1);
-  --accent-border: rgba(217, 78, 31, 0.35);
-  --teal: #0f766e;
-  --teal-soft: rgba(15, 118, 110, 0.12);
-  --code-bg: #11151c;
-  --code-header: #181e28;
-  --code-ink: #e5ecf4;
-  --code-border: #263040;
-  --grid-line: rgba(17, 20, 24, 0.045);
-  --shadow-sm: 0 1px 2px rgba(17, 20, 24, 0.05);
+  --surface-hover: #f5f8f6;
+  --border: #d3ddd8;
+  --border-strong: #b2c3ba;
+  --ink: #16201c;
+  --ink-secondary: #33403b;
+  --muted: #5a6661;
+  --accent: #0b6e4f;
+  --accent-dark: #08402f;
+  --accent-soft: #dcede5;
+  --accent-border: rgba(11, 110, 79, 0.34);
+  --teal: #b54708;
+  --teal-soft: #fdf1e4;
+  --code-bg: #0f1a16;
+  --code-header: #15251f;
+  --code-ink: #e8f1ec;
+  --code-border: #243931;
+  --grid-line: rgba(22, 32, 28, 0.045);
+  --shadow-sm: 0 1px 2px rgba(22, 32, 28, 0.05);
   --radius: 6px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 [data-theme="dark"] {
-  --bg: #0b0e13;
-  --bg-alt: #10141c;
-  --surface: #141923;
-  --surface-hover: #1a212e;
-  --border: #232c3b;
-  --border-strong: #334054;
-  --ink: #eef2f7;
-  --ink-secondary: #c8d2df;
-  --muted: #8b98ab;
-  --accent: #ff7847;
-  --accent-soft: rgba(255, 120, 71, 0.14);
-  --accent-border: rgba(255, 120, 71, 0.42);
-  --teal: #2dd4bf;
-  --teal-soft: rgba(45, 212, 191, 0.14);
-  --code-bg: #0a0d12;
-  --code-header: #111620;
-  --code-ink: #e6edf5;
-  --code-border: #232c3b;
-  --grid-line: rgba(238, 242, 247, 0.045);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --bg: #0b120f;
+  --bg-alt: #101a16;
+  --surface: #14211c;
+  --surface-hover: #1a2b24;
+  --border: #23362e;
+  --border-strong: #324d42;
+  --ink: #eaf2ee;
+  --ink-secondary: #c5d6ce;
+  --muted: #8aa096;
+  --accent: #22a075;
+  --accent-dark: #167a58;
+  --accent-soft: rgba(34, 160, 117, 0.16);
+  --accent-border: rgba(34, 160, 117, 0.44);
+  --teal: #f59e0b;
+  --teal-soft: rgba(245, 158, 11, 0.14);
+  --code-bg: #080f0c;
+  --code-header: #101b16;
+  --code-ink: #e5f0ea;
+  --code-border: #21342c;
+  --grid-line: rgba(234, 242, 238, 0.045);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.38);
 }
 
 *, *::before, *::after {
@@ -288,8 +290,8 @@ a {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--teal);
-  box-shadow: 0 0 0 3px var(--teal-soft);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .hero-title {
@@ -341,7 +343,8 @@ a {
 }
 
 .btn-primary:hover {
-  filter: brightness(1.06);
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
 }
 
 .btn-secondary {
