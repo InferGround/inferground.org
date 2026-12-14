@@ -49,6 +49,7 @@ class Post:
     translation: Optional[str]
     featured: bool
     doc: ParsedDoc
+    custom_html_path: Optional[Path] = None
 
     @property
     def url(self) -> str:
@@ -86,6 +87,8 @@ def load_posts(content_dir: Path, lang: str) -> List[Post]:
         summary = str(meta.get("summary") or "").strip()
         translation = str(meta.get("translation")).strip() if meta.get("translation") else None
         featured = bool(meta.get("featured", False))
+        custom_html_rel = str(meta.get("custom_html")).strip() if meta.get("custom_html") else None
+        custom_html_path = (lang_dir / custom_html_rel) if custom_html_rel else None
 
         posts.append(
             Post(
@@ -99,6 +102,7 @@ def load_posts(content_dir: Path, lang: str) -> List[Post]:
                 translation=translation,
                 featured=featured,
                 doc=doc,
+                custom_html_path=custom_html_path,
             )
         )
 
@@ -867,6 +871,19 @@ def render_post(
     elif post.slug in other_lang_posts:
         alt_post = other_lang_posts[post.slug]
     alt_path = alt_post.url if alt_post else f"{other_prefix}/blog/"
+
+    if post.custom_html_path and post.custom_html_path.exists():
+        raw_html = post.custom_html_path.read_text(encoding="utf-8")
+        home_href = with_base(f"{prefix}/" if prefix else "/", base_path)
+        alt_href = with_base(alt_path, base_path)
+        assets_prefix = with_base("/assets", base_path)
+        return (
+            raw_html.replace("{{HOME_HREF}}", home_href)
+            .replace("{{BLOG_HREF}}", blog_href)
+            .replace("{{ALT_HREF}}", alt_href)
+            .replace("{{ASSETS_PREFIX}}", assets_prefix)
+            .replace("{{CONTACT_EMAIL}}", CONTACT_EMAIL)
+        )
 
     tags_html = "".join(f'<span class="tag mono">{html.escape(t)}</span>' for t in post.tags)
     alt_banner = ""

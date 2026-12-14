@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HardwareGround — Open-Source Hardware Operator Contract &amp; Measured Certification Base for LLM Inference</title>
+  <link rel="icon" type="image/svg+xml" href="{{ASSETS_PREFIX}}/favicon.svg" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --green-border: #bbf7d0;
+      --code-bg: #f1f5f9;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Site Nav Bar */
+    .ig-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      font-size: 13.5px;
+    }
+
+    .ig-topbar-left,
+    .ig-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .ig-topbar a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .ig-topbar a:hover {
+      color: var(--primary);
+    }
+
+    .ig-topbar .ig-brand {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .ig-topbar .ig-lang-btn {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 12.5px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0b1120 0%, #172554 55%, #1d4ed8 100%);
+      color: #f8fafc;
+      border-radius: 18px;
+      padding: 42px 44px 36px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .badge-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #bfdbfe;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(191, 219, 254, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .print-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .print-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 32px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-tagline {
+      font-size: 17px;
+      color: #e2e8f0;
+      margin: 0 0 24px;
+      max-width: 820px;
+    }
+
+    .mission-banner {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(191, 219, 254, 0.28);
+      border-left: 4px solid #60a5fa;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+
+    .mission-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+
+    .mission-text {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .hero-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hero-pillar {
+      background: rgba(15, 23, 42, 0.36);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .hero-pillar-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+
+    .hero-pillar p {
+      margin: 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px 36px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 750;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    ul, ol {
+      margin: 8px 0 14px;
+      padding-left: 20px;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    li strong {
+      color: var(--text);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Pain Points & Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0 16px;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card.accent-blue {
+      border-top: 3px solid var(--primary);
+    }
+
+    .card.accent-teal {
+      border-top: 3px solid var(--teal);
+    }
+
+    .card.accent-green {
+      border-top: 3px solid var(--green);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.8px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .tag-blue {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .tag-teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+    }
+
+    .tag-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .tag-green {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    /* Architecture Diagram Box */
+    .arch-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin: 16px 0 20px;
+    }
+
+    .arch-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .arch-layer {
+      width: 100%;
+      border-radius: 10px;
+      padding: 14px 18px;
+      text-align: center;
+    }
+
+    .arch-layer.top {
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+    }
+
+    .arch-layer.mid {
+      background: rgba(20, 184, 166, 0.2);
+      border: 1px solid rgba(94, 234, 212, 0.5);
+    }
+
+    .arch-layer-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .arch-layer-sub {
+      font-size: 12.8px;
+      color: #cbd5e1;
+    }
+
+    .arch-arrow {
+      font-size: 12px;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+    }
+
+    .arch-bottom {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .arch-node {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 9px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .arch-node.highlight {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+
+    .arch-node strong {
+      display: block;
+      font-size: 13.5px;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .arch-node span {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* Gates Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 14px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.8px;
+      min-width: 620px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Callout Highlight */
+    .callout {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+
+    .callout-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    /* Steps Timeline */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .step-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .step-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    /* Vision Quote */
+    .vision-quote {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 18px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0 0 18px;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 16px 12px 48px;
+      }
+      .hero {
+        padding: 26px 20px;
+      }
+      .hero h1 {
+        font-size: 24px;
+      }
+      .section {
+        padding: 22px 18px;
+      }
+      .hero-pillars,
+      .grid-3,
+      .grid-2,
+      .arch-bottom,
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .print-btn,
+      .ig-topbar {
+        display: none !important;
+      }
+      .hero,
+      .arch-box {
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .section,
+      .card,
+      .step-card,
+      .footer {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="ig-topbar" aria-label="Site navigation">
+      <div class="ig-topbar-left">
+        <a href="{{BLOG_HREF}}">← Back to Blog</a>
+        <span style="color:#cbd5e1;">|</span>
+        <a href="{{HOME_HREF}}" class="ig-brand">InferGround Home</a>
+      </div>
+      <div class="ig-topbar-right">
+        <a href="{{HOME_HREF}}#call-for-devices">Call for Devices</a>
+        <a href="{{ALT_HREF}}" class="ig-lang-btn">简体中文</a>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="badge-hero">InferGround Ecosystem · Apache-2.0 Open Source</span>
+        <button class="print-btn" onclick="window.print()">Print / Export PDF</button>
+      </div>
+      <h1>HardwareGround</h1>
+      <p class="hero-tagline">An Open-Source Hardware Operator Contract and Measured Certification Base for LLM Inference</p>
+
+      <div class="mission-banner">
+        <div class="mission-label">Core Mission</div>
+        <p class="mission-text">Accelerate fast, high-performance LLM support on new hardware while reducing hardware vendor integration effort to the bare minimum.</p>
+      </div>
+
+      <div class="hero-pillars">
+        <div class="hero-pillar">
+          <div class="hero-pillar-title">Faster · 2–4 Week Bring-Up</div>
+          <p>Compress months of framework patching into a crisp C99 operator contract that extends across frontier LLMs at minimal incremental cost.</p>
+        </div>
+        <div class="hero-pillar">
+          <div class="hero-pillar-title">Higher Performance · Physical Limit</div>
+          <p>Define primitives along real fusion boundaries, expose private weight layouts and native quantization, and align against measured rooflines.</p>
+        </div>
+        <div class="hero-pillar">
+          <div class="hero-pillar-title">Minimal Effort · Zero Framework Rewrites</div>
+          <p>InferGround owns serving, scheduling, KV pooling, and control flow so vendors focus solely on a handful of core kernels.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">1</span>
+        <h2>Why HardwareGround?</h2>
+      </div>
+      <p>
+        As LLMs enter the trillion-parameter, long-context, and large-scale MoE era, bringing up new accelerators to serve mainstream models at real silicon efficiency hits three persistent walls:
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title"><span>Heavy Vendor Cost &amp; Rework</span></div>
+          <p>Mainstream inference frameworks are tightly coupled to Python, PyTorch, and CUDA with deep abstractions and rapid model churn. Every new model forces hardware teams to patch frameworks, schedulers, and dozens of fragmented kernels.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>“Running” ≠ “Fast”</span></div>
+          <p>Even after months spent making a model run through compatibility shims, un-fused atomic ops, mismatched weight layouts, host launch gaps, and unoptimized collectives typically trap utilization at 20%–40% of hardware potential.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>No Reusable Integration Contract</span></div>
+          <p>Model teams and silicon teams lack an objective, automatically verifiable engineering interface—forcing every new model into a bespoke coordination, debugging, and test-harness cycle.</p>
+        </div>
+      </div>
+
+      <div class="arch-box">
+        <div class="arch-row">
+          <div class="arch-layer top">
+            <div class="arch-layer-title">InferGround (End-to-End Engine · All Hardware-Agnostic Layers Managed)</div>
+            <div class="arch-layer-sub">OpenAI / Anthropic API · Tokenizer · Grammar Constraints · Continuous Batching · Prefix Cache · KV Pool · Speculative Decode &amp; Multi-GPU Control</div>
+          </div>
+          <div class="arch-arrow">▼ Thin Pure C99 ABI Seam (Zero Python / Zero PyTorch / External Workspace / Explicit Stream) ▼</div>
+          <div class="arch-layer mid">
+            <div class="arch-layer-title">HardwareGround (Executable Spec + 3 Automated Gates via hg-verify)</div>
+            <div class="arch-layer-sub">5 Runtime &amp; Physical Probes + 10 Core Compute/Fused Operator Primitives · Load-Time Weight Repack Hook · Capability Discovery</div>
+          </div>
+          <div class="arch-arrow">▼ Dynamic Loading (dlopen libhg_*.so), Plug-and-Play Zero-Diff ▼</div>
+          <div class="arch-bottom">
+            <div class="arch-node">
+              <strong>backends/cpu-ref</strong>
+              <span>Minimal handwritten FP32/BF16 ref<br />Unified math semantics &amp; golden truth</span>
+            </div>
+            <div class="arch-node">
+              <strong>backends/b200</strong>
+              <span>100% open-source SM100 reference<br />Zero libtorch / cuBLASLt / prebuilt libs</span>
+            </div>
+            <div class="arch-node highlight">
+              <strong>backends/&lt;vendor&gt;</strong>
+              <span>Vendor-native impl (closed .so OK)<br />Pass certification → straight into InferGround</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">2</span>
+        <h2>Four Core Designs of HardwareGround</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card accent-blue">
+          <div class="card-title">
+            <span>1. Single-Model Pure C99 ABI</span>
+            <span class="tag tag-blue">Zero Python / Framework</span>
+          </div>
+          <p>
+            Versioned per flagship model (starting with <code>dsv41f/v1</code> for <strong>DeepSeek-V4.1-Flash</strong>), distilling all hardware needs into <strong>5 runtime &amp; physical probes</strong> + <strong>10 core operator and fused-block groups</strong> (Dense GEMM, MoE Grouped GEMM, Sparse MLA, Sparse Indexer, EP Dispatch/Combine, and 5 memory-bound fused blocks). Interfaces pass only plain C POD tensor descriptors, an explicit <code>stream</code>, and caller-owned <code>workspace</code>.
+          </p>
+        </div>
+
+        <div class="card accent-teal">
+          <div class="card-title">
+            <span>2. Dual “Zero-Black-Box” References</span>
+            <span class="tag tag-teal">100% Source-Built</span>
+          </div>
+          <p>
+            <strong><code>cpu-ref</code> defines semantics</strong>: zero-GPU handwritten reference readable in 10 minutes;<br />
+            <strong><code>b200</code> sets the bar</strong>: compiled 100% from open source on the spot—<strong>zero prebuilt kernel libs, zero <code>libtorch</code>, zero <code>libpython</code>, zero closed <code>cuBLASLt</code></strong>—relying solely on the driver and CUDA Runtime for a transparent SM100 roofline scorecard.
+          </p>
+        </div>
+
+        <div class="card accent-green">
+          <div class="card-title">
+            <span>3. IP Protection &amp; Closed-Source Delivery</span>
+            <span class="tag tag-green">NDA-Friendly</span>
+          </div>
+          <p>
+            Proprietary microarchitecture kernels, custom ISA instructions, and compiler code stay strictly inside the vendor’s private repo. Simply deliver a binary shared library <code>libhg_&lt;vendor&gt;.so</code> matching <code>hg_abi.h</code> to run automated verification and plug straight into InferGround.
+          </p>
+        </div>
+
+        <div class="card accent-blue">
+          <div class="card-title">
+            <span>4. Native Layouts &amp; Precisions</span>
+            <span class="tag tag-blue">Not Tied to NVIDIA</span>
+          </div>
+          <p>
+            Provides a <strong>load-time weight repack hook (<code>hg_weight_repack</code>)</strong> so chips convert standard weights into optimal private Tile/Swizzle layouts once at load with zero runtime cost, plus <strong>Capability Discovery</strong> supporting native <code>FP4/FP8</code> or <code>W4A8/W8A8/INT8/BF16</code> under one accuracy gate.
+          </p>
+        </div>
+      </div>
+
+      <h3>One Command for Three Automated Certification Gates (<code>hg-verify</code>)</h3>
+      <p>
+        Without editing a single line of Rust, run <code>hg-verify --backend libhg_&lt;vendor&gt;.so</code> to generate a full pass/fail report and measured scorecard:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">Gate</th>
+              <th style="width:46%;">Automated Verification</th>
+              <th style="width:32%;">Engineering Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag tag-blue">Gate 1</span><br /><strong>Numerical Correctness</strong></td>
+              <td>Covers real Prefill/Decode shapes (no toy matrices) against <code>cpu-ref</code>; enforces <strong>must-fail negative tests</strong> (invalid shapes, OOB, zero workspace); checks 3× <strong>bitwise-identical</strong> deterministic runs.</td>
+              <td>Guarantees 100% mathematical alignment and prevents silent accuracy drift or memory corruption.</td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-amber">Gate 2</span><br /><strong>Systems Compliance</strong></td>
+              <td>Enforces <strong>zero implicit hot-path allocations</strong>, strictly async submission (no hidden host sync), <strong>static Graph Capture/Replay</strong>, multi-GPU multi-process concurrency without deadlock, and <strong>zero Python linkage</strong> via <code>ldd</code>.</td>
+              <td>Ensures kernels drop straight into ultra-low-latency production schedulers without stalls.</td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-green">Gate 3</span><br /><strong>Measured Roofline</strong></td>
+              <td><strong>No datasheet inflation</strong>—probes measure on-machine HBM read bandwidth <code>beta_peak</code>, peak matrix compute <code>F_peak</code>, and interconnect bandwidth <code>B_comm</code>, then report per-op MBU and MFU.</td>
+              <td>Pinpoints real physical bottlenecks and quantifies the exact distance from Phase 1 bring-up to Phase 2 peak speed.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">3</span>
+        <h2>How HardwareGround Minimizes Vendor Effort</h2>
+      </div>
+
+      <div class="grid-3">
+        <div class="card accent-blue">
+          <div class="card-title"><span>① Zero Upper-Stack Systems Work</span></div>
+          <p>HTTP serving, tokenization, grammar constraints, continuous batching, prefix cache, KV memory pools, long context, and speculative decode control flow are all handled by InferGround. Vendors <strong>never touch framework or scheduler code</strong>.</p>
+        </div>
+        <div class="card accent-teal">
+          <div class="card-title"><span>② High Cross-Model Primitive Reuse</span></div>
+          <p>Dense GEMM, MoE Grouped GEMM, Attention/MLA, multi-GPU collectives, and Norm/RoPE/Sampling fused blocks are shared across frontier LLMs. Supporting the 2nd and 3rd models <strong>reuses almost all heavy kernels</strong> at minimal incremental cost.</p>
+        </div>
+        <div class="card accent-green">
+          <div class="card-title"><span>③ Spec, Reference &amp; Test Rig Included</span></div>
+          <p><code>cpu-ref</code> removes paper-ambiguity guesswork, source-built <code>b200</code> demonstrates concrete fusion boundaries, and <code>hg-verify</code> eliminates custom test harnesses—focusing kernel experts strictly on the top 2–3 bottlenecks.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">Additional Value for Model Teams &amp; Infrastructure Operators</div>
+        <p style="margin:0;">
+          Provides a unified, honest cross-accelerator yardstick under identical model geometry, real shapes, and measured rooflines. Two-way validation between HardwareGround and InferGround ensures that <strong>passing operator certification directly equals production-ready end-to-end serving</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">4</span>
+        <h2>Four-Step Bring-Up Path</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-badge">Step 1 · Week 1</div>
+          <div class="step-title">Fetch Spec &amp; Template</div>
+          <p>Pull HardwareGround, run <code>cpu-ref</code> and the blank <code>template-vendor</code> locally, and learn the C ABI and <code>hg-verify</code> in 30 minutes.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-badge">Step 2 · Weeks 1–2</div>
+          <div class="step-title">Phase 0 Hardware Probing</div>
+          <p>Implement the 5 runtime and bandwidth/interconnect probes to generate your chip’s <strong>measured roofline upper-bound report</strong>.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-badge">Step 3 · Weeks 2–4</div>
+          <div class="step-title">Phase 1 End-to-End Bring-Up</div>
+          <p>Implement the 10 core C ABI operator groups (wrapping existing libraries first), pass Gate 1 + Gate 2, and serve the full model in InferGround.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-badge">Step 4 · Ongoing</div>
+          <div class="step-title">Push to Limit &amp; Expand</div>
+          <p>Use Gate 3 hotspot scorecards to optimize the top 2–3 bottlenecks, publish verified benchmarks, and reuse primitives across more flagship models.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="section">
+      <div class="section-head">
+        <span class="section-num">5</span>
+        <h2>Open Collaboration &amp; Ecosystem Vision</h2>
+      </div>
+      <div class="vision-quote">
+        How many bytes a chip can read and write per second, how many multiply-adds it can execute, and how much data it can exchange with its neighbours are objective physical quantities; saturating the real potential of every piece of hardware is the mission of foundational systems software.
+      </div>
+      <p style="margin-bottom:8px;">We invite AI chipmakers, compiler teams, and open-source systems engineers worldwide to join <strong>HardwareGround</strong>:</p>
+      <ul style="margin-bottom:0;">
+        <li>Validate your hardware’s true measured roofline on flagship models starting from <code>template-vendor</code>;</li>
+        <li>Co-evolve open operator contracts for next-generation MoE, sparse attention, low-bit quantization, and supernode interconnects;</li>
+        <li>Bring every strong new accelerator into the top tier of LLM inference <strong>with minimal effort, at maximum speed, and near its physical limit</strong>.</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <div><strong>InferGround × HardwareGround</strong> · License: Apache-2.0</div>
+      <div>
+        Contact: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a> ·
+        Repository: <a href="https://github.com/InferGround/inferground" target="_blank" rel="noopener noreferrer">github.com/InferGround/inferground</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

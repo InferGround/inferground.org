@@ -5,6 +5,7 @@ author: InferGround 团队
 tags: [HardwareGround, 硬件生态, 架构设计, Roofline]
 slug: hardwareground
 translation: hardwareground
+custom_html: hardwareground.html
 summary: "加快新硬件快速、高性能地支持各类大模型，同时将硬件厂商的适配工作量降至最低——介绍 HardwareGround 的纯 C99 算子契约、零黑盒双参考后端、hg-verify 三道自动化验收门与四步接入路径。"
 featured: true
 ---

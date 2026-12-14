@@ -5,6 +5,7 @@ author: InferGround Team
 tags: [HardwareGround, Hardware, Architecture, Roofline]
 slug: hardwareground
 translation: hardwareground
+custom_html: hardwareground.html
 summary: "Accelerate fast, high-performance LLM support on new hardware while minimizing vendor bring-up effort—introducing HardwareGround's thin C99 operator contract, zero-black-box reference backends, and three automated hg-verify certification gates."
 featured: true
 ---
