@@ -1135,7 +1135,7 @@ td a:hover {
 /* Blog cards & Blog page */
 .posts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 18px;
 }
 
@@ -1674,6 +1674,7 @@ td a:hover {
   .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
   .device-call-card { grid-template-columns: 1fr; padding: 24px; }
   .device-pillars { grid-template-columns: 1fr; }
+  .posts-grid { grid-template-columns: repeat(2, 1fr); }
   .arch-devices { grid-template-columns: repeat(2, 1fr); }
   .walls-grid { grid-template-columns: repeat(2, 1fr); }
   .post-layout { grid-template-columns: minmax(0, 1fr); }
