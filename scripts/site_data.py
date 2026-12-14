@@ -6,7 +6,7 @@ InferGround repository (release 2026.12.14, 8x NVIDIA B200).
 
 SITE_URL = "https://inferground.org"
 GITHUB_REPO = "https://github.com/InferGround/inferground"
-CONTACT_EMAIL = "jansonwon@gmail.com"
+CONTACT_EMAIL = "bd@inferground.org"
 DEVICE_ISSUE_URL = (
     f"{GITHUB_REPO}/issues/new"
     "?title=Call+for+Devices%3A+%5BDevice+Model%5D"
