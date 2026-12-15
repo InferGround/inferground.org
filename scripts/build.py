@@ -163,6 +163,7 @@ def render_shell(
     prefix = "/zh" if lang == "zh" else ""
     home_href = with_base(f"{prefix}/" if prefix else "/", base_path)
     blog_href = with_base(f"{prefix}/blog/", base_path)
+    hg_overview_href = with_base(f"{prefix}/blog/hardwareground/", base_path)
     handbook_href = with_base(f"{prefix}/hardwareground/handbook/", base_path)
     rss_href = with_base(f"{prefix}/rss.xml", base_path)
     alt_href = with_base(alt_path, base_path)
@@ -253,16 +254,33 @@ def render_shell(
           </svg>
         </span>
         <span class="brand-name">InferGround</span>
-        <span class="brand-ver mono">v{RELEASE_VERSION}</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary">
-        <a href="{home_href}#call-for-devices" class="nav-link nav-cta mono">{c['nav']['devices']}</a>
-        <a href="{handbook_href}" class="nav-link{' is-active' if active_nav == 'handbook' else ''}">{c['nav']['handbook']}</a>
         <a href="{home_href}#benchmarks" class="nav-link">{c['nav']['benchmarks']}</a>
         <a href="{home_href}#architecture" class="nav-link">{c['nav']['architecture']}</a>
+        <div class="nav-dropdown" data-dropdown>
+          <button type="button" class="nav-link nav-drop-trigger{' is-active' if active_nav == 'handbook' else ''}" aria-expanded="false" aria-haspopup="true">
+            <span>{c['nav']['hg']}</span>
+            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-drop-menu" role="menu">
+            <a href="{handbook_href}" class="nav-drop-item" role="menuitem">
+              <span class="nav-drop-title">{c['nav']['hg_handbook']}</span>
+              <span class="nav-drop-desc">{c['nav']['hg_handbook_desc']}</span>
+            </a>
+            <a href="{hg_overview_href}" class="nav-drop-item" role="menuitem">
+              <span class="nav-drop-title">{c['nav']['hg_overview']}</span>
+              <span class="nav-drop-desc">{c['nav']['hg_overview_desc']}</span>
+            </a>
+            <a href="{HARDWAREGROUND_REPO}" target="_blank" rel="noopener noreferrer" class="nav-drop-item nav-drop-ext" role="menuitem">
+              <span class="nav-drop-title">{c['nav']['hg_repo']} ↗</span>
+            </a>
+          </div>
+        </div>
         <a href="{blog_href}" class="nav-link{' is-active' if active_nav == 'blog' else ''}">{c['nav']['blog']}</a>
         <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="nav-link nav-ext">{c['nav']['github']} <span aria-hidden="true">↗</span></a>
+        <a href="{home_href}#call-for-devices" class="nav-link nav-cta mono">{c['nav']['devices']}</a>
       </nav>
 
       <div class="header-actions">
@@ -284,10 +302,12 @@ def render_shell(
     </div>
     <div class="mobile-nav" id="mobile-nav" hidden>
       <a href="{home_href}#call-for-devices" class="accent-text strong">{c['nav']['devices']}</a>
-      <a href="{handbook_href}">{c['nav']['handbook']}</a>
       <a href="{home_href}#benchmarks">{c['nav']['benchmarks']}</a>
       <a href="{home_href}#architecture">{c['nav']['architecture']}</a>
       <a href="{home_href}#models">{c['nav']['models']}</a>
+      <div class="mobile-nav-group mono">{c['nav']['hg']}</div>
+      <a href="{handbook_href}" class="mobile-nav-sub">{c['nav']['hg_handbook']}</a>
+      <a href="{hg_overview_href}" class="mobile-nav-sub">{c['nav']['hg_overview']}</a>
       <a href="{blog_href}">{c['nav']['blog']}</a>
       <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer">{c['nav']['github']} ↗</a>
     </div>

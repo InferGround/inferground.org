@@ -36,6 +36,44 @@
     });
   }
 
+  // 2b. Header dropdown menus (click + Escape + outside click)
+  var dropdowns = Array.prototype.slice.call(document.querySelectorAll("[data-dropdown]"));
+  if (dropdowns.length > 0) {
+    dropdowns.forEach(function (dd) {
+      var trigger = dd.querySelector(".nav-drop-trigger");
+      if (!trigger) return;
+      trigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var next = !dd.classList.contains("is-open");
+        dropdowns.forEach(function (other) {
+          other.classList.remove("is-open");
+          var t = other.querySelector(".nav-drop-trigger");
+          if (t) t.setAttribute("aria-expanded", "false");
+        });
+        if (next) {
+          dd.classList.add("is-open");
+          trigger.setAttribute("aria-expanded", "true");
+        }
+      });
+    });
+    document.addEventListener("click", function () {
+      dropdowns.forEach(function (dd) {
+        dd.classList.remove("is-open");
+        var t = dd.querySelector(".nav-drop-trigger");
+        if (t) t.setAttribute("aria-expanded", "false");
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        dropdowns.forEach(function (dd) {
+          dd.classList.remove("is-open");
+          var t = dd.querySelector(".nav-drop-trigger");
+          if (t) t.setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+  }
+
   // 3. Benchmark tabs
   document.querySelectorAll("[data-tabs]").forEach(function (tabsRoot) {
     var buttons = tabsRoot.querySelectorAll("[data-tab]");
