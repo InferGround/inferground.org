@@ -16,7 +16,7 @@ from __future__ import annotations
 import html
 import re
 from dataclasses import dataclass, field
-from typing import Dict, List, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 
 @dataclass
@@ -34,6 +34,7 @@ class ParsedDoc:
     word_count: int = 0
     reading_minutes: int = 1
     has_math: bool = False
+    has_mermaid: bool = False
 
 
 def parse_frontmatter(raw: str) -> Tuple[Dict[str, object], str]:
@@ -201,7 +202,11 @@ def _highlight_code(code: str, lang: str) -> str:
     return escaped
 
 
-def _render_inline(text: str, math_flag: List[bool]) -> str:
+def _render_inline(
+    text: str,
+    math_flag: List[bool],
+    link_rewriter: Optional[Callable[[str], str]] = None,
+) -> str:
     placeholders: List[str] = []
 
     def stash(html_fragment: str) -> str:
@@ -230,16 +235,21 @@ def _render_inline(text: str, math_flag: List[bool]) -> str:
     # Images ![alt](url)
     def repl_img(m: re.Match[str]) -> str:
         alt, url = m.group(1), m.group(2)
-        return stash(f'<img src="{url}" alt="{alt}" loading="lazy">')
+        if link_rewriter:
+            url = link_rewriter(html.unescape(url))
+        return stash(f'<img src="{html.escape(url, quote=True)}" alt="{alt}" loading="lazy">')
 
     text = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", repl_img, text)
 
     # Links [label](url)
     def repl_link(m: re.Match[str]) -> str:
         label, url = m.group(1), m.group(2)
-        ext = url.startswith("http://") or url.startswith("https://")
+        raw_url = html.unescape(url)
+        if link_rewriter:
+            raw_url = link_rewriter(raw_url)
+        ext = raw_url.startswith("http://") or raw_url.startswith("https://")
         attrs = ' target="_blank" rel="noopener noreferrer"' if ext else ""
-        return stash(f'<a href="{url}"{attrs}>{label}</a>')
+        return stash(f'<a href="{html.escape(raw_url, quote=True)}"{attrs}>{label}</a>')
 
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", repl_link, text)
 
@@ -251,7 +261,7 @@ def _render_inline(text: str, math_flag: List[bool]) -> str:
     text = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", text)
 
     # Restore placeholders (support nested link inside formatting)
-    for _ in range(3):
+    for _ in range(4):
         if "\x00PH" not in text:
             break
         text = re.sub(
@@ -268,7 +278,7 @@ def _is_table_sep(line: str) -> bool:
     cells = [c.strip() for c in stripped.strip("|").split("|")]
     if not cells:
         return False
-    return all(bool(re.match(r"^:?-{3,}:?$", c)) for c in cells)
+    return all(bool(re.match(r"^:?-{1,}:?$", c)) for c in cells)
 
 
 def _split_table_row(line: str) -> List[str]:
@@ -299,13 +309,19 @@ def _count_words(text: str) -> int:
     return cjk + latin
 
 
-def parse_markdown(raw: str) -> ParsedDoc:
+def parse_markdown(
+    raw: str,
+    link_rewriter: Optional[Callable[[str], str]] = None,
+    strip_first_h1: bool = False,
+) -> ParsedDoc:
     meta, body = parse_frontmatter(raw)
     lines = body.splitlines()
     out: List[str] = []
     toc: List[TocItem] = []
     used_slugs: Dict[str, int] = {}
     math_flag = [False]
+    mermaid_flag = [False]
+    stripped_h1 = False
 
     i = 0
     n = len(lines)
@@ -332,17 +348,23 @@ def parse_markdown(raw: str) -> ParsedDoc:
             if i < n:
                 i += 1
             code_str = "\n".join(code_lines)
-            lang_label = lang.upper() if lang else "CODE"
-            highlighted = _highlight_code(code_str, lang)
-            out.append(
-                f'<div class="code-block" data-lang="{html.escape(lang or "text")}">'
-                f'<div class="code-header">'
-                f'<span class="code-lang">{html.escape(lang_label)}</span>'
-                f'<button type="button" class="copy-btn" data-copy-code aria-label="Copy code">Copy</button>'
-                f"</div>"
-                f'<pre><code>{highlighted}</code></pre>'
-                f"</div>"
-            )
+            if lang.lower() == "mermaid":
+                mermaid_flag[0] = True
+                out.append(
+                    f'<div class="mermaid-wrap"><pre class="mermaid">{html.escape(code_str)}</pre></div>'
+                )
+            else:
+                lang_label = lang.upper() if lang else "CODE"
+                highlighted = _highlight_code(code_str, lang)
+                out.append(
+                    f'<div class="code-block" data-lang="{html.escape(lang or "text")}">'
+                    f'<div class="code-header">'
+                    f'<span class="code-lang">{html.escape(lang_label)}</span>'
+                    f'<button type="button" class="copy-btn" data-copy-code aria-label="Copy code">Copy</button>'
+                    f"</div>"
+                    f'<pre><code>{highlighted}</code></pre>'
+                    f"</div>"
+                )
             continue
 
         # Display math block $$...$$
@@ -376,8 +398,12 @@ def parse_markdown(raw: str) -> ParsedDoc:
         if h_m:
             level = len(h_m.group(1))
             raw_text = h_m.group(2).strip()
+            if level == 1 and strip_first_h1 and not stripped_h1:
+                stripped_h1 = True
+                i += 1
+                continue
             slug = slugify(raw_text, used_slugs)
-            rendered = _render_inline(raw_text, math_flag)
+            rendered = _render_inline(raw_text, math_flag, link_rewriter)
             if level in (2, 3):
                 plain_title = re.sub(r"<[^>]+>", "", rendered)
                 toc.append(TocItem(level=level, text=plain_title, slug=slug))
@@ -403,9 +429,11 @@ def parse_markdown(raw: str) -> ParsedDoc:
                     callout_kind = c_m.group(1).lower()
                     first_rest = c_m.group(2).strip()
                     bq_lines = ([first_rest] if first_rest else []) + bq_lines[1:]
-            inner_doc = parse_markdown("\n".join(bq_lines))
+            inner_doc = parse_markdown("\n".join(bq_lines), link_rewriter=link_rewriter)
             if inner_doc.has_math:
                 math_flag[0] = True
+            if inner_doc.has_mermaid:
+                mermaid_flag[0] = True
             if callout_kind:
                 label = callout_kind.upper()
                 out.append(
@@ -431,14 +459,14 @@ def parse_markdown(raw: str) -> ParsedDoc:
             for idx, h in enumerate(headers):
                 align = aligns[idx] if idx < len(aligns) else "left"
                 cls = f' class="num"' if align == "right" else ""
-                th_cells.append(f"<th{cls}>{_render_inline(h, math_flag)}</th>")
+                th_cells.append(f"<th{cls}>{_render_inline(h, math_flag, link_rewriter)}</th>")
             tr_rows = []
             for row in rows:
                 tds = []
                 for idx, cell in enumerate(row):
                     align = aligns[idx] if idx < len(aligns) else "left"
                     cls = f' class="num"' if align == "right" else ""
-                    tds.append(f"<td{cls}>{_render_inline(cell, math_flag)}</td>")
+                    tds.append(f"<td{cls}>{_render_inline(cell, math_flag, link_rewriter)}</td>")
                 tr_rows.append(f"<tr>{''.join(tds)}</tr>")
             out.append(
                 '<div class="table-wrap"><table>'
@@ -448,7 +476,7 @@ def parse_markdown(raw: str) -> ParsedDoc:
             )
             continue
 
-        # Unordered or Ordered list
+        # Unordered or Ordered list (supports nested sub-lists)
         ul_m = re.match(r"^(\s*)[-*+]\s+(.*)$", line)
         ol_m = re.match(r"^(\s*)\d+\.\s+(.*)$", line)
         if ul_m or ol_m:
@@ -459,7 +487,6 @@ def parse_markdown(raw: str) -> ParsedDoc:
             while i < n:
                 cur = lines[i]
                 if not cur.strip():
-                    # Look ahead to see if list continues
                     if i + 1 < n and (
                         re.match(r"^\s*[-*+]\s+", lines[i + 1])
                         or re.match(r"^\s*\d+\.\s+", lines[i + 1])
@@ -473,24 +500,36 @@ def parse_markdown(raw: str) -> ParsedDoc:
                     else re.match(r"^(\s*)[-*+]\s+(.*)$", cur)
                 )
                 if m and len(m.group(1)) == base_indent:
-                    item_lines = [m.group(2)]
+                    item_text_lines = [m.group(2)]
+                    sub_block_lines: List[str] = []
                     i += 1
                     while i < n:
                         nxt = lines[i]
                         if not nxt.strip():
                             break
-                        if re.match(
-                            r"^(\s*)([-*+]|\d+\.)\s+", nxt
-                        ) and len(re.match(r"^(\s*)", nxt).group(1)) <= base_indent:
+                        nxt_list = re.match(r"^(\s*)([-*+]|\d+\.)\s+", nxt)
+                        if nxt_list and len(nxt_list.group(1)) <= base_indent:
                             break
                         if nxt.startswith(" " * (base_indent + 2)) or nxt.startswith("\t"):
-                            item_lines.append(nxt.strip())
+                            if nxt_list or sub_block_lines:
+                                # Dedent by base_indent + 2 for recursive nested list parsing
+                                sub_block_lines.append(
+                                    nxt[base_indent + 2 :] if nxt.startswith(" " * (base_indent + 2)) else nxt.lstrip("\t")
+                                )
+                            else:
+                                item_text_lines.append(nxt.strip())
                             i += 1
                         else:
                             break
-                    items.append(
-                        f"<li>{_render_inline(' '.join(item_lines), math_flag)}</li>"
-                    )
+                    rendered_item = _render_inline(" ".join(item_text_lines), math_flag, link_rewriter)
+                    if sub_block_lines:
+                        sub_doc = parse_markdown("\n".join(sub_block_lines), link_rewriter=link_rewriter)
+                        if sub_doc.has_math:
+                            math_flag[0] = True
+                        if sub_doc.has_mermaid:
+                            mermaid_flag[0] = True
+                        rendered_item += sub_doc.html
+                    items.append(f"<li>{rendered_item}</li>")
                 else:
                     break
             out.append(f"<{tag}>{''.join(items)}</{tag}>")
@@ -512,10 +551,9 @@ def parse_markdown(raw: str) -> ParsedDoc:
                 break
             para_lines.append(nxt_s)
             i += 1
-        out.append(f"<p>{_render_inline(' '.join(para_lines), math_flag)}</p>")
+        out.append(f"<p>{_render_inline(' '.join(para_lines), math_flag, link_rewriter)}</p>")
 
     word_count = _count_words(body)
-    # Approx 260 wpm / 380 cjk-chars-pm blended
     reading_minutes = max(1, round(word_count / 260))
 
     return ParsedDoc(
@@ -525,4 +563,5 @@ def parse_markdown(raw: str) -> ParsedDoc:
         word_count=word_count,
         reading_minutes=reading_minutes,
         has_math=math_flag[0],
+        has_mermaid=mermaid_flag[0],
     )

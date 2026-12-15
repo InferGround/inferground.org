@@ -31,6 +31,8 @@ from site_data import (  # noqa: E402
     DEVICE_ISSUE_URL,
     DEVICE_MAILTO_URL,
     GITHUB_REPO,
+    HANDBOOK_CHAPTERS,
+    HARDWAREGROUND_REPO,
     MODELS_MATRIX,
     RELEASE_VERSION,
     SITE_URL,
@@ -154,12 +156,14 @@ def render_shell(
     base_path: str = "",
     base_url: str = SITE_URL,
     has_math: bool = False,
+    has_mermaid: bool = False,
     og_type: str = "website",
 ) -> str:
     c = COPY[lang]
     prefix = "/zh" if lang == "zh" else ""
     home_href = with_base(f"{prefix}/" if prefix else "/", base_path)
     blog_href = with_base(f"{prefix}/blog/", base_path)
+    handbook_href = with_base(f"{prefix}/handbook/", base_path)
     rss_href = with_base(f"{prefix}/rss.xml", base_path)
     alt_href = with_base(alt_path, base_path)
     canonical_url = f"{base_url}{canonical_path}"
@@ -174,6 +178,33 @@ def render_shell(
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
       onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>"""
+
+    mermaid_foot = ""
+    if has_mermaid:
+        mermaid_foot = """
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: isDark ? 'dark' : 'base',
+      themeVariables: isDark ? {
+        primaryColor: '#14211c',
+        primaryTextColor: '#eaf2ee',
+        primaryBorderColor: '#22a075',
+        lineColor: '#8aa096',
+        secondaryColor: '#101a16',
+        tertiaryColor: '#1a2b24'
+      } : {
+        primaryColor: '#dcede5',
+        primaryTextColor: '#16201c',
+        primaryBorderColor: '#0b6e4f',
+        lineColor: '#5a6661',
+        secondaryColor: '#eef3f0',
+        tertiaryColor: '#fdf1e4'
+      }
+    });
+  </script>"""
 
     return f"""<!DOCTYPE html>
 <html lang="{c['lang_code']}">
@@ -227,9 +258,9 @@ def render_shell(
 
       <nav class="site-nav" aria-label="Primary">
         <a href="{home_href}#call-for-devices" class="nav-link nav-cta mono">{c['nav']['devices']}</a>
+        <a href="{handbook_href}" class="nav-link{' is-active' if active_nav == 'handbook' else ''}">{c['nav']['handbook']}</a>
         <a href="{home_href}#benchmarks" class="nav-link">{c['nav']['benchmarks']}</a>
         <a href="{home_href}#architecture" class="nav-link">{c['nav']['architecture']}</a>
-        <a href="{home_href}#models" class="nav-link">{c['nav']['models']}</a>
         <a href="{blog_href}" class="nav-link{' is-active' if active_nav == 'blog' else ''}">{c['nav']['blog']}</a>
         <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="nav-link nav-ext">{c['nav']['github']} <span aria-hidden="true">↗</span></a>
       </nav>
@@ -253,6 +284,7 @@ def render_shell(
     </div>
     <div class="mobile-nav" id="mobile-nav" hidden>
       <a href="{home_href}#call-for-devices" class="accent-text strong">{c['nav']['devices']}</a>
+      <a href="{handbook_href}">{c['nav']['handbook']}</a>
       <a href="{home_href}#benchmarks">{c['nav']['benchmarks']}</a>
       <a href="{home_href}#architecture">{c['nav']['architecture']}</a>
       <a href="{home_href}#models">{c['nav']['models']}</a>
@@ -279,22 +311,22 @@ def render_shell(
       <div class="footer-col">
         <div class="footer-heading mono">{c['footer']['links_project']}</div>
         <a href="{home_href}#call-for-devices" class="accent-text">{c['nav']['devices']}</a>
+        <a href="{handbook_href}">{c['footer']['handbook']}</a>
         <a href="{home_href}#benchmarks">{c['nav']['benchmarks']}</a>
         <a href="{home_href}#architecture">{c['nav']['architecture']}</a>
-        <a href="{home_href}#models">{c['nav']['models']}</a>
         <a href="{blog_href}">{c['nav']['blog']}</a>
       </div>
       <div class="footer-col">
         <div class="footer-heading mono">{c['footer']['links_resources']}</div>
         <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="{HARDWAREGROUND_REPO}" target="_blank" rel="noopener noreferrer">HardwareGround ↗</a>
         <a href="{GITHUB_REPO}/blob/main/docs/en/architecture.md" target="_blank" rel="noopener noreferrer">{c['footer']['docs']} ↗</a>
         <a href="{GITHUB_REPO}/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">{c['footer']['changelog']} ↗</a>
-        <a href="{GITHUB_REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">{c['footer']['contributing']} ↗</a>
         <a href="{rss_href}">{c['footer']['rss']}</a>
       </div>
     </div>
   </footer>
-  <script src="{assets_prefix}/app.js" defer></script>
+  <script src="{assets_prefix}/app.js" defer></script>{mermaid_foot}
 </body>
 </html>
 """
@@ -517,7 +549,8 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
 
             <div class="device-call-actions">
               <a href="{DEVICE_MAILTO_URL}" class="btn btn-primary">{c['call_devices']['cta_email']}</a>
-              <a href="{DEVICE_ISSUE_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">{c['call_devices']['cta_issue']} ↗</a>
+              <a href="{with_base(f'{prefix}/handbook/', base_path)}" class="btn btn-secondary">{c['call_devices']['cta_handbook']} →</a>
+              <a href="{DEVICE_ISSUE_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{c['call_devices']['cta_issue']} ↗</a>
             </div>
             <p class="small muted device-nda-note">{c['call_devices']['nda_note']}</p>
           </div>
@@ -888,6 +921,7 @@ def render_post(
         return (
             raw_html.replace("{{HOME_HREF}}", home_href)
             .replace("{{BLOG_HREF}}", blog_href)
+            .replace("{{HANDBOOK_HREF}}", with_base(f"{prefix}/handbook/", base_path))
             .replace("{{ALT_HREF}}", alt_href)
             .replace("{{ASSETS_PREFIX}}", assets_prefix)
             .replace("{{CONTACT_EMAIL}}", CONTACT_EMAIL)
@@ -973,6 +1007,209 @@ def render_post(
         base_path=base_path,
         base_url=base_url,
         has_math=post.doc.has_math,
+        og_type="article",
+    )
+
+
+def _handbook_chapter_url(lang: str, slug: str) -> str:
+    prefix = "/zh" if lang == "zh" else ""
+    if not slug:
+        return f"{prefix}/handbook/"
+    return f"{prefix}/handbook/{slug}/"
+
+
+def _make_handbook_link_rewriter(lang: str, base_path: str):
+    chapter_by_file = {ch["file"]: ch["slug"] for ch in HANDBOOK_CHAPTERS}
+    other_lang = "zh" if lang == "en" else "en"
+
+    def rewrite(raw_url: str) -> str:
+        if raw_url.startswith(("http://", "https://", "mailto:", "#")):
+            return raw_url
+
+        path_part, frag = (raw_url.split("#", 1) + [""])[:2]
+        frag_suffix = f"#{frag}" if frag else ""
+        clean = path_part.lstrip("./")
+
+        # Same-language chapter links (e.g. 01-foundations.md, README.md)
+        if clean in chapter_by_file:
+            return with_base(_handbook_chapter_url(lang, chapter_by_file[clean]), base_path) + frag_suffix
+
+        # Cross-language links: EN uses ../<file>, ZH uses en/<file>
+        if lang == "en" and path_part.startswith("../") and not path_part.startswith("../../"):
+            fname = path_part[3:]
+            if fname in chapter_by_file:
+                return with_base(_handbook_chapter_url(other_lang, chapter_by_file[fname]), base_path) + frag_suffix
+        if lang == "zh" and clean.startswith("en/"):
+            fname = clean[3:]
+            if fname in chapter_by_file:
+                return with_base(_handbook_chapter_url(other_lang, chapter_by_file[fname]), base_path) + frag_suffix
+
+        # Upstream HardwareGround repo links (relative to docs/handbook/en/ or docs/handbook/)
+        base_parts = ["docs", "handbook", "en"] if lang == "en" else ["docs", "handbook"]
+        parts = list(base_parts)
+        for seg in path_part.split("/"):
+            if seg in ("", "."):
+                continue
+            if seg == "..":
+                if parts:
+                    parts.pop()
+            else:
+                parts.append(seg)
+        repo_rel = "/".join(parts)
+        is_dir = path_part.endswith("/")
+        mode = "tree" if is_dir else "blob"
+        return f"{HARDWAREGROUND_REPO}/{mode}/main/{repo_rel}{frag_suffix}"
+
+    return rewrite
+
+
+def render_handbook_page(
+    *,
+    lang: str,
+    chapter_idx: int,
+    content_dir: Path,
+    base_path: str = "",
+    base_url: str = SITE_URL,
+) -> str:
+    c = COPY[lang]
+    hc = c["handbook"]
+    ch = HANDBOOK_CHAPTERS[chapter_idx]
+    prefix = "/zh" if lang == "zh" else ""
+    other_lang = "zh" if lang == "en" else "en"
+
+    src_file = content_dir / "handbook" / lang / ch["file"]
+    raw = src_file.read_text(encoding="utf-8")
+
+    # Extract H1 as page title
+    h1_m = re.search(r"^#\s+(.+)$", raw, re.M)
+    page_title = h1_m.group(1).strip() if h1_m else (ch["short_en"] if lang == "en" else ch["short_zh"])
+
+    doc = parse_markdown(
+        raw,
+        link_rewriter=_make_handbook_link_rewriter(lang, base_path),
+        strip_first_h1=True,
+    )
+
+    canonical_path = _handbook_chapter_url(lang, ch["slug"])
+    alt_path = _handbook_chapter_url(other_lang, ch["slug"])
+    alt_href = with_base(alt_path, base_path)
+
+    gh_rel = f"docs/handbook/en/{ch['file']}" if lang == "en" else f"docs/handbook/{ch['file']}"
+    gh_src_url = f"{HARDWAREGROUND_REPO}/blob/main/{gh_rel}"
+    gh_quickstart_url = f"{HARDWAREGROUND_REPO}/blob/main/docs/VENDOR_ONBOARDING.md"
+    hg_intro_href = with_base(f"{prefix}/blog/hardwareground/", base_path)
+
+    # Sidebar chapter list
+    sidebar_items = []
+    mobile_chips = []
+    for idx, item in enumerate(HANDBOOK_CHAPTERS):
+        label = item["short_en"] if lang == "en" else item["short_zh"]
+        href = with_base(_handbook_chapter_url(lang, item["slug"]), base_path)
+        active_cls = " is-active" if idx == chapter_idx else ""
+        sidebar_items.append(
+            f'<a href="{href}" class="docs-nav-link{active_cls}">'
+            f'<span class="docs-nav-num mono">{item["num"]}</span>'
+            f'<span>{html.escape(label)}</span>'
+            f"</a>"
+        )
+        mobile_chips.append(
+            f'<a href="{href}" class="docs-mobile-chip mono{active_cls}">{item["num"]} · {html.escape(label)}</a>'
+        )
+
+    # Right sticky TOC
+    toc_html = ""
+    if doc.toc:
+        toc_links = "".join(
+            f'<a href="#{item.slug}" class="toc-link toc-l{item.level}">{html.escape(item.text)}</a>'
+            for item in doc.toc
+        )
+        toc_html = f"""
+        <aside class="post-toc docs-toc" aria-label="Table of contents">
+          <div class="toc-title mono">{hc['on_this_page']}</div>
+          <nav class="toc-nav">{toc_links}</nav>
+        </aside>"""
+
+    # Prev / Next chapter pager
+    prev_ch = HANDBOOK_CHAPTERS[chapter_idx - 1] if chapter_idx > 0 else None
+    next_ch = HANDBOOK_CHAPTERS[chapter_idx + 1] if chapter_idx < len(HANDBOOK_CHAPTERS) - 1 else None
+    nav_cards = []
+    if prev_ch:
+        lbl = prev_ch["short_en"] if lang == "en" else prev_ch["short_zh"]
+        nav_cards.append(
+            f'<a class="post-nav-card" href="{with_base(_handbook_chapter_url(lang, prev_ch["slug"]), base_path)}">'
+            f'<span class="mono small muted">← {hc["prev_chapter"]}</span>'
+            f'<span class="strong">{prev_ch["num"]} · {html.escape(lbl)}</span>'
+            f"</a>"
+        )
+    else:
+        nav_cards.append("<div></div>")
+    if next_ch:
+        lbl = next_ch["short_en"] if lang == "en" else next_ch["short_zh"]
+        nav_cards.append(
+            f'<a class="post-nav-card is-right" href="{with_base(_handbook_chapter_url(lang, next_ch["slug"]), base_path)}">'
+            f'<span class="mono small muted">{hc["next_chapter"]} →</span>'
+            f'<span class="strong">{next_ch["num"]} · {html.escape(lbl)}</span>'
+            f"</a>"
+        )
+
+    body = f"""
+    <div class="docs-header">
+      <div class="container docs-header-inner">
+        <div class="post-top-bar">
+          <span class="eyebrow mono" style="margin:0;">{hc['eyebrow']} · {ch['num']}</span>
+          <a class="alt-lang-pill mono" href="{alt_href}">{hc['read_in_alt']} →</a>
+        </div>
+        <h1 class="docs-title">{html.escape(page_title)}</h1>
+        <div class="post-meta mono small muted">
+          <span>{doc.reading_minutes} {hc['min_read']}</span>
+          <span>·</span>
+          <a href="{gh_src_url}" target="_blank" rel="noopener noreferrer">{hc['edit_source']} ↗</a>
+        </div>
+        <div class="docs-mobile-nav" aria-label="Handbook chapters">
+          {''.join(mobile_chips)}
+        </div>
+      </div>
+    </div>
+
+    <div class="container docs-layout">
+      <aside class="docs-sidebar" aria-label="Handbook navigation">
+        <div class="docs-side-group">
+          <div class="toc-title mono">{hc['sidebar_title']}</div>
+          <nav class="docs-nav-list">
+            {''.join(sidebar_items)}
+          </nav>
+        </div>
+        <div class="docs-side-group docs-side-links">
+          <div class="toc-title mono">{hc['resources_title']}</div>
+          <a href="{hg_intro_href}" class="docs-ext-link">{hc['intro_link']} →</a>
+          <a href="{gh_quickstart_url}" target="_blank" rel="noopener noreferrer" class="docs-ext-link">{hc['quickstart_link']} ↗</a>
+          <a href="{HARDWAREGROUND_REPO}" target="_blank" rel="noopener noreferrer" class="docs-ext-link">{hc['repo_link']} ↗</a>
+        </div>
+      </aside>
+
+      <article class="prose docs-content">
+        {doc.html}
+        <nav class="post-pager" aria-label="Chapter navigation">
+          {''.join(nav_cards)}
+        </nav>
+      </article>
+
+      {toc_html}
+    </div>
+"""
+
+    return render_shell(
+        lang=lang,
+        title=f"{page_title} — HardwareGround Handbook · InferGround",
+        description=hc["desc"],
+        canonical_path=canonical_path,
+        alt_path=alt_path,
+        active_nav="handbook",
+        body_html=body,
+        base_path=base_path,
+        base_url=base_url,
+        has_math=doc.has_math,
+        has_mermaid=doc.has_mermaid,
         og_type="article",
     )
 
@@ -1107,6 +1344,31 @@ def build(output_dir: Path, base_path: str = "", origin: str = "") -> None:
         )
         sitemap_urls.append(p.url)
 
+    # HardwareGround Handbook (EN + ZH)
+    handbook_count = 0
+    for lang in ("en", "zh"):
+        lang_hb_dir = content_dir / "handbook" / lang
+        if not lang_hb_dir.exists():
+            continue
+        for idx, ch in enumerate(HANDBOOK_CHAPTERS):
+            if not (lang_hb_dir / ch["file"]).exists():
+                continue
+            rel_out = Path("zh/handbook") if lang == "zh" else Path("handbook")
+            if ch["slug"]:
+                rel_out = rel_out / ch["slug"]
+            write_text(
+                output_dir / rel_out / "index.html",
+                render_handbook_page(
+                    lang=lang,
+                    chapter_idx=idx,
+                    content_dir=content_dir,
+                    base_path=norm_base,
+                    base_url=base_url,
+                ),
+            )
+            sitemap_urls.append(_handbook_chapter_url(lang, ch["slug"]))
+            handbook_count += 1
+
     # RSS feeds
     write_text(output_dir / "rss.xml", render_rss("en", en_posts, base_url))
     write_text(output_dir / "zh" / "rss.xml", render_rss("zh", zh_posts, base_url))
@@ -1124,7 +1386,7 @@ def build(output_dir: Path, base_path: str = "", origin: str = "") -> None:
 
     print(
         f"Built {base_url} -> {output_dir} "
-        f"(base_path={norm_base!r}, {len(en_posts)} EN posts, {len(zh_posts)} ZH posts, {len(sitemap_urls)} pages)"
+        f"(base_path={norm_base!r}, {len(en_posts)} EN posts, {len(zh_posts)} ZH posts, {handbook_count} handbook pages, {len(sitemap_urls)} total pages)"
     )
 
 

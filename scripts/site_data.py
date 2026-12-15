@@ -6,6 +6,7 @@ InferGround repository (release 2026.12.14, 8x NVIDIA B200).
 
 SITE_URL = "https://inferground.org"
 GITHUB_REPO = "https://github.com/InferGround/inferground"
+HARDWAREGROUND_REPO = "https://github.com/InferGround/hardwareground"
 CONTACT_EMAIL = "bd@inferground.org"
 DEVICE_ISSUE_URL = (
     f"{GITHUB_REPO}/issues/new"
@@ -106,6 +107,44 @@ BOUNDS_DATA = [
     },
 ]
 
+HANDBOOK_CHAPTERS = [
+    {
+        "file": "README.md",
+        "slug": "",
+        "num": "00",
+        "short_en": "Handbook Overview",
+        "short_zh": "手册总览与导航",
+    },
+    {
+        "file": "01-foundations.md",
+        "slug": "01-foundations",
+        "num": "01",
+        "short_en": "Foundations & Roofline",
+        "short_zh": "底层基础与 Roofline",
+    },
+    {
+        "file": "02-models-architecture.md",
+        "slug": "02-models-architecture",
+        "num": "02",
+        "short_en": "Model Architectures",
+        "short_zh": "四大模型架构与数据流",
+    },
+    {
+        "file": "03-operators-reference.md",
+        "slug": "03-operators-reference",
+        "num": "03",
+        "short_en": "24 Operators Reference",
+        "short_zh": "24 组原语与算子精讲",
+    },
+    {
+        "file": "04-abi-verification-and-debugging.md",
+        "slug": "04-abi-verification-and-debugging",
+        "num": "04",
+        "short_en": "ABI, 3 Gates & Debugging",
+        "short_zh": "ABI 接入、三道门与排错",
+    },
+]
+
 MODELS_MATRIX = [
     {
         "name": "GLM-5.3",
@@ -184,6 +223,7 @@ COPY = {
         "nav": {
             "home": "Overview",
             "devices": "Call for Devices",
+            "handbook": "Handbook",
             "benchmarks": "Benchmarks",
             "architecture": "Architecture",
             "models": "Models",
@@ -243,6 +283,7 @@ COPY = {
             "nda_note": "Testing unreleased silicon or prefer private coordination? Email us directly—no public issue required.",
             "cta_email": f"Email {CONTACT_EMAIL}",
             "cta_issue": "Open Device Issue on GitHub",
+            "cta_handbook": "Read HardwareGround Handbook",
         },
         "bounds": {
             "eyebrow": "02 / DISTANCE TO THE PHYSICAL LIMIT",
@@ -399,12 +440,28 @@ COPY = {
             "published": "Published",
             "author": "Author",
         },
+        "handbook": {
+            "eyebrow": "HARDWAREGROUND PARTNER HANDBOOK",
+            "sidebar_title": "Chapters",
+            "resources_title": "Resources",
+            "intro_link": "HardwareGround Overview",
+            "repo_link": "GitHub Source",
+            "quickstart_link": "30-Min Vendor Quickstart",
+            "edit_source": "View source on GitHub",
+            "prev_chapter": "Previous chapter",
+            "next_chapter": "Next chapter",
+            "read_in_alt": "阅读中文手册",
+            "min_read": "min read",
+            "on_this_page": "On this page",
+            "desc": "Complete partner technical handbook for HardwareGround: foundations, 4 flagship model dataflows, all 24 C99 ABI operators, and 3-gate verification.",
+        },
         "footer": {
             "tagline": "Exploring the physical limits of inference.",
             "license": "Apache License 2.0 · Open Source",
             "contact_label": "Contact",
             "links_project": "Project",
             "links_resources": "Resources",
+            "handbook": "HardwareGround Handbook",
             "docs": "Documentation",
             "changelog": "Changelog",
             "contributing": "Contributing",
@@ -428,6 +485,7 @@ COPY = {
         "nav": {
             "home": "概览",
             "devices": "征集测试硬件",
+            "handbook": "使用手册",
             "benchmarks": "性能边界",
             "architecture": "架构设计",
             "models": "模型矩阵",
@@ -485,6 +543,7 @@ COPY = {
             "nda_note": "涉及未发布芯片或需要私下沟通？可直接发送邮件联系，无需在公开 Issue 中披露细节。",
             "cta_email": f"发送邮件至 {CONTACT_EMAIL}",
             "cta_issue": "在 GitHub 提交硬件征集 Issue",
+            "cta_handbook": "阅读 HardwareGround 使用手册",
         },
         "bounds": {
             "eyebrow": "02 / 离物理极限还有多远",
@@ -640,12 +699,28 @@ COPY = {
             "published": "发布日期",
             "author": "作者",
         },
+        "handbook": {
+            "eyebrow": "HARDWAREGROUND 合作伙伴使用手册",
+            "sidebar_title": "手册目录",
+            "resources_title": "相关资源",
+            "intro_link": "HardwareGround 项目介绍",
+            "repo_link": "GitHub 仓库源码",
+            "quickstart_link": "30 分钟快速接入指南",
+            "edit_source": "在 GitHub 查看本页源码",
+            "prev_chapter": "上一章",
+            "next_chapter": "下一章",
+            "read_in_alt": "Read in English",
+            "min_read": "分钟阅读",
+            "on_this_page": "本页目录",
+            "desc": "HardwareGround 合作伙伴完整技术手册：底层基础与 Roofline、四大目标模型架构、24 组 C99 ABI 原语算子精讲与三道门验收排错。",
+        },
         "footer": {
             "tagline": "探索推理的物理极限。",
             "license": "Apache License 2.0 · 开源项目",
             "contact_label": "联系邮箱",
             "links_project": "项目",
             "links_resources": "资源",
+            "handbook": "HardwareGround 使用手册",
             "docs": "技术文档",
             "changelog": "更新日志",
             "contributing": "参与贡献",
