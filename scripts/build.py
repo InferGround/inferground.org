@@ -163,7 +163,7 @@ def render_shell(
     prefix = "/zh" if lang == "zh" else ""
     home_href = with_base(f"{prefix}/" if prefix else "/", base_path)
     blog_href = with_base(f"{prefix}/blog/", base_path)
-    handbook_href = with_base(f"{prefix}/handbook/", base_path)
+    handbook_href = with_base(f"{prefix}/hardwareground/handbook/", base_path)
     rss_href = with_base(f"{prefix}/rss.xml", base_path)
     alt_href = with_base(alt_path, base_path)
     canonical_url = f"{base_url}{canonical_path}"
@@ -549,7 +549,7 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
 
             <div class="device-call-actions">
               <a href="{DEVICE_MAILTO_URL}" class="btn btn-primary">{c['call_devices']['cta_email']}</a>
-              <a href="{with_base(f'{prefix}/handbook/', base_path)}" class="btn btn-secondary">{c['call_devices']['cta_handbook']} →</a>
+              <a href="{with_base(f'{prefix}/hardwareground/handbook/', base_path)}" class="btn btn-secondary">{c['call_devices']['cta_handbook']} →</a>
               <a href="{DEVICE_ISSUE_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{c['call_devices']['cta_issue']} ↗</a>
             </div>
             <p class="small muted device-nda-note">{c['call_devices']['nda_note']}</p>
@@ -921,7 +921,7 @@ def render_post(
         return (
             raw_html.replace("{{HOME_HREF}}", home_href)
             .replace("{{BLOG_HREF}}", blog_href)
-            .replace("{{HANDBOOK_HREF}}", with_base(f"{prefix}/handbook/", base_path))
+            .replace("{{HANDBOOK_HREF}}", with_base(f"{prefix}/hardwareground/handbook/", base_path))
             .replace("{{ALT_HREF}}", alt_href)
             .replace("{{ASSETS_PREFIX}}", assets_prefix)
             .replace("{{CONTACT_EMAIL}}", CONTACT_EMAIL)
@@ -1014,8 +1014,8 @@ def render_post(
 def _handbook_chapter_url(lang: str, slug: str) -> str:
     prefix = "/zh" if lang == "zh" else ""
     if not slug:
-        return f"{prefix}/handbook/"
-    return f"{prefix}/handbook/{slug}/"
+        return f"{prefix}/hardwareground/handbook/"
+    return f"{prefix}/hardwareground/handbook/{slug}/"
 
 
 def _make_handbook_link_rewriter(lang: str, base_path: str):
@@ -1353,7 +1353,7 @@ def build(output_dir: Path, base_path: str = "", origin: str = "") -> None:
         for idx, ch in enumerate(HANDBOOK_CHAPTERS):
             if not (lang_hb_dir / ch["file"]).exists():
                 continue
-            rel_out = Path("zh/handbook") if lang == "zh" else Path("handbook")
+            rel_out = Path("zh/hardwareground/handbook") if lang == "zh" else Path("hardwareground/handbook")
             if ch["slug"]:
                 rel_out = rel_out / ch["slug"]
             write_text(
@@ -1368,6 +1368,17 @@ def build(output_dir: Path, base_path: str = "", origin: str = "") -> None:
             )
             sitemap_urls.append(_handbook_chapter_url(lang, ch["slug"]))
             handbook_count += 1
+        # Keep lightweight redirect from legacy /handbook/ -> /hardwareground/handbook/
+        target_href = with_base(_handbook_chapter_url(lang, ""), norm_base)
+        legacy_dir = Path("zh/handbook") if lang == "zh" else Path("handbook")
+        write_text(
+            output_dir / legacy_dir / "index.html",
+            f'<!DOCTYPE html><html lang="{COPY[lang]["lang_code"]}"><head><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0; url={target_href}">'
+            f'<link rel="canonical" href="{base_url}{_handbook_chapter_url(lang, "")}">'
+            f'<title>Redirecting to HardwareGround Handbook</title></head>'
+            f'<body><p>Redirecting to <a href="{target_href}">HardwareGround Handbook</a>...</p></body></html>\n',
+        )
 
     # RSS feeds
     write_text(output_dir / "rss.xml", render_rss("en", en_posts, base_url))

@@ -223,7 +223,7 @@ COPY = {
         "nav": {
             "home": "Overview",
             "devices": "Call for Devices",
-            "handbook": "Handbook",
+            "handbook": "HardwareGround Handbook",
             "benchmarks": "Benchmarks",
             "architecture": "Architecture",
             "models": "Models",
@@ -485,7 +485,7 @@ COPY = {
         "nav": {
             "home": "概览",
             "devices": "征集测试硬件",
-            "handbook": "使用手册",
+            "handbook": "HardwareGround 手册",
             "benchmarks": "性能边界",
             "architecture": "架构设计",
             "models": "模型矩阵",
