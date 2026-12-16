@@ -5,7 +5,7 @@ author: InferGround Team
 tags: [Perspectives, Model-as-App, Post-Training, AI Infrastructure]
 slug: model-is-the-application
 translation: model-is-the-application
-summary: "AI applications dependent on external closed APIs are funding and guiding their future competitors; there is no durable agent moat outside the model. As open-weight bases cross the tipping point within the next 12 months, every defensible application company will become a model company for its own domain."
+summary: "AI apps built on external closed APIs fund and guide their future competitors, and there is no durable agent moat outside the model. As open-weight bases cross the threshold and converging post-training algorithms, turnkey tools like PostGround, and hardware SuperNodes collapse talent and compute barriers, every defensible application company will become a model company for its domain."
 featured: true
 ---
 
@@ -80,15 +80,38 @@ Tracking data from Epoch AI, Artificial Analysis, SWE-bench, and LiveCodeBench s
 - **A generational gulf has compressed into a few-month lag**: Leading open-weight families—including DeepSeek, Qwen, GLM, Kimi, and MiniMax—now match or periodically tie top Western closed flagships in general knowledge, language understanding, and mathematical reasoning, shrinking the average capability lag to **2–4 months** at one to two orders of magnitude lower inference cost.
 - **The remaining 5%–10% reliability gap**: On deeply complex, long-horizon multi-file engineering (for example, an ~8–10 point gap remaining on SWE-bench Verified), extreme long-context stability, and low-retry agent execution, the very top closed models still hold a thin "reliability dividend." That final sliver of stability is what still stops many vertical companies from cutting the cord on closed APIs today.
 
-**Yet this tipping point is not three or five years away—it will arrive within the next 12 months (in 2027).** Three technological and engineering curves are converging simultaneously:
+**Yet this tipping point is not three or five years away—it will arrive within the next 12 months (in 2027).** The reasons are straightforward:
 
-1. **Open-weight bases crossing the "good enough to overtake" threshold**: Once open-weight models cross ~90% general reliability in long-horizon planning, tool calling, and multimodal understanding, marginal gains from pushing general IQ higher diminish sharply. At that point, a vertical model built from **a 90-point open-weight base + deep post-training on proprietary domain data and real execution environments** will **decisively outperform a 95-point general closed model** on real tasks in its vertical.
-2. **RLVR shatters the myth that building models requires billions of dollars**: Domain companies do not need to pre-train from scratch. The 2025–2026 surge of **RLVR (Reinforcement Learning with Verifiable Rewards)** has proven that if you own a real interactive environment and objective verifiers—compilers and unit tests, legal compliance checks, financial risk engines, clinical guidelines, or industrial simulators—you can start from open weights and drive a phase transition in vertical performance with modest compute budgets.
-3. **Radical cost compression across inference and post-training infrastructure**: Sparse MoE architectures, FP8/FP4 low-precision compute, maturing multi-vendor accelerators, and single-node / small-cluster engines built to saturate the physical limits of hardware for both inference and full-pipeline post-training are tearing down the engineering barrier. Owning and iterating a proprietary domain model is rapidly shifting from the privilege of hyperscalers to standard equipment for every leading vertical company.
+1. **A multi-party open-weight race is rapidly closing the final gap**: Unlike earlier phases led by a single closed lab, top open-weight efforts—including DeepSeek, Qwen, GLM, Kimi, and MiniMax—are now iterating in parallel. Combining high-quality synthetic data, native multimodality, and large-scale Agentic RL, the catch-up cycle on long-horizon planning and tool-use reliability has compressed to quarters.
+2. **Once open bases cross the 90-point practical threshold, marginal returns on general IQ fall sharply**: After open-weight models exceed ~90% general reliability on complex reasoning, long context, and tool use, piling on additional general world knowledge yields diminishing returns. At that threshold, a vertical model built from **a 90-point open-weight base + deep post-training on proprietary domain data and real execution environments** will **decisively outperform a 95-point general closed model** on real tasks in its domain.
 
 ---
 
-## 5. The Endgame: Every Defensible Application Company Becomes a Model Company for Its Industry
+## 5. Collapsing Barriers: Talent, Engineering, and Compute Requirements for Post-Training Are Dropping Fast
+
+Even after recognizing that open-weight bases are about to cross the threshold, many application founders still hesitate over one last question: *"Doesn't building an owned domain model require hiring dozens of elite algorithm researchers and systems infra engineers, plus burning an unaffordable compute budget?"*
+
+Two years ago, that concern was completely valid. **Today, however, the talent wall, engineering barrier, and compute cost of post-training are collapsing simultaneously across three dimensions:**
+
+### 1. Post-training algorithms have largely converged—you no longer need a massive research team to reinvent the wheel
+
+Over the past two years, LLM post-training moved from chaotic trial-and-error to paradigm convergence. Vertical companies never need to pre-train from scratch. On the post-training side—spanning full-parameter SFT, preference optimization (DPO and its variants), critic-free group-relative RL led by **GRPO / DAPO / Dr.GRPO** and **RLVR (Reinforcement Learning with Verifiable Rewards)**, multi-turn Agent RL, and online policy distillation (OPD)—core recipes are now standardized, open, and reproducible. Post-training is no longer esoteric alchemy monopolized by a few frontier labs; the decisive edge has shifted from algorithmic invention to **defining vertical tasks, curating high-quality data, and building verifiable feedback environments**.
+
+### 2. Turnkey post-training toolchains are eliminating the systems barrier: app teams only need to bring their data
+
+Even with converged algorithms, heavy systems engineering used to block most application teams. Conventional open-source stacks bolt separate training frameworks (Megatron / FSDP) and inference engines (vLLM / SGLang) together as split Python processes—plagued by dependency conflicts, expensive cross-process weight copies and resharding on every sync, subtle state leakage or detokenization drift in variable-length packing and multi-turn agents, and real hardware MFU stuck at 15%–28%. Wrestling such stacks into production often consumed an expensive infra team for months.
+
+That is precisely why our team built and is preparing to release **PostGround**—unifying full-parameter SFT, preference optimization, reward modeling, reinforcement learning (including multi-turn Agent RL), and online policy distillation into a **turnkey, full-pipeline post-training tool**. By eliminating Python dispatch tax with pure Rust orchestration, bridging training and rollout via zero-copy in-process GPU weight sharing, and integrating external sandboxes cleanly over a native TITO protocol, PostGround encapsulates complex post-training systems engineering and pushes it toward the physical limits of hardware. For application companies, **there is no longer any need to build a costly training-infra team from scratch—focus on your true proprietary asset: high-quality domain data and verifiable environments, and leave the rest to a turnkey toolchain.**
+
+### 3. Hardware SuperNodes are going mainstream, slashing training and iteration costs
+
+On the compute supply side, an equally dramatic cost revolution is underway. From NVIDIA's GB200/GB300 NVL72 globally to dense, high-bandwidth **SuperNode / SuperPod** architectures rolled out aggressively by domestic chipmakers and cloud providers (such as Huawei Ascend CloudMatrix 384 and next-generation SuperNode clusters), all-to-all interconnect bandwidth has jumped by an order of magnitude—shattering the communication and memory walls of large-scale MoE expert parallelism and long-context RL rollouts. Paired with sparse MoE architectures and mature FP8/FP4 low-precision compute, post-training and large-scale RL exploration that once required hundreds of GPUs and weeks of runtime are being compressed into a single SuperNode or modest cluster, driving per-token training and model iteration costs down by orders of magnitude.
+
+Algorithmic convergence flattens the **algorithm talent barrier**; turnkey tools like PostGround flatten the **systems engineering barrier**; hardware SuperNodes flatten the **compute capital barrier**. With all three mountains collapsing at once, owning and continuously iterating a proprietary domain model will rapidly shift from a hyperscaler privilege to standard equipment for every leading application company.
+
+---
+
+## 6. The Endgame: Every Defensible Application Company Becomes a Model Company for Its Industry
 
 Once open-weight bases cross the threshold and post-training plus inference infrastructure are broadly accessible, the industry's endgame division of labor becomes crystal clear:
 
@@ -109,7 +132,7 @@ Inside this flywheel, data is no longer a passive report gathering dust in a war
 
 ---
 
-## 6. Paradigm Shift: The Model Is the Application; Software Is Merely the Conduit
+## 7. Paradigm Shift: The Model Is the Application; Software Is Merely the Conduit
 
 Zoom out across the history of computing, and what we are witnessing is not an incremental upgrade of "mobile internet + AI plugins." It is a fundamental paradigm shift from **Software 1.0 (code is the application)** to **Software 2.0 (the model is the application)**.
 
@@ -130,9 +153,9 @@ This emphatically does *not* mean systems software and engineering no longer mat
 
 Today, application companies still monetizing UX polish and information asymmetry on top of external closed APIs sit inside the most comfortable—and most dangerous—window of the entire AI cycle.
 
-Over the next twelve months, as open-weight bases cross the vertical tipping point and RLVR post-training plus extreme-efficiency inference infrastructure mature, the application layer will split cleanly into two fates:
+Over the next twelve months, as open-weight bases cross the vertical tipping point—backed by converged post-training algorithms, turnkey post-training tools like PostGround, and hardware SuperNodes driving training and inference costs to the floor—the application layer will split cleanly into two fates:
 
 - One group will remain content as thin shells and external agent harnesses—paying token taxes to upstream labs and scouting verticals for free until swept away by the next foundation model keynote;
-- The other will seize this final 12-month window to turn live workflows into verifiable feedback environments, accumulate proprietary trajectory data, build open-weight post-training and sovereign inference infrastructure, and complete the decisive leap into a **domain model company**.
+- The other will seize this final 12-month window to turn live workflows into verifiable feedback environments, curate high-quality domain data, leverage turnkey post-training tools and SuperNode economics, and complete the decisive leap into a **domain model company**.
 
 **In the AI era, there will ultimately be no traditional standalone application companies left. Every enduring, great application giant will—without exception—be a model company that turned the model itself into the ultimate product.**
