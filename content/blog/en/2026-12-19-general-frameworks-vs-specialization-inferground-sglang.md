@@ -96,7 +96,7 @@ Putting InferGround and SGLang side by side makes their respective sweet spots a
 | **Core strengths** | Ultra-fast Day-0 onboarding for new models, broad model & fine-tune support, mature community, snappy at low concurrency | Zero cross-model abstraction overhead, `O(1)` regression cost per optimization, closer to hardware bounds under high concurrency & complex mixed loads |
 | **Trade-offs** | Shared layers impose `O(N)` compatibility and regression cost; generic abstractions limit late-stage tuning | Covers only select flagship models and mainstream devices, duplicates code across models, no runtime model switching |
 | **Kernel governance** | Clean module boundaries, dispatch matrices, and kernel ablation / fallback frameworks | Local switches + hardware counter ledgers + fully automated accuracy/performance gates |
-| **Multi-hardware scaling** | Integrating backends, kernel libraries, and runtimes across framework layers | Open-source **HardwareGround** distills hardware needs to a thin pure C99 ABI (5 runtime probes + 10 operator groups) + 3 automated gates |
+| **Multi-hardware scaling** | Integrating backends, kernel libraries, and runtimes across framework layers | Open-source **HardwareGround** distills hardware needs to a thin pure C99 ABI (5 runtime primitives + 10 core LLM operator groups + 9 optional multimodal/video extension groups) + 3 automated gates |
 
 ---
 
@@ -136,7 +136,7 @@ It comes down to how concentrated production compute is. In practice, the vast m
 Our approach separates systems software from hardware primitives cleanly:
 
 - Everything hardware-independent (HTTP APIs, tokenization, prefix cache, continuous batching, speculative decode control flow) stays on the InferGround side.
-- For silicon partners, we open-sourced **HardwareGround**, distilling single-model hardware needs into a **hardware-neutral pure C99 ABI** (5 runtime/bandwidth probes + 10 core compute and fused operator groups) backed by three automated certification gates (numerical correctness, zero-allocation/static-graph compliance, and empirical Roofline). Chip teams do not edit a single line of engine code—they focus strictly on low-level kernels and ship a shared library using their chip's native optimal layouts.
+- For silicon partners, we open-sourced **HardwareGround**, distilling single-model hardware needs into a **hardware-neutral pure C99 ABI** (5 runtime/bandwidth-probe primitives + 10 core LLM operator groups, plus 9 optional extension groups for multimodal and video models) backed by three automated certification gates (numerical correctness, zero-allocation/static-graph compliance, and empirical Roofline). Chip teams do not edit a single line of engine code—they focus strictly on low-level kernels and ship a shared library using their chip's native optimal layouts.
 
 ### 4. Without traditional modularity, how do you prevent code drift or accuracy regressions?
 
