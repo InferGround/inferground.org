@@ -7,6 +7,7 @@ slug: model-is-the-application
 translation: model-is-the-application
 summary: "依赖外部模型的 AI 应用本质上是在用现金流与试错滋养对手；不存在脱离模型的 Agent 护城河。随着开源基座逼近临界点、后训练算法收敛、PostGround 等开箱即用工具与硬件超节点拉平门槛，未来所有有壁垒的应用公司，终将成为自己行业的模型公司。"
 featured: true
+popular: 2
 ---
 
 过去三年，科技界反复争论一个问题：“AI 时代，究竟是基础模型赚钱，还是上层应用赚钱？”

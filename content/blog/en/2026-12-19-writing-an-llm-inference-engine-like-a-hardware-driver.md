@@ -7,6 +7,7 @@ slug: writing-an-llm-inference-engine-like-a-hardware-driver
 translation: writing-an-llm-inference-engine-like-a-hardware-driver
 summary: "Viewing LLM inference engines through the lens of operating-system device drivers: why software serves physical constants, why hot paths enforce zero allocation and static graphs, how AI-assisted coding unlocks 2D (model × hardware) drivers, and what thin C99 contracts like HardwareGround mean for non-NVIDIA AI accelerators."
 featured: true
+popular: 3
 ---
 
 > Reflecting recently on InferGround's overall architecture, one realization stood out with surprising clarity: **the way we build an LLM inference engine closely mirrors how operating systems build hardware device drivers.**

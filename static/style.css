@@ -434,7 +434,61 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 44px;
+  margin-bottom: 24px;
+}
+
+.hero-latest-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 9px 14px;
+  margin-bottom: 28px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--teal);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.hero-latest-strip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.hero-latest-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  flex-shrink: 0;
+}
+
+.hero-latest-date {
+  flex-shrink: 0;
+}
+
+.hero-latest-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-latest-strip:hover .hero-latest-title {
+  color: var(--accent);
+}
+
+.hero-latest-arrow {
+  color: var(--accent);
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .btn {
@@ -1254,6 +1308,239 @@ td a:hover {
   color: var(--ink-secondary);
 }
 
+/* Blog Hub (Latest + Popular on Homepage) */
+.blog-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.blog-hub {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.blog-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.blog-col-head a {
+  color: var(--accent);
+}
+
+.blog-col-head a:hover {
+  text-decoration: underline;
+}
+
+.badge-new,
+.badge-hot {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  line-height: 1.4;
+}
+
+.badge-new {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.badge-hot {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.hot-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+  margin-right: 7px;
+  vertical-align: middle;
+}
+
+.blog-lead-card {
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.blog-lead-title {
+  margin: 0 0 10px;
+  font-size: 1.32rem;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+
+.blog-lead-title a:hover {
+  color: var(--accent);
+}
+
+.blog-lead-summary {
+  margin: 0 0 16px;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.blog-feed {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.blog-feed-row {
+  display: block;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.14s ease;
+}
+
+.blog-feed-row:last-child {
+  border-bottom: none;
+}
+
+.blog-feed-row:hover {
+  background: var(--surface-hover);
+}
+
+.blog-feed-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.blog-feed-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.blog-feed-row:hover .blog-feed-title {
+  color: var(--accent);
+}
+
+.blog-feed-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.popular-box {
+  background: var(--bg-alt);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.popular-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.popular-item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--border);
+  transition: transform 0.12s ease;
+}
+
+.popular-item:last-child {
+  border-bottom: none;
+}
+
+.popular-item:hover {
+  transform: translateX(2px);
+}
+
+.popular-rank {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--teal);
+  line-height: 1.35;
+}
+
+.popular-title {
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.popular-item:hover .popular-title {
+  color: var(--accent);
+}
+
+.popular-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.popular-more {
+  display: block;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.popular-more:hover {
+  text-decoration: underline;
+}
+
+.filter-chip-hot {
+  border-color: rgba(181, 71, 8, 0.35);
+  color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.filter-chip-hot.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
+}
+
+.blog-list-date .badge-hot {
+  margin-top: 8px;
+}
+
 /* Blog cards & Blog page */
 .posts-grid {
   display: grid;
@@ -1963,6 +2250,7 @@ td a:hover {
   .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
   .device-call-card { grid-template-columns: 1fr; padding: 24px; }
   .device-pillars { grid-template-columns: 1fr; }
+  .blog-hub { grid-template-columns: 1fr; }
   .posts-grid { grid-template-columns: repeat(2, 1fr); }
   .arch-devices { grid-template-columns: repeat(2, 1fr); }
   .walls-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1992,5 +2280,6 @@ td a:hover {
   .walls-grid { grid-template-columns: 1fr; }
   .arch-devices { grid-template-columns: 1fr; }
   .hero { padding: 48px 0 40px; }
+  .hero-latest-date { display: none; }
   .section { padding: 52px 0; }
 }

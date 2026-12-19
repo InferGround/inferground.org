@@ -7,6 +7,7 @@ slug: writing-an-llm-inference-engine-like-a-hardware-driver
 translation: writing-an-llm-inference-engine-like-a-hardware-driver
 summary: "从操作系统设备驱动的视角重新审视大模型推理引擎：探讨「软件从属于硬件」、热路径零分配与静态图纪律、二维「模型×硬件」驱动在 AI 编程时代的落地条件，以及 HardwareGround 纯 C99 驱动契约对非英伟达 AI 芯片生态的启示。"
 featured: true
+popular: 3
 ---
 
 > 最近在复盘 InferGround 的整体架构时，突然有一个很强烈的直觉：**我们开发大模型推理引擎的思路，其实和操作系统里开发「硬件驱动程序（Device Driver）」惊人地相似。**

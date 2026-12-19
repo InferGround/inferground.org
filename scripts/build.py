@@ -51,6 +51,7 @@ class Post:
     translation: Optional[str]
     featured: bool
     doc: ParsedDoc
+    popular_rank: Optional[int] = None
     custom_html_path: Optional[Path] = None
 
     @property
@@ -89,6 +90,12 @@ def load_posts(content_dir: Path, lang: str) -> List[Post]:
         summary = str(meta.get("summary") or "").strip()
         translation = str(meta.get("translation")).strip() if meta.get("translation") else None
         featured = bool(meta.get("featured", False))
+        popular_raw = meta.get("popular")
+        popular_rank: Optional[int] = None
+        if popular_raw is True:
+            popular_rank = 99
+        elif popular_raw is not None and str(popular_raw).strip().isdigit():
+            popular_rank = int(str(popular_raw).strip())
         custom_html_rel = str(meta.get("custom_html")).strip() if meta.get("custom_html") else None
         custom_html_path = (lang_dir / custom_html_rel) if custom_html_rel else None
         if custom_html_path and custom_html_path.exists() and doc.word_count < 20:
@@ -112,6 +119,7 @@ def load_posts(content_dir: Path, lang: str) -> List[Post]:
                 translation=translation,
                 featured=featured,
                 doc=doc,
+                popular_rank=popular_rank,
                 custom_html_path=custom_html_path,
             )
         )
@@ -490,25 +498,87 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
         f'<span class="feature-chip mono">{b}</span>' for b in c["quickstart"]["badges"]
     )
 
-    # Latest blog posts (up to 3)
-    post_cards_html = []
-    for p in posts[:3]:
-        tags_html = "".join(f'<span class="tag mono">{html.escape(t)}</span>' for t in p.tags[:3])
-        post_cards_html.append(
-            f"""<article class="post-card">
-              <div class="post-card-meta mono small muted">
-                <time datetime="{p.date}">{format_date(p.date, lang)}</time>
-                <span>·</span>
-                <span>{p.doc.reading_minutes} {c['blog_page']['min_read']}</span>
-              </div>
-              <h3 class="post-card-title"><a href="{p.href(base_path)}">{html.escape(p.title)}</a></h3>
-              <p class="post-card-summary">{html.escape(p.summary)}</p>
-              <div class="post-card-foot">
-                <div class="tag-row">{tags_html}</div>
-                <a class="read-link mono" href="{p.href(base_path)}">{c['blog_section']['read_more']} →</a>
-              </div>
-            </article>"""
+    # Hero latest post strip (always shows the #1 newest article above the fold)
+    hero_latest_html = ""
+    if posts:
+        newest = posts[0]
+        hero_latest_html = (
+            f'<a class="hero-latest-strip" href="{newest.href(base_path)}">'
+            f'<span class="hero-latest-pill mono">{c["blog_section"]["hero_latest"]}</span>'
+            f'<span class="hero-latest-date mono small muted">{format_date(newest.date, lang)}</span>'
+            f'<span class="hero-latest-title">{html.escape(newest.title)}</span>'
+            f'<span class="hero-latest-arrow mono">→</span>'
+            f"</a>"
         )
+
+    # Latest posts: 1 lead card + next 4 compact feed rows (5 latest visible right on homepage)
+    lead_post_html = ""
+    latest_feed_html = []
+    if posts:
+        lead = posts[0]
+        lead_tags = "".join(f'<span class="tag mono">{html.escape(t)}</span>' for t in lead.tags[:3])
+        lead_post_html = f"""<article class="blog-lead-card">
+          <div class="post-card-meta mono small muted">
+            <span class="badge-new">{c['blog_section']['new_badge']}</span>
+            <time datetime="{lead.date}">{format_date(lead.date, lang)}</time>
+            <span>·</span>
+            <span>{lead.doc.reading_minutes} {c['blog_page']['min_read']}</span>
+          </div>
+          <h3 class="blog-lead-title"><a href="{lead.href(base_path)}">{html.escape(lead.title)}</a></h3>
+          <p class="blog-lead-summary">{html.escape(lead.summary)}</p>
+          <div class="post-card-foot">
+            <div class="tag-row">{lead_tags}</div>
+            <a class="read-link mono" href="{lead.href(base_path)}">{c['blog_section']['read_more']} →</a>
+          </div>
+        </article>"""
+
+        for p in posts[1:5]:
+            first_tag = f'<span class="tag mono">{html.escape(p.tags[0])}</span>' if p.tags else ""
+            latest_feed_html.append(
+                f"""<a class="blog-feed-row" href="{p.href(base_path)}">
+                  <div class="blog-feed-meta mono small muted">
+                    <time datetime="{p.date}">{format_date(p.date, lang)}</time>
+                    {first_tag}
+                  </div>
+                  <div class="blog-feed-title">{html.escape(p.title)}</div>
+                  <div class="blog-feed-summary small muted">{html.escape(p.summary)}</div>
+                </a>"""
+            )
+
+    # Popular posts: ordered by `popular: 1..N` frontmatter (falls back to featured/latest)
+    popular_posts = sorted(
+        [p for p in posts if p.popular_rank is not None],
+        key=lambda p: (p.popular_rank or 999, p.date),
+    )
+    if len(popular_posts) < 5:
+        seen = {p.slug for p in popular_posts}
+        for p in posts:
+            if p.slug not in seen:
+                popular_posts.append(p)
+                seen.add(p.slug)
+            if len(popular_posts) >= 5:
+                break
+    popular_posts = popular_posts[:5]
+
+    popular_items_html = []
+    for idx, p in enumerate(popular_posts, start=1):
+        first_tag = f'<span class="tag mono">{html.escape(p.tags[0])}</span>' if p.tags else ""
+        popular_items_html.append(
+            f"""<a class="popular-item" href="{p.href(base_path)}">
+              <span class="popular-rank mono">{idx:02d}</span>
+              <div class="popular-body">
+                <div class="popular-title">{html.escape(p.title)}</div>
+                <div class="popular-meta mono small muted">
+                  {first_tag}
+                  <span>{format_date(p.date, lang)}</span>
+                  <span>·</span>
+                  <span>{p.doc.reading_minutes} {c['blog_page']['min_read']}</span>
+                </div>
+              </div>
+            </a>"""
+        )
+
+    rss_href = with_base(f"{prefix}/rss.xml", base_path)
 
     cd_pillars_html = "".join(
         f"""<div class="device-pillar">
@@ -542,10 +612,11 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
         <p class="hero-subtitle">{c['hero']['subtitle']}</p>
         <div class="hero-actions">
           <a href="#call-for-devices" class="btn btn-primary">{c['hero']['cta_devices']} →</a>
-          <a href="{blog_href}" class="btn btn-secondary">{c['hero']['cta_blog']}</a>
+          <a href="#blog" class="btn btn-secondary">{c['hero']['cta_blog']}</a>
           <a href="#quickstart" class="btn btn-ghost">{c['hero']['cta_quickstart']}</a>
           <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{c['hero']['cta_github']} ↗</a>
         </div>
+        {hero_latest_html}
         <div class="metrics-strip">
           {hero_metrics_html}
         </div>
@@ -585,7 +656,47 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
       </div>
     </section>
 
-    <section class="section" id="benchmarks">
+    <section class="section" id="blog">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <div class="eyebrow mono">{c['blog_section']['eyebrow']}</div>
+            <h2>{c['blog_section']['title']}</h2>
+            <p class="section-sub">{c['blog_section']['subtitle']}</p>
+          </div>
+          <div class="blog-head-actions">
+            <a href="{blog_href}" class="btn btn-primary">{c['blog_section']['view_all']} ({len(posts)}) →</a>
+            <a href="{rss_href}" class="btn btn-secondary mono">RSS ↗</a>
+          </div>
+        </div>
+
+        <div class="blog-hub">
+          <div class="blog-hub-latest">
+            <div class="blog-col-head mono">
+              <span>{c['blog_section']['latest_heading']}</span>
+              <a href="{blog_href}">{c['blog_section']['view_all']} →</a>
+            </div>
+            {lead_post_html}
+            <div class="blog-feed">
+              {''.join(latest_feed_html)}
+            </div>
+          </div>
+
+          <aside class="popular-box" aria-label="{c['blog_section']['popular_heading']}">
+            <div class="blog-col-head mono">
+              <span><span class="hot-dot" aria-hidden="true"></span>{c['blog_section']['popular_heading']}</span>
+              <span class="badge-hot">{c['blog_section']['hot_badge']}</span>
+            </div>
+            <div class="popular-list">
+              {''.join(popular_items_html)}
+            </div>
+            <a href="{blog_href}" class="popular-more mono">{c['blog_section']['view_all']} ({len(posts)}) →</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="benchmarks">
       <div class="container">
         <div class="section-head">
           <div class="eyebrow mono">{c['bounds']['eyebrow']}</div>
@@ -655,7 +766,7 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
       </div>
     </section>
 
-    <section class="section section-alt" id="architecture">
+    <section class="section" id="architecture">
       <div class="container">
         <div class="section-head">
           <div class="eyebrow mono">{c['arch']['eyebrow']}</div>
@@ -720,7 +831,7 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
       </div>
     </section>
 
-    <section class="section" id="models">
+    <section class="section section-alt" id="models">
       <div class="container">
         <div class="section-head">
           <div class="eyebrow mono">{c['models']['eyebrow']}</div>
@@ -749,7 +860,7 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
       </div>
     </section>
 
-    <section class="section section-alt" id="quickstart">
+    <section class="section" id="quickstart">
       <div class="container">
         <div class="section-head">
           <div class="eyebrow mono">{c['quickstart']['eyebrow']}</div>
@@ -776,23 +887,6 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
 
         <div class="chip-row">
           {qs_badges_html}
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="blog">
-      <div class="container">
-        <div class="section-head-row">
-          <div>
-            <div class="eyebrow mono">{c['blog_section']['eyebrow']}</div>
-            <h2>{c['blog_section']['title']}</h2>
-            <p class="section-sub">{c['blog_section']['subtitle']}</p>
-          </div>
-          <a href="{blog_href}" class="btn btn-secondary">{c['blog_section']['view_all']} →</a>
-        </div>
-
-        <div class="posts-grid">
-          {''.join(post_cards_html)}
         </div>
       </div>
     </section>
@@ -837,9 +931,14 @@ def render_blog_index(lang: str, posts: List[Post], base_path: str = "", base_ur
     rss_href = with_base(f"{prefix}/rss.xml", base_path)
 
     all_tags = sorted({t for p in posts for t in p.tags})
+    popular_count = sum(1 for p in posts if p.popular_rank is not None)
     tag_buttons = [
-        f'<button type="button" class="filter-chip is-active mono" data-tag="all">{c["blog_page"]["all_tags"]} ({len(posts)})</button>'
+        f'<button type="button" class="filter-chip is-active mono" data-tag="all">{c["blog_page"]["all_tags"]} ({len(posts)})</button>',
     ]
+    if popular_count:
+        tag_buttons.append(
+            f'<button type="button" class="filter-chip filter-chip-hot mono" data-tag="__popular__">{c["blog_section"]["popular_heading"]} ({popular_count})</button>'
+        )
     for t in all_tags:
         cnt = sum(1 for p in posts if t in p.tags)
         tag_buttons.append(
@@ -849,13 +948,17 @@ def render_blog_index(lang: str, posts: List[Post], base_path: str = "", base_ur
     items_html = []
     for p in posts:
         tags_attr = ",".join(t.lower() for t in p.tags)
+        if p.popular_rank is not None:
+            tags_attr = (tags_attr + ",__popular__").strip(",")
         tags_html = "".join(f'<span class="tag mono">{html.escape(t)}</span>' for t in p.tags)
+        hot_badge = f'<span class="badge-hot">{c["blog_section"]["hot_badge"]}</span>' if p.popular_rank is not None else ""
         search_blob = html.escape(f"{p.title} {p.summary} {' '.join(p.tags)}".lower())
         items_html.append(
             f"""<article class="blog-list-item" data-tags="{html.escape(tags_attr)}" data-search="{search_blob}">
               <div class="blog-list-date mono small muted">
                 <time datetime="{p.date}">{format_date(p.date, lang)}</time>
                 <div class="reading-time">{p.doc.reading_minutes} {c['blog_page']['min_read']}</div>
+                {hot_badge}
               </div>
               <div class="blog-list-body">
                 <h2><a href="{p.href(base_path)}">{html.escape(p.title)}</a></h2>

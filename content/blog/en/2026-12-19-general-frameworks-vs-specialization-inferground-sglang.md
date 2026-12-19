@@ -7,6 +7,7 @@ slug: general-frameworks-vs-specialization-inferground-sglang
 translation: general-frameworks-vs-specialization-inferground-sglang
 summary: "Starting from a concrete divergence over kernel ablation, this post examines the different architectural coordinate systems, software-engineering cost assumptions, same-node 8×B200 observations, and trade-offs between general frameworks (SGLang / vLLM) and single-point specialization (InferGround)."
 featured: true
+popular: 4
 ---
 
 > A few days ago, we had an in-depth technical exchange with peers building LLM inference engines. They had done extensive engineering optimization on top of SGLang, and during our conversation around **Kernel Ablation**, scheduling, and operator organization, some genuinely interesting disagreements surfaced.

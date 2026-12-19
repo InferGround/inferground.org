@@ -7,6 +7,7 @@ slug: nvidia-has-no-moat
 translation: nvidia-has-no-moat
 summary: "硬件上 HBM 带宽已被追平、Scale-Up 互联规模反而落后；软件上 AI 正在亲手拆掉 CUDA 的第三方库围墙。英伟达真正维持垄断的其实是「循环融资 + 锁产能」的商业护甲——一旦金身破掉，它不过是众多 AI 硬件公司之一。"
 featured: true
+popular: 1
 ---
 
 过去三年，全球资本市场和科技界形成了一种近乎宗教般的共识：英伟达拥有人类科技史上最坚固的双重护城河——**硬件上无敌的芯片性能**，以及**软件上不可逾越的 CUDA 生态**。

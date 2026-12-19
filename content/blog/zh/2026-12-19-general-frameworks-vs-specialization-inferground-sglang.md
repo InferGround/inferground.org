@@ -7,6 +7,7 @@ slug: general-frameworks-vs-specialization-inferground-sglang
 translation: general-frameworks-vs-specialization-inferground-sglang
 summary: "从「内核消融」这一具体技术分歧出发，客观探讨通用推理框架（SGLang / vLLM）与单点特化引擎（InferGround）背后的架构坐标系、软件工程成本前提、同机 8×B200 实测观察与各自取舍。"
 featured: true
+popular: 4
 ---
 
 > 前几天和业内做推理引擎的同行做了一次很深入的技术交流。对方基于 SGLang 做了大量工程优化，席间我们聊到了「内核消融（Kernel Ablation）」以及调度与算子组织方式，双方产生了一些很有意思的分歧。

@@ -7,6 +7,7 @@ slug: model-is-the-application
 translation: model-is-the-application
 summary: "AI apps built on external closed APIs fund and guide their future competitors, and there is no durable agent moat outside the model. As open-weight bases cross the threshold and converging post-training algorithms, turnkey tools like PostGround, and hardware SuperNodes collapse talent and compute barriers, every defensible application company will become a model company for its domain."
 featured: true
+popular: 2
 ---
 
 For the past three years, the technology industry has repeatedly debated one question: *"In the AI era, will the value accrue to foundation models or to the application layer?"*

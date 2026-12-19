@@ -291,7 +291,7 @@ COPY = {
             "cta_handbook": "Read HardwareGround Handbook",
         },
         "bounds": {
-            "eyebrow": "02 / DISTANCE TO THE PHYSICAL LIMIT",
+            "eyebrow": "03 / DISTANCE TO THE PHYSICAL LIMIT",
             "title": "How far from the bound",
             "subtitle": (
                 "We care less about “how much faster than last time” and more about how far each model sits "
@@ -333,7 +333,7 @@ COPY = {
             "video_link": "Read MiniMax-H3 performance report",
         },
         "arch": {
-            "eyebrow": "03 / ARCHITECTURE",
+            "eyebrow": "04 / ARCHITECTURE",
             "title": "One model, one device, one codebase",
             "subtitle": (
                 "General frameworks accumulate shared abstractions whose regression surface grows as O(N). "
@@ -385,7 +385,7 @@ COPY = {
             ],
         },
         "models": {
-            "eyebrow": "04 / VALIDATED MATRIX",
+            "eyebrow": "05 / VALIDATED MATRIX",
             "title": "Supported models on 8× NVIDIA B200",
             "subtitle": "Every release on main passes the full GPU testkit (API, correctness, accuracy, stability, and official throughput) on 8× B200 before publication.",
             "th_model": "Model",
@@ -398,7 +398,7 @@ COPY = {
             "perf": "Perf",
         },
         "quickstart": {
-            "eyebrow": "05 / QUICK START",
+            "eyebrow": "06 / QUICK START",
             "title": "Build once. Serve with zero tuning flags.",
             "subtitle": "Compile a specialized binary for your model and hardware profile, then launch an OpenAI- and Anthropic-compatible server directly.",
             "code_comment_1": "# 1. Build for one model and one hardware profile (CUDA 13.0, Rust 1.98.1)",
@@ -413,9 +413,14 @@ COPY = {
             ],
         },
         "blog_section": {
-            "eyebrow": "06 / ENGINEERING BLOG",
-            "title": "Latest notes from the limit",
-            "subtitle": "Release deep dives, kernel and scheduler trade-offs, hardware roofline measurements, and honest post-mortems on what did and did not make the default build.",
+            "eyebrow": "02 / ENGINEERING BLOG",
+            "title": "Latest & popular reads",
+            "subtitle": "Architectural deep dives, physical-limit benchmarks, HardwareGround & PostGround notes, and candid perspectives from the systems front line.",
+            "hero_latest": "LATEST",
+            "latest_heading": "Latest Posts",
+            "popular_heading": "Popular & Essential",
+            "new_badge": "NEW",
+            "hot_badge": "POPULAR",
             "view_all": "All posts",
             "read_more": "Read post",
         },
@@ -556,7 +561,7 @@ COPY = {
             "cta_handbook": "阅读 HardwareGround 使用手册",
         },
         "bounds": {
-            "eyebrow": "02 / 离物理极限还有多远",
+            "eyebrow": "03 / 离物理极限还有多远",
             "title": "实测吞吐与两道上界",
             "subtitle": (
                 "我们关心的不只是“比上一版快多少”，而是“离可达上界和芯片理论上界还有多远，究竟卡在哪一项物理资源上”。"
@@ -597,7 +602,7 @@ COPY = {
             "video_link": "查看 MiniMax-H3 完整性能报告",
         },
         "arch": {
-            "eyebrow": "03 / 架构设计",
+            "eyebrow": "04 / 架构设计",
             "title": "一个模型、一种设备、一套代码",
             "subtitle": (
                 "通用框架的共享抽象层会让每次优化的回归代价呈 O(N) 增长。"
@@ -649,7 +654,7 @@ COPY = {
             ],
         },
         "models": {
-            "eyebrow": "04 / 验证范围",
+            "eyebrow": "05 / 验证范围",
             "title": "8× NVIDIA B200 支持的模型矩阵",
             "subtitle": "main 分支上的每一个发布版本都在 8× B200 上通过了完整的 testkit 验证（API、正确性、精度、稳定性与官方吞吐）。",
             "th_model": "模型",
@@ -662,7 +667,7 @@ COPY = {
             "perf": "性能",
         },
         "quickstart": {
-            "eyebrow": "05 / 快速开始",
+            "eyebrow": "06 / 快速开始",
             "title": "一次构建，零调优参数直接上线。",
             "subtitle": "针对目标模型与硬件配置编译出专用二进制，官方服务配置已内置其中，直接启动兼容 OpenAI 与 Anthropic 协议的服务。",
             "code_comment_1": "# 1. 为指定模型与硬件配置构建（CUDA 13.0，Rust 1.98.1）",
@@ -677,9 +682,14 @@ COPY = {
             ],
         },
         "blog_section": {
-            "eyebrow": "06 / 工程博客",
-            "title": "来自性能边界的最新记录",
-            "subtitle": "版本发布拆解、内核与调度器权衡、硬件 Roofline 测量，以及关于“哪些优化最终没有默认开启”的坦诚工程复盘。",
+            "eyebrow": "02 / 工程博客 · LATEST & POPULAR",
+            "title": "最新更新与热门精选",
+            "subtitle": "系统架构复盘、物理极限实测、HardwareGround 与 PostGround 深度解析，以及来自 AI 算力基础设施一线的思考。",
+            "hero_latest": "最新文章",
+            "latest_heading": "最新发布",
+            "popular_heading": "热门精选",
+            "new_badge": "最新",
+            "hot_badge": "热门",
             "view_all": "查看全部文章",
             "read_more": "阅读全文",
         },

@@ -7,6 +7,7 @@ slug: nvidia-has-no-moat
 translation: nvidia-has-no-moat
 summary: "In hardware, HBM bandwidth is matched and NVIDIA trails in Scale-Up domain size; in software, AI is tearing down CUDA's third-party library wall. NVIDIA's real moat today is circular financing plus supply-chain capacity lock-in—and once that armor cracks, it becomes just one AI hardware vendor among many."
 featured: true
+popular: 1
 ---
 
 For the past three years, global capital markets and the tech industry have treated one belief almost as religious dogma: that NVIDIA possesses the strongest dual moat in the history of technology—**unmatched silicon performance on the hardware side**, and **an insurmountable CUDA ecosystem on the software side**.
