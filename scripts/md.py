@@ -468,8 +468,9 @@ def parse_markdown(
                     cls = f' class="num"' if align == "right" else ""
                     tds.append(f"<td{cls}>{_render_inline(cell, math_flag, link_rewriter)}</td>")
                 tr_rows.append(f"<tr>{''.join(tds)}</tr>")
+            table_cls = ' class="table-wide"' if len(headers) >= 5 else ""
             out.append(
-                '<div class="table-wrap"><table>'
+                f'<div class="table-wrap"><table{table_cls}>'
                 f"<thead><tr>{''.join(th_cells)}</tr></thead>"
                 f"<tbody>{''.join(tr_rows)}</tbody>"
                 "</table></div>"
