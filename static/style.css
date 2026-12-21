@@ -2116,15 +2116,17 @@ td a:hover {
   vertical-align: middle;
 }
 
-.prose table.table-wide {
+table.table-wide {
   width: max-content;
   min-width: 100%;
 }
 
-.prose table.table-wide th,
-.prose table.table-wide td {
+table.table-wide th,
+table.table-wide td {
   white-space: nowrap;
-  padding: 7px 12px;
+  padding: 8px 12px;
+  line-height: 1.38;
+  vertical-align: middle;
 }
 
 .prose thead th {

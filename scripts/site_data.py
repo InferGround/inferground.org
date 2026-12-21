@@ -17,49 +17,119 @@ DEVICE_ISSUE_URL = (
     "Test+access+you+can+offer%3A"
 )
 DEVICE_MAILTO_URL = f"mailto:{CONTACT_EMAIL}?subject=InferGround%20Call%20for%20Devices"
-RELEASE_VERSION = "2026.12.14"
+RELEASE_VERSION = "2026.12.21"
+PREV_RELEASE = "2026.12.14"
 FIRST_RELEASE = "2026.12.7"
+
+# Long Agent Conversations (AgentX 256 concurrency, prefix cache on, Node B)
+AGENT_DATA = [
+    {
+        "model": "DeepSeek-V4.1-Flash",
+        "prev_total": "309,297 / 320,923",
+        "curr_total": 1187931,
+        "curr_out": 9075,
+        "delta": "+284% / +270%",
+        "peer_name": "SGLang nightly",
+        "peer_total": 908286,
+        "peer_out": 6210,
+        "ratio_en": "1.31× (out 1.46×)",
+        "ratio_zh": "1.31×（输出 1.46×）",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/dsv41f/b200x8/PERFORMANCE-v2026.12.21.md",
+    },
+    {
+        "model": "GLM-5.3",
+        "prev_total": "85,671",
+        "curr_total": 188174,
+        "curr_out": 1281,
+        "delta": "+120%",
+        "peer_name": "SGLang 2544c9a",
+        "peer_total": 137599,
+        "peer_out": 975,
+        "ratio_en": "1.37×",
+        "ratio_zh": "1.37×",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/glm53/b200x8/PERFORMANCE-v2026.12.21.md",
+    },
+    {
+        "model": "DeepSeek-V4-Pro",
+        "prev_total": "104,844",
+        "curr_total": 208066,
+        "curr_out": 1432,
+        "delta": "+98%",
+        "peer_name": "SGLang 0.5.23",
+        "peer_total": 165105,
+        "peer_out": 1356,
+        "ratio_en": "1.26×",
+        "ratio_zh": "1.26×",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/dsv4/b200x8/PERFORMANCE-v2026.12.21.md",
+    },
+    {
+        "model": "Hy4",
+        "prev_total": "—",
+        "curr_total": 64039,
+        "curr_out": 722,
+        "delta": "1,536G host",
+        "peer_name": "no healthy run",
+        "peer_total": None,
+        "peer_out": None,
+        "ratio_en": "—",
+        "ratio_zh": "—",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/hy4/b200x8/PERFORMANCE-v2026.12.21.md",
+    },
+    {
+        "model": "MiMo-V2.6-Flash",
+        "prev_total": "—",
+        "curr_total": 53026,
+        "curr_out": 390,
+        "delta": "new (GPU only)",
+        "peer_name": "SGLang 0.5.23 (host)",
+        "peer_total": 97806,
+        "peer_out": 822,
+        "ratio_en": "0.54× (host next)",
+        "ratio_zh": "0.54×（待补主机层）",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/mimo26f/b200x8/PERFORMANCE-v2026.12.21.md",
+    },
+]
 
 # Benchmark rows: 8x B200, official method (512 reqs, 8K in / 1K out, 256 concurrency, TPOT <= 100ms)
 BOUNDS_DATA = [
     {
         "id": "glm53",
         "model": "GLM-5.3",
-        "prev_tps": 7304,
-        "curr_tps": 8558,
-        "delta": "+17.2%",
+        "prev_tps": 8558,
+        "curr_tps": 8749,
+        "delta": "+2.2%",
         "attainable_en": "Not recomputed¹",
         "attainable_zh": "未重算¹",
         "attainable_share_en": "—",
         "attainable_share_zh": "—",
         "attainable_bar_pct": None,
         "theoretical_tps": 18100,
-        "measured_pct_of_theory": round(8558 / 18100 * 100, 1),
-        "prev_pct_of_theory": round(7304 / 18100 * 100, 1),
+        "measured_pct_of_theory": round(8749 / 18100 * 100, 1),
+        "prev_pct_of_theory": round(8558 / 18100 * 100, 1),
         "node": "B",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/glm53/b200x8/PERFORMANCE-v2026.12.14.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/glm53/b200x8/PERFORMANCE-v2026.12.21.md",
         "peers": [
-            {"name": "TensorRT-LLM", "tps": 6176, "ratio": "1.39×"},
-            {"name": "SGLang", "tps": 4892, "ratio": "1.75×"},
-            {"name": "vLLM", "tps": 4820, "ratio": "1.78×"},
+            {"name": "TensorRT-LLM", "tps": 6176, "ratio": "1.42×"},
+            {"name": "SGLang", "tps": 4892, "ratio": "1.79×"},
+            {"name": "vLLM", "tps": 4820, "ratio": "1.81×"},
         ],
     },
     {
         "id": "dsv4pro",
         "model": "DeepSeek-V4-Pro",
-        "prev_tps": 8460,
-        "curr_tps": 8494,
-        "delta": "+0.4%",
+        "prev_tps": 8494,
+        "curr_tps": 8531,
+        "delta": "flat (±2%)",
         "attainable_en": "8,560–8,890",
         "attainable_zh": "8,560–8,890",
         "attainable_share_en": "95–99%",
         "attainable_share_zh": "95%–99%",
         "attainable_bar_pct": round(8725 / 16700 * 100, 1),
         "theoretical_tps": 16700,
-        "measured_pct_of_theory": round(8494 / 16700 * 100, 1),
-        "prev_pct_of_theory": round(8460 / 16700 * 100, 1),
+        "measured_pct_of_theory": round(8531 / 16700 * 100, 1),
+        "prev_pct_of_theory": round(8494 / 16700 * 100, 1),
         "node": "A",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/dsv4/b200x8/PERFORMANCE-v2026.12.14.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/dsv4/b200x8/PERFORMANCE-v2026.12.21.md",
         "peers": [
             {"name": "SGLang⁵", "tps": 7474, "ratio": "1.14×"},
         ],
@@ -67,42 +137,62 @@ BOUNDS_DATA = [
     {
         "id": "dsv41f",
         "model": "DeepSeek-V4.1-Flash",
-        "prev_tps": 23888,
-        "curr_tps": 24255,
-        "delta": "+1.5%",
+        "prev_tps": 24255,
+        "curr_tps": 24482,
+        "delta": "flat (±2%)",
         "attainable_en": "24,460–25,750⁴",
         "attainable_zh": "24,460–25,750⁴",
         "attainable_share_en": "93–98% (12.7)",
         "attainable_share_zh": "93%–98% (12.7)",
         "attainable_bar_pct": round(25105 / 81000 * 100, 1),
         "theoretical_tps": 81000,
-        "measured_pct_of_theory": round(24255 / 81000 * 100, 1),
-        "prev_pct_of_theory": round(23888 / 81000 * 100, 1),
+        "measured_pct_of_theory": round(24482 / 81000 * 100, 1),
+        "prev_pct_of_theory": round(24255 / 81000 * 100, 1),
         "node": "A",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/dsv41f/b200x8/PERFORMANCE-v2026.12.14.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/dsv41f/b200x8/PERFORMANCE-v2026.12.21.md",
         "peers": [
-            {"name": "DeepInfer", "tps": 22348, "ratio": "1.09×"},
+            {"name": "DeepInfer", "tps": 22348, "ratio": "1.10×"},
         ],
     },
     {
         "id": "hy4",
         "model": "Hy4",
-        "prev_tps": 3680,
-        "curr_tps": 4285,
-        "delta": "+16.4%",
+        "prev_tps": 4285,
+        "curr_tps": 4281,
+        "delta": "flat (±2%)",
         "attainable_en": "5,060–5,200 (neutral)²",
         "attainable_zh": "5,060–5,200（中性）²",
         "attainable_share_en": "82–85%",
         "attainable_share_zh": "82%–85%",
         "attainable_bar_pct": round(5130 / 15859 * 100, 1),
         "theoretical_tps": 15859,
-        "measured_pct_of_theory": round(4285 / 15859 * 100, 1),
-        "prev_pct_of_theory": round(3680 / 15859 * 100, 1),
+        "measured_pct_of_theory": round(4281 / 15859 * 100, 1),
+        "prev_pct_of_theory": round(4285 / 15859 * 100, 1),
         "node": "A",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/hy4/b200x8/PERFORMANCE-v2026.12.14.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/hy4/b200x8/PERFORMANCE-v2026.12.21.md",
         "peers": [
             {"name": "vLLM⁶", "tps": 2613, "ratio": "1.64×"},
             {"name": "SGLang⁶", "tps": 2231, "ratio": "1.92×"},
+        ],
+    },
+    {
+        "id": "mimo26f",
+        "model": "MiMo-V2.6-Flash",
+        "prev_tps": None,
+        "curr_tps": 12542,
+        "delta": "new",
+        "attainable_en": "Not computed",
+        "attainable_zh": "尚未计算",
+        "attainable_share_en": "—",
+        "attainable_share_zh": "—",
+        "attainable_bar_pct": None,
+        "theoretical_tps": None,
+        "measured_pct_of_theory": None,
+        "prev_pct_of_theory": None,
+        "node": "B (A: 12,393)",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/mimo26f/b200x8/PERFORMANCE-v2026.12.21.md",
+        "peers": [
+            {"name": "SGLang 0.5.23 + MTP (Node A)", "tps": 8977, "ratio": "1.38×"},
         ],
     },
 ]
@@ -156,8 +246,8 @@ MODELS_MATRIX = [
         "spec_decode": "MTP",
         "status_en": "Active",
         "status_zh": "维护中",
-        "guide_url": f"{GITHUB_REPO}/blob/main/docs/en/quickstart-glm53.md",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/glm53/b200x8/PERFORMANCE-v2026.12.14.md",
+        "guide_url": f"{GITHUB_REPO}/blob/v2026.12.21/docs/en/quickstart-glm53.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/glm53/b200x8/PERFORMANCE-v2026.12.21.md",
     },
     {
         "name": "DeepSeek-V4-Pro",
@@ -169,8 +259,8 @@ MODELS_MATRIX = [
         "spec_decode": "MTP",
         "status_en": "Active",
         "status_zh": "维护中",
-        "guide_url": f"{GITHUB_REPO}/blob/main/docs/en/quickstart-dsv4pro.md",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/dsv4/b200x8/PERFORMANCE-v2026.12.14.md",
+        "guide_url": f"{GITHUB_REPO}/blob/v2026.12.21/docs/en/quickstart-dsv4pro.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/dsv4/b200x8/PERFORMANCE-v2026.12.21.md",
     },
     {
         "name": "DeepSeek-V4.1-Flash",
@@ -182,8 +272,8 @@ MODELS_MATRIX = [
         "spec_decode": "DSpark",
         "status_en": "Active",
         "status_zh": "维护中",
-        "guide_url": f"{GITHUB_REPO}/blob/main/docs/en/quickstart-dsv41f.md",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/dsv41f/b200x8/PERFORMANCE-v2026.12.14.md",
+        "guide_url": f"{GITHUB_REPO}/blob/v2026.12.21/docs/en/quickstart-dsv41f.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/dsv41f/b200x8/PERFORMANCE-v2026.12.21.md",
     },
     {
         "name": "Hy4",
@@ -195,8 +285,21 @@ MODELS_MATRIX = [
         "spec_decode": "DFly2",
         "status_en": "Active",
         "status_zh": "维护中",
-        "guide_url": f"{GITHUB_REPO}/blob/main/docs/en/quickstart-hy4.md",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/hy4/b200x8/PERFORMANCE-v2026.12.14.md",
+        "guide_url": f"{GITHUB_REPO}/blob/v2026.12.21/docs/en/quickstart-hy4.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/hy4/b200x8/PERFORMANCE-v2026.12.21.md",
+    },
+    {
+        "name": "MiMo-V2.6-Flash",
+        "modality_en": "Text (New)",
+        "modality_zh": "文本（新增）",
+        "build_cmd": "./build.sh --model mimo26f --hw b200x8",
+        "layout": "DP8 + EP8",
+        "context": "1,048,576",
+        "spec_decode": "MTP (3 heads)",
+        "status_en": "Active (New)",
+        "status_zh": "维护中（新增）",
+        "guide_url": f"{GITHUB_REPO}/blob/v2026.12.21/docs/en/quickstart-mimo26f.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/mimo26f/b200x8/PERFORMANCE-v2026.12.21.md",
     },
     {
         "name": "MiniMax-H3",
@@ -206,10 +309,10 @@ MODELS_MATRIX = [
         "layout": "8× GPU / job",
         "context": "t2va / fl2va / ref2va",
         "spec_decode": "—",
-        "status_en": "Active (New)",
-        "status_zh": "维护中（新增）",
-        "guide_url": f"{GITHUB_REPO}/blob/main/docs/en/quickstart-mxh3.md",
-        "perf_url": f"{GITHUB_REPO}/blob/main/models/mxh3/b200x8/PERFORMANCE-v2026.12.14.md",
+        "status_en": "Active",
+        "status_zh": "维护中",
+        "guide_url": f"{GITHUB_REPO}/blob/v2026.12.21/docs/en/quickstart-mxh3.md",
+        "perf_url": f"{GITHUB_REPO}/blob/v2026.12.21/models/mxh3/b200x8/PERFORMANCE-v2026.12.14.md",
     },
 ]
 
@@ -249,10 +352,10 @@ COPY = {
             "cta_quickstart": "Quick Start",
             "cta_github": "GitHub",
             "metrics": [
+                {"value": "2.0×–3.8×", "label": "Long Agent speedup vs v2026.12.14"},
+                {"value": "24,482", "unit": "tok/s", "label": "DeepSeek-V4.1-Flash · 8× B200"},
+                {"value": "6 Models", "label": "5 LLMs (+MiMo-V2.6-Flash) + Video"},
                 {"value": "O(1)", "label": "Optimization regression scope"},
-                {"value": "24,255", "unit": "tok/s", "label": "DeepSeek-V4.1-Flash on 8× B200"},
-                {"value": "1 Binary", "label": "Rust + native stack, no Python"},
-                {"value": "Open Call", "label": "Seeking new accelerators to benchmark"},
             ],
         },
         "call_devices": {
@@ -294,18 +397,25 @@ COPY = {
             "eyebrow": "03 / DISTANCE TO THE PHYSICAL LIMIT",
             "title": "How far from the bound",
             "subtitle": (
-                "We care less about “how much faster than last time” and more about how far each model sits "
-                "from its attainable bound and the chip’s theoretical limit—and which physical resource is in the way."
+                "We report two co-equal workloads on 8× NVIDIA B200: long multi-turn agent sessions (AgentX C256, 2.0×–3.8× faster in 2026.12.21) "
+                "and the official 8K/1K benchmark anchored to attainable and theoretical hardware bounds."
             ),
-            "tab_bounds": "Distance to Bounds",
+            "tab_agent": "Long Agent (2026.12.21)",
+            "tab_bounds": "Official Bounds (8K/1K)",
             "tab_peers": "Fellow Travellers (DP8 + EP8)",
             "tab_video": "MiniMax-H3 (Video + Audio)",
-            "legend_prev": f"v{FIRST_RELEASE}",
+            "agent_intro": "AgentX 256-concurrency recorded coding-agent sessions on Node B (prefix cache on, prompts growing up to ~1M tokens). Total tok/s = (prompt + output) / timed window.",
+            "th_agent_prev": f"{PREV_RELEASE} Total",
+            "th_agent_curr": f"{RELEASE_VERSION} Total",
+            "th_agent_out": f"{RELEASE_VERSION} Out",
+            "th_agent_peer": "Same-Node Peer (Total / Out)",
+            "th_agent_ratio": "Ratio",
+            "legend_prev": f"v{PREV_RELEASE}",
             "legend_curr": f"v{RELEASE_VERSION} measured",
             "legend_attainable": "Attainable bound",
             "legend_theory": "Theoretical bound (100%)",
             "th_model": "Model",
-            "th_prev": f"{FIRST_RELEASE} (tok/s)",
+            "th_prev": f"{PREV_RELEASE} (tok/s)",
             "th_curr": f"{RELEASE_VERSION} (tok/s)",
             "th_delta": "Change",
             "th_attainable": "Attainable bound",
@@ -313,12 +423,9 @@ COPY = {
             "th_peers": "Same-node open-source peers (best config)",
             "method_note": (
                 "Official method: 8× NVIDIA B200 single node, DP8 + EP8, 512 requests of 8,192 input / 1,024 output tokens, "
-                "256 concurrent closed-loop, TPOT ≤ 100 ms per request, accuracy verified within noise against reference engines. "
-                "¹ GLM-5.3 measured on node B; Mega MoE exceeded pre-Mega-MoE attainable bound. "
-                "² Hy4 neutral bound reflects GLM-5.3 efficiency; Mega MoE + fused iHC reach 5,212.5 tok/s but stay off by default pending numerics. "
-                "⁴ DeepSeek-V4.1-Flash attainable bound from 2026.12.7. "
-                "⁵ SGLang on DeepSeek-V4-Pro measured at 9,472 context; InferGround 2026.12.14 runs at 1M context. "
-                "⁶ InferGround casts Hy4 BF16 attention input projections to FP8 at load time."
+                "256 concurrent closed-loop, TPOT ≤ 100 ms, accuracy verified within noise. Changes within ±2% are marked flat. "
+                "Long agent rows compare pre-release builds on Node B over different window lengths (not compared across models). "
+                "Full notes & build hashes: benchmark-notes-v2026.12.21.md on GitHub."
             ),
             "video_title": "MiniMax-H3 on 8× B200 (New in 2026.12.14)",
             "video_desc": (
@@ -520,10 +627,10 @@ COPY = {
             "cta_quickstart": "快速开始",
             "cta_github": "GitHub",
             "metrics": [
+                {"value": "2.0×–3.8×", "label": "长 Agent 吞吐较 2026.12.14 提升"},
+                {"value": "24,482", "unit": "tok/s", "label": "DeepSeek-V4.1-Flash · 8× B200"},
+                {"value": "6 个模型", "label": "5 个语言模型（含 MiMo-V2.6-Flash）+ 视频"},
                 {"value": "O(1)", "label": "每次优化的回归影响范围"},
-                {"value": "24,255", "unit": "tok/s", "label": "DeepSeek-V4.1-Flash · 8× B200"},
-                {"value": "单二进制", "label": "Rust + 原生栈，无 Python 运行时"},
-                {"value": "硬件征集中", "label": "欢迎提供 GPU / NPU / ASIC 测机"},
             ],
         },
         "call_devices": {
@@ -562,19 +669,27 @@ COPY = {
         },
         "bounds": {
             "eyebrow": "03 / 离物理极限还有多远",
-            "title": "实测吞吐与两道上界",
+            "title": "长 Agent 实测与两道物理上界",
             "subtitle": (
-                "我们关心的不只是“比上一版快多少”，而是“离可达上界和芯片理论上界还有多远，究竟卡在哪一项物理资源上”。"
+                "8× NVIDIA B200 上并列报告两类同等重要的负载：256 并发长 Agent 对话回放（2026.12.21 主力模型提升 2.0×–3.8×）"
+                "与 8K/1K 官方测法（标明可达上界与理论上界）。"
             ),
-            "tab_bounds": "离上界的距离",
+            "tab_agent": "长 Agent 对话 (2026.12.21)",
+            "tab_bounds": "官方测法与物理上界",
             "tab_peers": "同机开源引擎对照 (DP8 + EP8)",
             "tab_video": "MiniMax-H3（有声视频）",
-            "legend_prev": f"v{FIRST_RELEASE}",
+            "agent_intro": "B 机同机实测 AgentX 256 并发 coding-agent 会话（开启前缀缓存，上下文最长逼近 1M token）。总 tok/s =（输入 + 输出）÷ 窗口秒数。",
+            "th_agent_prev": f"{PREV_RELEASE} 总 tok/s",
+            "th_agent_curr": f"{RELEASE_VERSION} 总 tok/s",
+            "th_agent_out": f"{RELEASE_VERSION} 输出",
+            "th_agent_peer": "同机参照（总 / 输出）",
+            "th_agent_ratio": "比值（总）",
+            "legend_prev": f"v{PREV_RELEASE}",
             "legend_curr": f"v{RELEASE_VERSION} 实测",
             "legend_attainable": "可达上界",
             "legend_theory": "理论上界 (100%)",
             "th_model": "模型",
-            "th_prev": f"{FIRST_RELEASE} (tok/s)",
+            "th_prev": f"{PREV_RELEASE} (tok/s)",
             "th_curr": f"{RELEASE_VERSION} (tok/s)",
             "th_delta": "变化",
             "th_attainable": "可达上界",
@@ -582,12 +697,8 @@ COPY = {
             "th_peers": "同机开源引擎最佳配置对照",
             "method_note": (
                 "官方测法：单机 8× NVIDIA B200，DP8 + EP8，512 条请求（输入 8,192 / 输出 1,024 token），256 路闭环并发，"
-                "每条请求平均 TPOT ≤ 100 ms，精度与参考引擎差异在统计噪声以内。"
-                "¹ GLM-5.3 在 B 机测量；Mega MoE 默认开启后已超过原不含 Mega MoE 的可达上界。"
-                "² Hy4 中性上界对应 GLM-5.3 效率；打开 Mega MoE 与融合 iHC 可达 5,212.5 tok/s，因数值/精度检验尚未通过暂默认关闭。"
-                "⁴ DeepSeek-V4.1-Flash 可达上界沿用 2026.12.7。"
-                "⁵ DeepSeek-V4-Pro 的 SGLang 对照在 9,472 上下文下测得；InferGround 2026.12.14 在默认 1M 上下文下运行。"
-                "⁶ Hy4 加载时将 BF16 注意力输入投影转为 FP8。"
+                "TPOT ≤ 100 ms，精度与参考引擎差异在噪声以内，±2% 内记为持平。"
+                "长 Agent 各行均在 B 机使用发布前构建实测，窗口时长不同不跨行比较。完整测试注记见 GitHub benchmark-notes-v2026.12.21.md。"
             ),
             "video_title": "8× B200 上的 MiniMax-H3（2026.12.14 新增）",
             "video_desc": (

@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from md import ParsedDoc, parse_markdown  # noqa: E402
 from site_data import (  # noqa: E402
+    AGENT_DATA,
     BOUNDS_DATA,
     CONTACT_EMAIL,
     COPY,
@@ -375,6 +376,27 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
         for m in c["hero"]["metrics"]
     )
 
+    # Long Agent table rows + peer bars (v2026.12.21 centerpiece)
+    agent_rows_html = []
+    for row in AGENT_DATA:
+        peer_str = (
+            f"{row['peer_name']}: {row['peer_total']:,} / {row['peer_out']:,}"
+            if row["peer_total"] is not None
+            else row["peer_name"]
+        )
+        ratio_str = row["ratio_en"] if lang == "en" else row["ratio_zh"]
+        agent_rows_html.append(
+            f"""<tr>
+              <td><a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer" class="table-link">{row['model']}</a></td>
+              <td class="num mono muted">{row['prev_total']}</td>
+              <td class="num mono strong">{row['curr_total']:,}</td>
+              <td class="num mono delta-text">{row['delta']}</td>
+              <td class="num mono">{row['curr_out']:,}</td>
+              <td class="mono small">{peer_str}</td>
+              <td class="num mono strong">{ratio_str}</td>
+            </tr>"""
+        )
+
     # Visual bounds bars + table
     bounds_bars_html = []
     bounds_rows_html = []
@@ -390,47 +412,52 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
                 f'title="{c["bounds"]["legend_attainable"]}: {att_text} tok/s"></span>'
             )
 
-        bounds_bars_html.append(
-            f"""<div class="bound-row">
-              <div class="bound-row-head">
-                <div class="bound-model">
-                  <a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer">{row['model']} ↗</a>
-                  <span class="delta-badge mono">{row['delta']}</span>
-                </div>
-                <div class="bound-nums mono">
-                  <span class="num-primary">{row['curr_tps']:,}</span>
-                  <span class="muted">/ {row['theoretical_tps']:,} tok/s ({row['measured_pct_of_theory']}%)</span>
-                </div>
-              </div>
-              <div class="bound-track" role="img" aria-label="{row['model']}: {row['curr_tps']:,} of {row['theoretical_tps']:,} tok/s theoretical bound">
-                <div class="bound-fill-curr" style="width:{row['measured_pct_of_theory']}%"></div>
-                <div class="bound-fill-prev" style="width:{row['prev_pct_of_theory']}%"></div>
-                {att_marker}
-              </div>
-              <div class="bound-meta mono small muted">
-                <span>{c['bounds']['th_attainable']}: {att_text}{f' ({att_share})' if att_share != '—' else ''}</span>
-                <span>Node {row['node']}</span>
-              </div>
-            </div>"""
-        )
+        if row["theoretical_tps"] is not None:
+            bounds_bars_html.append(
+                f"""<div class="bound-row">
+                  <div class="bound-row-head">
+                    <div class="bound-model">
+                      <a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer">{row['model']} ↗</a>
+                      <span class="delta-badge mono">{row['delta']}</span>
+                    </div>
+                    <div class="bound-nums mono">
+                      <span class="num-primary">{row['curr_tps']:,}</span>
+                      <span class="muted">/ {row['theoretical_tps']:,} tok/s ({row['measured_pct_of_theory']}%)</span>
+                    </div>
+                  </div>
+                  <div class="bound-track" role="img" aria-label="{row['model']}: {row['curr_tps']:,} of {row['theoretical_tps']:,} tok/s theoretical bound">
+                    <div class="bound-fill-curr" style="width:{row['measured_pct_of_theory']}%"></div>
+                    <div class="bound-fill-prev" style="width:{row['prev_pct_of_theory']}%"></div>
+                    {att_marker}
+                  </div>
+                  <div class="bound-meta mono small muted">
+                    <span>{c['bounds']['th_attainable']}: {att_text}{f' ({att_share})' if att_share != '—' else ''}</span>
+                    <span>Node {row['node']}</span>
+                  </div>
+                </div>"""
+            )
 
+        prev_cell = f"{row['prev_tps']:,}" if row["prev_tps"] is not None else "—"
+        theory_cell = f"{row['theoretical_tps']:,}" if row["theoretical_tps"] is not None else "—"
         bounds_rows_html.append(
             f"""<tr>
               <td><a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer" class="table-link">{row['model']}</a></td>
-              <td class="num mono">{row['prev_tps']:,}</td>
+              <td class="num mono">{prev_cell}</td>
               <td class="num mono strong">{row['curr_tps']:,}</td>
               <td class="num mono delta-text">{row['delta']}</td>
               <td class="num mono">{att_text}</td>
-              <td class="num mono muted">{row['theoretical_tps']:,}</td>
+              <td class="num mono muted">{theory_cell}</td>
             </tr>"""
         )
 
-        # Peer comparison card
-        max_tps = max([row["curr_tps"]] + [p["tps"] for p in row["peers"]])
+        # Peer comparison card (for MiMo-V2.6-Flash use Node A alternated 12,393 when comparing against SGLang Node A)
+        ig_peer_tps = 12393 if row["id"] == "mimo26f" else row["curr_tps"]
+        ig_peer_label = f"InferGround {RELEASE_VERSION}" + (" (Node A)" if row["id"] == "mimo26f" else "")
+        max_tps = max([ig_peer_tps] + [p["tps"] for p in row["peers"]])
         peer_bars = [
             f"""<div class="peer-bar-row is-ig">
-              <div class="peer-bar-label"><span>InferGround {RELEASE_VERSION}</span><span class="mono strong">{row['curr_tps']:,} tok/s</span></div>
-              <div class="peer-track"><div class="peer-fill is-ig" style="width:{round(row['curr_tps']/max_tps*100,1)}%"></div></div>
+              <div class="peer-bar-label"><span>{ig_peer_label}</span><span class="mono strong">{ig_peer_tps:,} tok/s</span></div>
+              <div class="peer-track"><div class="peer-fill is-ig" style="width:{round(ig_peer_tps/max_tps*100,1)}%"></div></div>
             </div>"""
         ]
         for p in row["peers"]:
@@ -706,12 +733,37 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
 
         <div class="tabs" data-tabs>
           <div class="tab-list" role="tablist">
-            <button type="button" class="tab-btn is-active mono" role="tab" aria-selected="true" data-tab="bounds">{c['bounds']['tab_bounds']}</button>
+            <button type="button" class="tab-btn is-active mono" role="tab" aria-selected="true" data-tab="agent">{c['bounds']['tab_agent']}</button>
+            <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-tab="bounds">{c['bounds']['tab_bounds']}</button>
             <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-tab="peers">{c['bounds']['tab_peers']}</button>
             <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-tab="video">{c['bounds']['tab_video']}</button>
           </div>
 
-          <div class="tab-panel is-active" data-panel="bounds">
+          <div class="tab-panel is-active" data-panel="agent">
+            <div class="panel-card">
+              <p class="small muted" style="margin:0 0 16px;">{c['bounds']['agent_intro']}</p>
+              <div class="table-wrap">
+                <table class="table-wide">
+                  <thead>
+                    <tr>
+                      <th>{c['bounds']['th_model']}</th>
+                      <th class="num">{c['bounds']['th_agent_prev']}</th>
+                      <th class="num">{c['bounds']['th_agent_curr']}</th>
+                      <th class="num">{c['bounds']['th_delta']}</th>
+                      <th class="num">{c['bounds']['th_agent_out']}</th>
+                      <th>{c['bounds']['th_agent_peer']}</th>
+                      <th class="num">{c['bounds']['th_agent_ratio']}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {''.join(agent_rows_html)}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="bounds" hidden>
             <div class="panel-card">
               <div class="bound-legend mono small">
                 <span><i class="swatch swatch-curr"></i>{c['bounds']['legend_curr']}</span>

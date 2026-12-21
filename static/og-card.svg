@@ -6,17 +6,17 @@
     </pattern>
   </defs>
   <rect width="1200" height="630" fill="url(#g)"/>
-  <rect x="80" y="84" width="380" height="36" rx="18" fill="#12261F" stroke="#244B3D"/>
+  <rect x="80" y="84" width="460" height="36" rx="18" fill="#12261F" stroke="#244B3D"/>
   <circle cx="104" cy="102" r="5" fill="#22A075"/>
-  <text x="122" y="108" fill="#DCEDE5" font-family="monospace" font-size="16">INFERGROUND.ORG · RUST + CUDA</text>
+  <text x="122" y="108" fill="#DCEDE5" font-family="monospace" font-size="16">INFERGROUND.ORG · v2026.12.21 · RUST + CUDA</text>
   <text x="80" y="235" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="72" font-weight="700">InferGround</text>
   <text x="80" y="315" fill="#34D399" font-family="system-ui, sans-serif" font-size="44" font-weight="600">Exploring the physical limits of inference.</text>
-  <text x="80" y="385" fill="#9BB3A8" font-family="system-ui, sans-serif" font-size="26">One model, one device, one codebase. O(1) optimization on 8× NVIDIA B200.</text>
+  <text x="80" y="385" fill="#9BB3A8" font-family="system-ui, sans-serif" font-size="26">One model, one device, one codebase. 2.0×–3.8× Agent speedup on 8× B200.</text>
   <rect x="80" y="470" width="1040" height="86" rx="8" fill="#12261F" stroke="#244B3D"/>
-  <text x="112" y="510" fill="#FFFFFF" font-family="monospace" font-size="24" font-weight="600">24,255 tok/s</text>
-  <text x="112" y="538" fill="#9BB3A8" font-family="monospace" font-size="14">DeepSeek-V4.1-Flash</text>
-  <text x="412" y="510" fill="#FFFFFF" font-family="monospace" font-size="24" font-weight="600">8,558 tok/s</text>
-  <text x="412" y="538" fill="#9BB3A8" font-family="monospace" font-size="14">GLM-5.3 (+17.2%)</text>
-  <text x="702" y="510" fill="#FFFFFF" font-family="monospace" font-size="24" font-weight="600">8,494 tok/s</text>
-  <text x="702" y="538" fill="#9BB3A8" font-family="monospace" font-size="14">DeepSeek-V4-Pro (95–99% bound)</text>
+  <text x="112" y="510" fill="#FFFFFF" font-family="monospace" font-size="24" font-weight="600">1.19M tok/s</text>
+  <text x="112" y="538" fill="#9BB3A8" font-family="monospace" font-size="14">DS-V4.1-Flash AgentX (1.31× SGLang)</text>
+  <text x="452" y="510" fill="#FFFFFF" font-family="monospace" font-size="24" font-weight="600">8,749 tok/s</text>
+  <text x="452" y="538" fill="#9BB3A8" font-family="monospace" font-size="14">GLM-5.3 Official (+2.2%)</text>
+  <text x="772" y="510" fill="#FFFFFF" font-family="monospace" font-size="24" font-weight="600">12,542 tok/s</text>
+  <text x="772" y="538" fill="#9BB3A8" font-family="monospace" font-size="14">MiMo-V2.6-Flash (New, 1.38× SGLang)</text>
 </svg>
