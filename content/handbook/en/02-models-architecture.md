@@ -15,8 +15,9 @@
 | **Hidden Width `H`** | `5120` | `6144` | `6144` | `5376` (DiT) / `2048` (ViT3D VAE) |
 | **Vocab Size `V`** | `129280` | `154880` | `120832` | `151936` (Qwen3-VL Text Encoder) |
 | **Multi-Stream Residual** | mHC `hc_mult=4` + Sinkhorn-20 | None (standard residual) | iHC `hc_mult=4` + Sinkhorn-20 | None (3-modality AdaLN-Zero gated residual) |
-| **Attention Mechanism** | Sparse MLA (`64×512`, RoPE `64`, Top-512) | Sparse MLA (`64×512`, RoPE `64`, Top-512) | Gated Sparse MLA (`64×512` + `linear_gate=16384`) | Bidirectional MHA (DiT `56×128`, `rot=96`; VAE `32×64`, `rot=48`) |
-| **Sparse Indexer** | `32×128`, Top-512 | `32×128`, Top-512 | `32×128`, Top-512 | None |
+| **Attention Mechanism** | Sparse MLA (`64×512`, RoPE `64`, Top-512) | Sparse MLA (`64×512`, RoPE `64`, **Top-2048**) | Gated Sparse MLA (`64×512` + `linear_gate=16384`, **Top-2048**) | Bidirectional MHA (DiT `56×128`, `rot=96`; VAE `32×64`, `rot=48`) |
+| **Sparse Indexer** | `32×128`, Top-512 | `32×128`, **Top-2048** | `32×128`, **Top-2048** | None |
+| **Weight Quant & KV Cache** | `32×32` UE8M0 FP8 + MXFP4 MoE; `528 B/tok` FP8 KV | **`128×128` Block FP8**; `576 B/tok` FP8 KV | **`128×128` Block FP8**; `576 B/tok` FP8 KV | BF16 + MXFP8 (`SWIZZLE_32_4_4`) + Per-Tensor FP8 Attn |
 | **MoE / FFN Config** | 384 experts (48/rank EP8), Top-6, `I=2304` | 256 experts (32/rank EP8), Top-8, `I=2048` | 256 experts (32/rank EP8), Top-8, `I=2048` (dense `18432`) | Dense SwiGLU (`FFN=14336` DiT / `8192` VAE) |
 | **8-Device Parallelism** | DP8 + EP8 | DP8 + EP8 | DP8 + EP8 | **Ulysses SP8** (DiT) + TP8 (Encoder) + Tile-8 (VAE) |
 | **Phase 1 Ops Used** | `OP-A1~A5`, `OP-B1~B5` | `OP-A1~A5`, `OP-B1~B3, B5` | `OP-A1~A5`, `OP-B1~B5` | `OP-A1`, `OP-B1` |
