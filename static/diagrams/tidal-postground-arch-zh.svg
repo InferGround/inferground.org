@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 608" width="920" height="608" role="img" aria-labelledby="title desc">
+  <title id="title">Tidal-PostGround 跨集群分时后训练总体架构</title>
+  <desc id="desc">展示全局编排与状态同步控制面如何通过同集群高速 IB/RoCE 与跨集群普通以太网/WAN，将推理中心 A 的常驻 Anchor Learner 池与推理中心 B/C 的夜间潮汐执行池协同为跨集群后训练网络。</desc>
+  <defs>
+    <pattern id="dotgrid2" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="ctrlHeader2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <filter id="cardShadow2" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrowGreen2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
+    </marker>
+    <marker id="arrowAmber2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b54708"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="920" height="608" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="608" rx="10" fill="url(#dotgrid2)"/>
+
+  <!-- Top Header & Legend -->
+  <text x="28" y="33" class="sans" font-size="14.5" font-weight="700" fill="#16201c">Tidal-PostGround 总体架构 · Anchor 常驻锚点 + 跨集群潮汐执行池</text>
+  <line x1="612" y1="28" x2="638" y2="28" stroke="#0b6e4f" stroke-width="2.2"/>
+  <text x="644" y="32" class="sans" font-size="11" fill="#33403b">同集群 IB/RoCE</text>
+  <line x1="748" y1="28" x2="774" y2="28" stroke="#b54708" stroke-width="2.2" stroke-dasharray="5,3"/>
+  <text x="780" y="32" class="sans" font-size="11" fill="#33403b">跨集群以太网/WAN</text>
+
+  <!-- Global Control Plane -->
+  <g filter="url(#cardShadow2)">
+    <rect x="28" y="50" width="864" height="118" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <path d="M 28 60 Q 28 50 38 50 L 882 50 Q 892 50 892 60 L 892 84 L 28 84 Z" fill="url(#ctrlHeader2)"/>
+    <text x="44" y="72" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">全局编排与状态同步控制面</text>
+    <text x="876" y="72" text-anchor="end" class="mono" font-size="11" fill="#c7e8d9">GLOBAL ORCHESTRATION &amp; STATE SYNC</text>
+
+    <!-- Module 1 -->
+    <rect x="44" y="96" width="266" height="58" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <text x="58" y="117" class="mono" font-size="12" font-weight="700" fill="#08402f">Tidal Control Plane</text>
+    <text x="58" y="139" class="sans" font-size="11.5" fill="#47554f">跨中心潮汐水位感知与统一调度</text>
+
+    <!-- Module 2 -->
+    <rect x="327" y="96" width="266" height="58" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <text x="341" y="117" class="mono" font-size="12" font-weight="700" fill="#08402f">Global TITO Broker</text>
+    <text x="341" y="139" class="sans" font-size="11.5" fill="#47554f">Prompt 队列 / Partial Rollout 轨迹接力</text>
+
+    <!-- Module 3 -->
+    <rect x="610" y="96" width="266" height="58" rx="7" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="624" y="117" class="mono" font-size="12" font-weight="700" fill="#9a3c06">Weight Registry</text>
+    <text x="624" y="139" class="sans" font-size="11.5" fill="#574a3e">权威权重 W_t + 增量 ΔW 分发树 (1/10–1/20)</text>
+  </g>
+
+  <!-- Network Links -->
+  <!-- Left: High-Speed IB/RoCE -->
+  <line x1="236" y1="173" x2="236" y2="232" stroke="#0b6e4f" stroke-width="2.4" marker-start="url(#arrowGreen2)" marker-end="url(#arrowGreen2)"/>
+  <rect x="136" y="191" width="200" height="22" rx="11" fill="#dcede5" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="236" y="206" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#08402f">同集群高速 IB / RoCE 互联</text>
+
+  <!-- Right: Cross-Cluster WAN / Ethernet -->
+  <line x1="676" y1="173" x2="676" y2="232" stroke="#b54708" stroke-width="2.4" stroke-dasharray="6,4" marker-start="url(#arrowAmber2)" marker-end="url(#arrowAmber2)"/>
+  <rect x="556" y="191" width="240" height="22" rx="11" fill="#fdf1e4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="676" y="206" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#9a3c06">跨集群普通以太网 / 专线 / WAN</text>
+
+  <!-- Cluster A Container (Left) -->
+  <g filter="url(#cardShadow2)">
+    <rect x="28" y="236" width="416" height="320" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
+    <path d="M 28 246 Q 28 236 38 236 L 434 236 Q 444 236 444 246 L 444 274 L 28 274 Z" fill="#e6f3ec"/>
+    <line x1="28" y1="274" x2="444" y2="274" stroke="#b9d8c9" stroke-width="1"/>
+    <text x="44" y="260" class="sans" font-size="13.5" font-weight="700" fill="#08402f">推理中心 A（含常驻训练锚点池）</text>
+    <rect x="348" y="245" width="82" height="20" rx="10" fill="#0b6e4f"/>
+    <text x="389" y="258.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#ffffff">ANCHOR DC</text>
+
+    <!-- Anchor Learner Pool -->
+    <rect x="44" y="288" width="384" height="134" rx="8" fill="#f2faf6" stroke="#0f766e" stroke-width="1.3"/>
+    <text x="58" y="312" class="sans" font-size="13" font-weight="700" fill="#0f5f59">Anchor Learner Pool · 24h 常驻</text>
+    <rect x="320" y="297" width="96" height="20" rx="10" fill="#dff3f0"/>
+    <text x="368" y="310.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#0f5f59">10%–20% 算力</text>
+
+    <circle cx="64" cy="340" r="3" fill="#0f766e"/>
+    <text x="74" y="344" class="sans" font-size="12" fill="#23332d">PostGround Learner（消费轨迹 / 策略与权重更新）</text>
+    <circle cx="64" cy="368" r="3" fill="#0f766e"/>
+    <text x="74" y="372" class="sans" font-size="12" fill="#23332d">维护权威权重版本 W_t 与完整 Optimizer 状态</text>
+    <circle cx="64" cy="396" r="3" fill="#0f766e"/>
+    <text x="74" y="400" class="sans" font-size="12" fill="#23332d">确定性逐位 Checkpoint 持久化，24h 不断流</text>
+
+    <!-- Local Tidal Pool -->
+    <rect x="44" y="434" width="384" height="108" rx="8" fill="#fffaf5" stroke="#dfa974" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <text x="58" y="458" class="sans" font-size="13" font-weight="700" fill="#9a3c06">Local Tidal Pool · 夜间本地释放</text>
+    <rect x="332" y="443" width="84" height="20" rx="10" fill="#fdf1e4"/>
+    <text x="374" y="456.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#9a3c06">同域高速扩展</text>
+
+    <circle cx="64" cy="486" r="3" fill="#b54708"/>
+    <text x="74" y="490" class="sans" font-size="12" fill="#33403b">本地 Elastic DP（SFT/DPO，grad_accum ∝ 1/K）</text>
+    <circle cx="64" cy="514" r="3" fill="#b54708"/>
+    <text x="74" y="518" class="sans" font-size="12" fill="#33403b">或本地高吞吐 Rollout Workers（同域秒级同步）</text>
+  </g>
+
+  <!-- Cluster B/C Container (Right) -->
+  <g filter="url(#cardShadow2)">
+    <rect x="460" y="236" width="432" height="320" rx="10" fill="#ffffff" stroke="#d9b48a" stroke-width="1.4"/>
+    <path d="M 460 246 Q 460 236 470 236 L 882 236 Q 892 236 892 246 L 892 274 L 460 274 Z" fill="#fcf3e8"/>
+    <line x1="460" y1="274" x2="892" y2="274" stroke="#e8caa7" stroke-width="1"/>
+    <text x="476" y="260" class="sans" font-size="13.5" font-weight="700" fill="#7c3508">推理中心 B / C（异地或独立集群）</text>
+    <rect x="780" y="245" width="98" height="20" rx="10" fill="#b54708"/>
+    <text x="829" y="258.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#ffffff">REMOTE DCs</text>
+
+    <!-- Base Inference Pool -->
+    <rect x="476" y="288" width="400" height="62" rx="8" fill="#f3f7f5" stroke="#b9d8c9" stroke-width="1.2"/>
+    <text x="490" y="310" class="sans" font-size="13" font-weight="700" fill="#08402f">Base Inference Pool · 24h 常驻</text>
+    <rect x="780" y="295" width="84" height="20" rx="10" fill="#dcede5"/>
+    <text x="822" y="308.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#08402f">InferGround</text>
+    <text x="490" y="334" class="sans" font-size="12" fill="#33403b">兜底当地夜间低谷与突发流量，永不被训练抢占</text>
+
+    <!-- Tidal Elastic Pool (3 Roles) -->
+    <rect x="476" y="362" width="400" height="180" rx="8" fill="#fffaf5" stroke="#b54708" stroke-width="1.3"/>
+    <text x="490" y="384" class="sans" font-size="13" font-weight="700" fill="#9a3c06">Tidal Elastic Pool · 夜间 / 低谷释放</text>
+    <rect x="760" y="369" width="104" height="20" rx="10" fill="#fdf1e4"/>
+    <text x="812" y="382.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#9a3c06">80%–90% 外部算力</text>
+
+    <!-- Role 1 -->
+    <rect x="488" y="396" width="376" height="42" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <rect x="496" y="403" width="52" height="18" rx="4" fill="#b54708"/>
+    <text x="522" y="415.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#ffffff">角色 1</text>
+    <text x="556" y="416" class="sans" font-size="12" font-weight="700" fill="#16201c">Remote Rollout Workers（异步 RL / Agent RL）</text>
+    <text x="556" y="432" class="sans" font-size="11" fill="#5a6661">TITO 轨迹 + Partial Rollout 接力 + 1 步异步权重更新</text>
+
+    <!-- Role 2 -->
+    <rect x="488" y="444" width="376" height="42" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <rect x="496" y="451" width="52" height="18" rx="4" fill="#0b6e4f"/>
+    <text x="522" y="463.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#ffffff">角色 2</text>
+    <text x="556" y="464" class="sans" font-size="12" font-weight="700" fill="#16201c">Teacher / RM 打分节点（OPD / RM）</text>
+    <text x="556" y="480" class="sans" font-size="11" fill="#5a6661">纯前向计算 Teacher logprobs 与奖励打分，零梯度通信</text>
+
+    <!-- Role 3 -->
+    <rect x="488" y="492" width="376" height="42" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <rect x="496" y="499" width="52" height="18" rx="4" fill="#0f766e"/>
+    <text x="522" y="511.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#ffffff">角色 3</text>
+    <text x="556" y="512" class="sans" font-size="12" font-weight="700" fill="#16201c">DiLoCo 跨集群子集群（跨中心 SFT / DPO）</text>
+    <text x="556" y="528" class="sans" font-size="11" fill="#5a6661">本地高速内循环每 H=50–200 步上传一次伪梯度 ΔW_i</text>
+  </g>
+
+  <!-- Bottom Data Flow Summary Bar -->
+  <rect x="28" y="568" width="864" height="28" rx="6" fill="#eef3f0" stroke="#c8d8d0" stroke-width="1"/>
+  <text x="460" y="586" text-anchor="middle" class="sans" font-size="11.5" fill="#23332d">
+    <tspan font-weight="700" fill="#08402f">下行：</tspan>权重增量 ΔW / W_global 经边缘缓存广播（1步异步隐藏传输）  ·  <tspan font-weight="700" fill="#9a3c06">上行：</tspan>TITO 轨迹 / Partial Rollout 接力 / DiLoCo 伪梯度 ΔW_i 回传 Anchor 聚合
+  </text>
+</svg>

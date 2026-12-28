@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">Three-Pool Cluster Topology: Node-Level Tidal Switching</title>
+  <desc id="desc">Shows the Global Tidal Scheduling and Routing Control Plane managing the Base Inference Pool (~22%), Tidal Elastic Pool (~52%), and Anchor Training Pool (~26%) statically freed by InferGround.</desc>
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="ctrlHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b54708"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="920" height="500" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="500" rx="10" fill="url(#dotgrid)"/>
+
+  <!-- Top Figure Header -->
+  <text x="28" y="34" class="sans" font-size="14.5" font-weight="700" fill="#16201c">Three-Pool Cluster Topology · Node-Level Time-Shared Switching</text>
+  <rect x="668" y="16" width="224" height="24" rx="12" fill="#dcede5" stroke="#9ecbb7" stroke-width="1"/>
+  <text x="780" y="32" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#08402f">Utilization ~48% → ~86%–90%</text>
+
+  <!-- Control Plane Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="54" width="864" height="122" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <path d="M 28 64 Q 28 54 38 54 L 882 54 Q 892 54 892 64 L 892 88 L 28 88 Z" fill="url(#ctrlHeader)"/>
+    <text x="44" y="76" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">Global Tidal Scheduling &amp; Routing Control Plane</text>
+    <text x="876" y="76" text-anchor="end" class="mono" font-size="11" fill="#c7e8d9">CONTROL PLANE · ZERO SLA COMPROMISE</text>
+
+    <!-- Sub-module 1: Online Load Balancer -->
+    <rect x="44" y="100" width="404" height="62" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <circle cx="62" cy="121" r="5" fill="#0b6e4f"/>
+    <text x="74" y="125" class="sans" font-size="13" font-weight="700" fill="#16201c">Online Load Balancer</text>
+    <rect x="292" y="110" width="144" height="20" rx="4" fill="#dcede5"/>
+    <text x="364" y="123.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#08402f">--metrics-compat vllm</text>
+    <text x="62" y="148" class="sans" font-size="11.5" fill="#47554f">llm-d / K8s Gateway API Inference Extension / min_router</text>
+
+    <!-- Sub-module 2: Tidal Scheduler -->
+    <rect x="472" y="100" width="404" height="62" rx="7" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
+    <circle cx="490" cy="121" r="5" fill="#b54708"/>
+    <text x="502" y="125" class="sans" font-size="13" font-weight="700" fill="#16201c">Tidal Scheduler</text>
+    <rect x="706" y="110" width="158" height="20" rx="4" fill="#fdf1e4"/>
+    <text x="785" y="123.5" text-anchor="middle" class="mono" font-size="10.2" font-weight="600" fill="#9a3c06">P0 Preempt + Hysteresis</text>
+    <text x="490" y="148" class="sans" font-size="11.5" fill="#574a3e">Per-rank /metrics + diurnal forecast + 1–2 Warm Standby</text>
+  </g>
+
+  <!-- Connector Bus -->
+  <line x1="460" y1="176" x2="460" y2="206" stroke="#8aa096" stroke-width="1.6"/>
+  <line x1="166" y1="206" x2="754" y2="206" stroke="#8aa096" stroke-width="1.6"/>
+
+  <!-- Left Branch -->
+  <line x1="166" y1="206" x2="166" y2="242" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="92" y="211" width="148" height="20" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1"/>
+  <text x="166" y="224.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#0b6e4f">Online Traffic Routing</text>
+
+  <!-- Middle Branch -->
+  <line x1="460" y1="206" x2="460" y2="242" stroke="#b54708" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <rect x="372" y="211" width="176" height="20" rx="10" fill="#ffffff" stroke="#e4c39a" stroke-width="1"/>
+  <text x="460" y="224.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#b54708">Graceful Drain / P0 Preempt</text>
+
+  <!-- Right Branch -->
+  <line x1="754" y1="206" x2="754" y2="242" stroke="#0f766e" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <rect x="680" y="211" width="148" height="20" rx="10" fill="#ffffff" stroke="#a6cfc9" stroke-width="1"/>
+  <text x="754" y="224.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#0f766e">24h Steady Dispatch</text>
+
+  <!-- Pool 1: Base Inference Pool -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="246" width="276" height="190" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <rect x="28" y="246" width="276" height="6" rx="3" fill="#0b6e4f"/>
+
+    <text x="44" y="276" class="sans" font-size="14.5" font-weight="700" fill="#16201c">Base Inference Pool</text>
+    <rect x="228" y="259" width="60" height="22" rx="11" fill="#dcede5"/>
+    <text x="258" y="274" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#08402f">~22%</text>
+    <text x="44" y="295" class="mono" font-size="10.5" fill="#5a6661">ALWAYS-ON ONLINE FLOOR</text>
+
+    <rect x="44" y="308" width="244" height="26" rx="5" fill="#eef6f2" stroke="#c3dfd2" stroke-width="1"/>
+    <text x="166" y="325" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#08402f">24h Dedicated InferGround</text>
+
+    <circle cx="52" cy="355" r="3" fill="#0b6e4f"/>
+    <text x="62" y="359" class="sans" font-size="11.5" fill="#33403b">Covers overnight floor &amp; bursts</text>
+    <circle cx="52" cy="381" r="3" fill="#0b6e4f"/>
+    <text x="62" y="385" class="sans" font-size="11.5" fill="#33403b">Keeps L1/L2/L3 hot prefix warm</text>
+    <circle cx="52" cy="407" r="3" fill="#0b6e4f"/>
+    <text x="62" y="411" class="sans" font-size="11.5" font-weight="600" fill="#08402f">Never preempted by training</text>
+  </g>
+
+  <!-- Pool 2: Tidal Elastic Pool -->
+  <g filter="url(#cardShadow)">
+    <rect x="322" y="246" width="276" height="190" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1.4"/>
+    <rect x="322" y="246" width="276" height="6" rx="3" fill="#b54708"/>
+
+    <text x="338" y="276" class="sans" font-size="14.5" font-weight="700" fill="#16201c">Tidal Elastic Pool</text>
+    <rect x="522" y="259" width="60" height="22" rx="11" fill="#fdf1e4"/>
+    <text x="552" y="274" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#9a3c06">~52%</text>
+    <text x="338" y="295" class="mono" font-size="10.5" fill="#7c5d41">DIURNAL TIME-SHARED FLEET</text>
+
+    <!-- Day / Night Split Pill -->
+    <rect x="338" y="308" width="114" height="26" rx="5" fill="#eef6f2" stroke="#b9d8c9" stroke-width="1"/>
+    <text x="395" y="325" text-anchor="middle" class="sans" font-size="10.8" font-weight="600" fill="#08402f">Day · InferGround</text>
+    <text x="460" y="325" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#b54708">⇄</text>
+    <rect x="468" y="308" width="114" height="26" rx="5" fill="#fdf1e4" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="525" y="325" text-anchor="middle" class="sans" font-size="10.8" font-weight="600" fill="#9a3c06">Night · PostGround</text>
+
+    <circle cx="346" cy="355" r="3" fill="#b54708"/>
+    <text x="356" y="359" class="sans" font-size="11.5" fill="#33403b">8–10h continuous night training</text>
+    <circle cx="346" cy="381" r="3" fill="#b54708"/>
+    <text x="356" y="385" class="sans" font-size="11.5" fill="#33403b">1–3 min fast cutback to online</text>
+    <circle cx="346" cy="407" r="3" fill="#b54708"/>
+    <text x="356" y="411" class="sans" font-size="11.5" font-weight="600" fill="#9a3c06">Inference SLA holds P0 priority</text>
+  </g>
+
+  <!-- Pool 3: Anchor Training Pool -->
+  <g filter="url(#cardShadow)">
+    <rect x="616" y="246" width="276" height="190" rx="10" fill="#ffffff" stroke="#9ecbc5" stroke-width="1.3"/>
+    <rect x="616" y="246" width="276" height="6" rx="3" fill="#0f766e"/>
+
+    <text x="632" y="276" class="sans" font-size="14.5" font-weight="700" fill="#16201c">Anchor Training Pool</text>
+    <rect x="816" y="259" width="60" height="22" rx="11" fill="#dff3f0"/>
+    <text x="846" y="274" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#0f5f59">~26%</text>
+    <text x="632" y="295" class="mono" font-size="10.5" fill="#4f6d6a">STATICALLY FREED BY INFERGROUND</text>
+
+    <rect x="632" y="308" width="244" height="26" rx="5" fill="#e8f6f4" stroke="#b2dcd6" stroke-width="1"/>
+    <text x="754" y="325" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#0f5f59">24h Dedicated PostGround</text>
+
+    <circle cx="640" cy="355" r="3" fill="#0f766e"/>
+    <text x="650" y="359" class="sans" font-size="11.5" fill="#33403b">Runs Anchor Learner &amp; optimizer</text>
+    <circle cx="640" cy="381" r="3" fill="#0f766e"/>
+    <text x="650" y="385" class="sans" font-size="11.5" fill="#33403b">Keeps training flowing all day</text>
+    <circle cx="640" cy="407" r="3" fill="#0f766e"/>
+    <text x="650" y="411" class="sans" font-size="11.5" font-weight="600" fill="#0f5f59">Never interrupted by inference</text>
+  </g>
+
+  <!-- Bottom Fleet Allocation Bar -->
+  <rect x="28" y="452" width="190" height="30" rx="5" fill="#0b6e4f"/>
+  <text x="123" y="471" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#ffffff">Base ~22% (22 nodes)</text>
+
+  <rect x="222" y="452" width="444" height="30" rx="5" fill="#b54708"/>
+  <text x="444" y="471" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#ffffff">Tidal Elastic ~52% (52 nodes · Day Infer / Night Train)</text>
+
+  <rect x="670" y="452" width="222" height="30" rx="5" fill="#0f766e"/>
+  <text x="781" y="471" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#ffffff">Anchor ~26% (26 nodes)</text>
+</svg>

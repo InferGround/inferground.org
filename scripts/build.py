@@ -67,15 +67,23 @@ class Post:
         return f"{base_url}{self.url}"
 
 
-def load_posts(content_dir: Path, lang: str) -> List[Post]:
+def _rewrite_post_url(url: str, base_path: str) -> str:
+    if base_path and url.startswith("/") and not url.startswith("//"):
+        if not (url == base_path or url.startswith(base_path + "/")):
+            return f"{base_path}{url}"
+    return url
+
+
+def load_posts(content_dir: Path, lang: str, base_path: str = "") -> List[Post]:
     lang_dir = content_dir / "blog" / lang
     if not lang_dir.exists():
         return []
 
+    rewriter = (lambda u: _rewrite_post_url(u, base_path)) if base_path else None
     posts: List[Post] = []
     for path in sorted(lang_dir.glob("*.md")):
         raw = path.read_text(encoding="utf-8")
-        doc = parse_markdown(raw)
+        doc = parse_markdown(raw, link_rewriter=rewriter)
         meta = doc.meta
         if meta.get("draft") is True:
             continue
@@ -1489,8 +1497,8 @@ def build(output_dir: Path, base_path: str = "", origin: str = "") -> None:
     if static_dir.exists():
         shutil.copytree(static_dir, output_dir / "assets")
 
-    en_posts = load_posts(content_dir, "en")
-    zh_posts = load_posts(content_dir, "zh")
+    en_posts = load_posts(content_dir, "en", norm_base)
+    zh_posts = load_posts(content_dir, "zh", norm_base)
     en_map = {p.slug: p for p in en_posts}
     zh_map = {p.slug: p for p in zh_posts}
 

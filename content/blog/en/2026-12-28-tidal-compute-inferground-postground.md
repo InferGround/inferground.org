@@ -77,23 +77,7 @@ The reason is practical: flagship MoE inference (DP8 + EP8, all-to-all NVLink, f
 
 Partition the compute center's nodes into three logical pools (proportions adjust dynamically as traffic grows):
 
-```text
-+-----------------------------------------------------------------------+
-|              Global Tidal Scheduling & Routing Control Plane          |
-|  [Online Load Balancer (llm-d / K8s Inference Extension / Router)]    |
-|  [Tidal Scheduler: Live /metrics Scraping + Diurnal Load Forecast]    |
-+-------------------+-------------------------+-------------------------+
-                    |                         |                         |
-                    v                         v                         v
-     +--------------+---------+  +------------+------------+  +---------+--------------+
-     |  Base Inference (~22%) |  |  Tidal Elastic (~52%)   |  | Anchor Training (~26%) |
-     |  Base Inference Pool   |  |   Tidal Elastic Pool    |  |  Anchor Training Pool  |
-     |                        |  |                         |  | (Freed by InferGround) |
-     | * 24h InferGround only |  | * Day: InferGround      |  | * 24h PostGround only  |
-     | * Night & burst floor  |  | * Night/Low: PostGround |  | * Anchor Learner pool  |
-     | * Never preempted      |  | * P0 inference preempt  |  | * Never interrupted    |
-     +------------------------+  +-------------------------+  +------------------------+
-```
+![Three-Pool Cluster Topology: Node-Level Tidal Switching](/assets/diagrams/tidal-three-pool-en.svg)
 
 ### 2. Five Closed-Loop Steps for Load-Aware, Lossless Switching
 
@@ -158,29 +142,7 @@ Building on these properties, we design an end-to-end cross-cluster time-shared 
 
 ### 1. Overall Architecture: Anchor Pool + Multi-Cluster Tidal Workers
 
-```text
-                       +---------------------------------------------------+
-                       |      Global Orchestration & State Control Plane   |
-                       |  * Tidal Control Plane (Cross-DC load & dispatch) |
-                       |  * Global TITO Broker  (Prompts / Partial traces) |
-                       |  * Weight Registry     (W_t + delta distribution) |
-                       +----------+-----------------------+----------------+
-                                  |                       |
-       (Intra-cluster IB/RoCE)    |                       | (Cross-cluster Ethernet / WAN)
-                                  v                       v
-  +-------------------------------+---+     +-------------+-------------------------------+
-  | Inference Center A (Anchor Pool)  |     |   Inference Center B / C (Remote Clusters)  |
-  |                                   |     |                                             |
-  | [Anchor Learner Pool - 24h Fixed] |     | [Base Inference Pool - 24h Fixed]           |
-  |  * PostGround Learner (updates)   |     |  * InferGround covers local night floor     |
-  |  * Authoritative W_t & Optimizer  |     |                                             |
-  |  * Deterministic Checkpointing    |     | [Tidal Elastic Pool - Night/Trough Release] |
-  |                                   |     |  * Role 1: Remote Rollout Workers (RL)      |
-  | [Tidal Pool - Local Night Release]|     |  * Role 2: Teacher / RM Scoring (OPD / RM)  |
-  |  * Local Elastic DP (SFT / DPO)   |     |  * Role 3: DiLoCo Sub-Cluster (SFT / DPO)   |
-  |  * Or local high-tput Rollouts    |     |                                             |
-  +-----------------------------------+     +---------------------------------------------+
-```
+![Tidal-PostGround Cross-Cluster Time-Shared Post-Training Architecture](/assets/diagrams/tidal-postground-arch-en.svg)
 
 ### 2. Three Time-Shared Operating Modes Matched to Post-Training Stage
 

@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 608" width="920" height="608" role="img" aria-labelledby="title desc">
+  <title id="title">Tidal-PostGround Cross-Cluster Time-Shared Post-Training Architecture</title>
+  <desc id="desc">Shows the Global Orchestration and State Control Plane coordinating the 24h Anchor Learner Pool in Inference Center A over intra-cluster IB/RoCE with remote Tidal Elastic Pools in Inference Centers B and C over commodity Ethernet/WAN.</desc>
+  <defs>
+    <pattern id="dotgrid2" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="ctrlHeader2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <filter id="cardShadow2" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrowGreen2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
+    </marker>
+    <marker id="arrowAmber2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b54708"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="920" height="608" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="608" rx="10" fill="url(#dotgrid2)"/>
+
+  <!-- Top Header & Legend -->
+  <text x="28" y="33" class="sans" font-size="14" font-weight="700" fill="#16201c">Tidal-PostGround · Anchor Learner Pool + Multi-Cluster Tidal Workers</text>
+  <line x1="572" y1="28" x2="598" y2="28" stroke="#0b6e4f" stroke-width="2.2"/>
+  <text x="604" y="32" class="sans" font-size="11" fill="#33403b">Intra-Cluster IB/RoCE</text>
+  <line x1="734" y1="28" x2="760" y2="28" stroke="#b54708" stroke-width="2.2" stroke-dasharray="5,3"/>
+  <text x="766" y="32" class="sans" font-size="11" fill="#33403b">Cross-DC Eth / WAN</text>
+
+  <!-- Global Control Plane -->
+  <g filter="url(#cardShadow2)">
+    <rect x="28" y="50" width="864" height="118" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <path d="M 28 60 Q 28 50 38 50 L 882 50 Q 892 50 892 60 L 892 84 L 28 84 Z" fill="url(#ctrlHeader2)"/>
+    <text x="44" y="72" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">Global Orchestration &amp; State Sync Control Plane</text>
+    <text x="876" y="72" text-anchor="end" class="mono" font-size="11" fill="#c7e8d9">MULTI-CLUSTER CONTROL PLANE</text>
+
+    <!-- Module 1 -->
+    <rect x="44" y="96" width="266" height="58" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <text x="58" y="117" class="mono" font-size="12" font-weight="700" fill="#08402f">Tidal Control Plane</text>
+    <text x="58" y="139" class="sans" font-size="11.2" fill="#47554f">Cross-DC load sensing &amp; node dispatch</text>
+
+    <!-- Module 2 -->
+    <rect x="327" y="96" width="266" height="58" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <text x="341" y="117" class="mono" font-size="12" font-weight="700" fill="#08402f">Global TITO Broker</text>
+    <text x="341" y="139" class="sans" font-size="11.2" fill="#47554f">Prompt queue &amp; Partial Rollout relay</text>
+
+    <!-- Module 3 -->
+    <rect x="610" y="96" width="266" height="58" rx="7" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="624" y="117" class="mono" font-size="12" font-weight="700" fill="#9a3c06">Weight Registry</text>
+    <text x="624" y="139" class="sans" font-size="11.2" fill="#574a3e">Authoritative W_t + ΔW tree (1/10–1/20)</text>
+  </g>
+
+  <!-- Network Links -->
+  <!-- Left: High-Speed IB/RoCE -->
+  <line x1="236" y1="173" x2="236" y2="232" stroke="#0b6e4f" stroke-width="2.4" marker-start="url(#arrowGreen2)" marker-end="url(#arrowGreen2)"/>
+  <rect x="122" y="191" width="228" height="22" rx="11" fill="#dcede5" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="236" y="206" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#08402f">Intra-Cluster High-Speed IB / RoCE</text>
+
+  <!-- Right: Cross-Cluster WAN / Ethernet -->
+  <line x1="676" y1="173" x2="676" y2="232" stroke="#b54708" stroke-width="2.4" stroke-dasharray="6,4" marker-start="url(#arrowAmber2)" marker-end="url(#arrowAmber2)"/>
+  <rect x="546" y="191" width="260" height="22" rx="11" fill="#fdf1e4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="676" y="206" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#9a3c06">Cross-Cluster Commodity Ethernet / WAN</text>
+
+  <!-- Cluster A Container (Left) -->
+  <g filter="url(#cardShadow2)">
+    <rect x="28" y="236" width="416" height="320" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
+    <path d="M 28 246 Q 28 236 38 236 L 434 236 Q 444 236 444 246 L 444 274 L 28 274 Z" fill="#e6f3ec"/>
+    <line x1="28" y1="274" x2="444" y2="274" stroke="#b9d8c9" stroke-width="1"/>
+    <text x="44" y="260" class="sans" font-size="13.5" font-weight="700" fill="#08402f">Inference Center A (Anchor Pool)</text>
+    <rect x="348" y="245" width="82" height="20" rx="10" fill="#0b6e4f"/>
+    <text x="389" y="258.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#ffffff">ANCHOR DC</text>
+
+    <!-- Anchor Learner Pool -->
+    <rect x="44" y="288" width="384" height="134" rx="8" fill="#f2faf6" stroke="#0f766e" stroke-width="1.3"/>
+    <text x="58" y="312" class="sans" font-size="13" font-weight="700" fill="#0f5f59">Anchor Learner Pool · 24h Fixed</text>
+    <rect x="304" y="297" width="112" height="20" rx="10" fill="#dff3f0"/>
+    <text x="360" y="310.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#0f5f59">10%–20% Compute</text>
+
+    <circle cx="64" cy="340" r="3" fill="#0f766e"/>
+    <text x="74" y="344" class="sans" font-size="11.5" fill="#23332d">PostGround Learner (policy &amp; weight updates)</text>
+    <circle cx="64" cy="368" r="3" fill="#0f766e"/>
+    <text x="74" y="372" class="sans" font-size="11.5" fill="#23332d">Authoritative weights W_t &amp; full Optimizer state</text>
+    <circle cx="64" cy="396" r="3" fill="#0f766e"/>
+    <text x="74" y="400" class="sans" font-size="11.5" fill="#23332d">Bitwise-deterministic checkpoints, never stalls</text>
+
+    <!-- Local Tidal Pool -->
+    <rect x="44" y="434" width="384" height="108" rx="8" fill="#fffaf5" stroke="#dfa974" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <text x="58" y="458" class="sans" font-size="13" font-weight="700" fill="#9a3c06">Local Tidal Pool · Night Release</text>
+    <rect x="316" y="443" width="100" height="20" rx="10" fill="#fdf1e4"/>
+    <text x="366" y="456.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#9a3c06">Same-Fabric Scale</text>
+
+    <circle cx="64" cy="486" r="3" fill="#b54708"/>
+    <text x="74" y="490" class="sans" font-size="11.5" fill="#33403b">Local Elastic DP (SFT/DPO, grad_accum ∝ 1/K)</text>
+    <circle cx="64" cy="514" r="3" fill="#b54708"/>
+    <text x="74" y="518" class="sans" font-size="11.5" fill="#33403b">Or high-throughput local Rollout Workers</text>
+  </g>
+
+  <!-- Cluster B/C Container (Right) -->
+  <g filter="url(#cardShadow2)">
+    <rect x="460" y="236" width="432" height="320" rx="10" fill="#ffffff" stroke="#d9b48a" stroke-width="1.4"/>
+    <path d="M 460 246 Q 460 236 470 236 L 882 236 Q 892 236 892 246 L 892 274 L 460 274 Z" fill="#fcf3e8"/>
+    <line x1="460" y1="274" x2="892" y2="274" stroke="#e8caa7" stroke-width="1"/>
+    <text x="476" y="260" class="sans" font-size="13.5" font-weight="700" fill="#7c3508">Inference Center B / C (Remote Clusters)</text>
+    <rect x="780" y="245" width="98" height="20" rx="10" fill="#b54708"/>
+    <text x="829" y="258.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#ffffff">REMOTE DCs</text>
+
+    <!-- Base Inference Pool -->
+    <rect x="476" y="288" width="400" height="62" rx="8" fill="#f3f7f5" stroke="#b9d8c9" stroke-width="1.2"/>
+    <text x="490" y="310" class="sans" font-size="13" font-weight="700" fill="#08402f">Base Inference Pool · 24h Fixed</text>
+    <rect x="780" y="295" width="84" height="20" rx="10" fill="#dcede5"/>
+    <text x="822" y="308.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#08402f">InferGround</text>
+    <text x="490" y="334" class="sans" font-size="11.5" fill="#33403b">Covers local overnight traffic &amp; bursts; never preempted</text>
+
+    <!-- Tidal Elastic Pool (3 Roles) -->
+    <rect x="476" y="362" width="400" height="180" rx="8" fill="#fffaf5" stroke="#b54708" stroke-width="1.3"/>
+    <text x="490" y="384" class="sans" font-size="13" font-weight="700" fill="#9a3c06">Tidal Elastic Pool · Night Release</text>
+    <rect x="752" y="369" width="112" height="20" rx="10" fill="#fdf1e4"/>
+    <text x="808" y="382.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#9a3c06">80%–90% Compute</text>
+
+    <!-- Role 1 -->
+    <rect x="488" y="396" width="376" height="42" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <rect x="496" y="403" width="52" height="18" rx="4" fill="#b54708"/>
+    <text x="522" y="415.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#ffffff">Role 1</text>
+    <text x="556" y="416" class="sans" font-size="11.6" font-weight="700" fill="#16201c">Remote Rollout Workers (Async RL / Agent RL)</text>
+    <text x="556" y="432" class="sans" font-size="10.5" fill="#5a6661">TITO · Partial Rollout · 1-step async W_{t-1}</text>
+
+    <!-- Role 2 -->
+    <rect x="488" y="444" width="376" height="42" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <rect x="496" y="451" width="52" height="18" rx="4" fill="#0b6e4f"/>
+    <text x="522" y="463.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#ffffff">Role 2</text>
+    <text x="556" y="464" class="sans" font-size="11.6" font-weight="700" fill="#16201c">Teacher / RM Scoring Nodes (OPD / RM)</text>
+    <text x="556" y="480" class="sans" font-size="10.5" fill="#5a6661">Forward Teacher logprobs &amp; RM (zero grads)</text>
+
+    <!-- Role 3 -->
+    <rect x="488" y="492" width="376" height="42" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <rect x="496" y="499" width="52" height="18" rx="4" fill="#0f766e"/>
+    <text x="522" y="511.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#ffffff">Role 3</text>
+    <text x="556" y="512" class="sans" font-size="11.6" font-weight="700" fill="#16201c">DiLoCo Sub-Cluster (Cross-DC SFT / DPO)</text>
+    <text x="556" y="528" class="sans" font-size="10.5" fill="#5a6661">Local inner loop; sync ΔW_i every H=50–200</text>
+  </g>
+
+  <!-- Bottom Data Flow Summary Bar -->
+  <rect x="28" y="568" width="864" height="28" rx="6" fill="#eef3f0" stroke="#c8d8d0" stroke-width="1"/>
+  <text x="460" y="586" text-anchor="middle" class="sans" font-size="11.2" fill="#23332d">
+    <tspan font-weight="700" fill="#08402f">Downstream:</tspan> Compressed ΔW / W_global via Edge Cache (1-step async)  ·  <tspan font-weight="700" fill="#9a3c06">Upstream:</tspan> TITO Traces / Partial Rollout / DiLoCo ΔW_i → Anchor
+  </text>
+</svg>

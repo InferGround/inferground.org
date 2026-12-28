@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">集群三池拓扑设计：全局潮汐调度与常驻推理池、潮汐弹性池、常驻训练池</title>
+  <desc id="desc">展示全局潮汐调度与路由控制面如何连接常驻推理池（约22%）、潮汐弹性池（约52%）和由 InferGround 硬省出的常驻训练池（约26%）。</desc>
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="ctrlHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b54708"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="920" height="500" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="500" rx="10" fill="url(#dotgrid)"/>
+
+  <!-- Top Figure Header -->
+  <text x="28" y="34" class="sans" font-size="14.5" font-weight="700" fill="#16201c">集群三池拓扑设计 · 整机级（Node-level）分时切流</text>
+  <rect x="688" y="16" width="204" height="24" rx="12" fill="#dcede5" stroke="#9ecbb7" stroke-width="1"/>
+  <text x="790" y="32" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#08402f">利用率 ~48% → ~86%–90%</text>
+
+  <!-- Control Plane Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="54" width="864" height="122" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <path d="M 28 64 Q 28 54 38 54 L 882 54 Q 892 54 892 64 L 892 88 L 28 88 Z" fill="url(#ctrlHeader)"/>
+    <text x="44" y="76" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">全局潮汐调度与路由控制面</text>
+    <text x="876" y="76" text-anchor="end" class="mono" font-size="11" fill="#c7e8d9">CONTROL PLANE · ZERO SLA COMPROMISE</text>
+
+    <!-- Sub-module 1: Online Load Balancer -->
+    <rect x="44" y="100" width="404" height="62" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <circle cx="62" cy="121" r="5" fill="#0b6e4f"/>
+    <text x="74" y="125" class="sans" font-size="13" font-weight="700" fill="#16201c">在线负载均衡网关</text>
+    <rect x="292" y="110" width="144" height="20" rx="4" fill="#dcede5"/>
+    <text x="364" y="123.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#08402f">--metrics-compat vllm</text>
+    <text x="62" y="148" class="sans" font-size="11.5" fill="#47554f">llm-d / K8s Gateway API Inference Extension / min_router</text>
+
+    <!-- Sub-module 2: Tidal Scheduler -->
+    <rect x="472" y="100" width="404" height="62" rx="7" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
+    <circle cx="490" cy="121" r="5" fill="#b54708"/>
+    <text x="502" y="125" class="sans" font-size="13" font-weight="700" fill="#16201c">潮汐调度器（Tidal Scheduler）</text>
+    <rect x="746" y="110" width="118" height="20" rx="4" fill="#fdf1e4"/>
+    <text x="805" y="123.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#9a3c06">P0 抢占 + 滞回保护</text>
+    <text x="490" y="148" class="sans" font-size="11.5" fill="#574a3e">实时采集逐 rank /metrics + 历史潮汐预测 + 1–2 台热备缓冲</text>
+  </g>
+
+  <!-- Connector Bus -->
+  <line x1="460" y1="176" x2="460" y2="206" stroke="#8aa096" stroke-width="1.6"/>
+  <line x1="166" y1="206" x2="754" y2="206" stroke="#8aa096" stroke-width="1.6"/>
+
+  <!-- Left Branch -->
+  <line x1="166" y1="206" x2="166" y2="242" stroke="#0b6e4f" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <rect x="104" y="211" width="124" height="20" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1"/>
+  <text x="166" y="224.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#0b6e4f">在线流量兜底分发</text>
+
+  <!-- Middle Branch -->
+  <line x1="460" y1="206" x2="460" y2="242" stroke="#b54708" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <rect x="378" y="211" width="164" height="20" rx="10" fill="#ffffff" stroke="#e4c39a" stroke-width="1"/>
+  <text x="460" y="224.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#b54708">Drain 排水 / P0 紧急抢占</text>
+
+  <!-- Right Branch -->
+  <line x1="754" y1="206" x2="754" y2="242" stroke="#0f766e" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <rect x="692" y="211" width="124" height="20" rx="10" fill="#ffffff" stroke="#a6cfc9" stroke-width="1"/>
+  <text x="754" y="224.5" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#0f766e">24h 稳定训练编排</text>
+
+  <!-- Pool 1: Base Inference Pool -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="246" width="276" height="190" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <path d="M 28 256 Q 28 246 38 246 L 294 246 Q 304 246 304 256 L 304 252 L 28 252 Z" fill="#0b6e4f"/>
+    <rect x="28" y="246" width="276" height="6" rx="3" fill="#0b6e4f"/>
+
+    <text x="44" y="276" class="sans" font-size="15" font-weight="700" fill="#16201c">常驻推理池</text>
+    <rect x="228" y="259" width="60" height="22" rx="11" fill="#dcede5"/>
+    <text x="258" y="274" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#08402f">~22%</text>
+    <text x="44" y="295" class="mono" font-size="11" fill="#5a6661">Base Inference Pool</text>
+
+    <rect x="44" y="308" width="244" height="26" rx="5" fill="#eef6f2" stroke="#c3dfd2" stroke-width="1"/>
+    <text x="166" y="325" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#08402f">24h 专职运行 InferGround</text>
+
+    <circle cx="52" cy="355" r="3" fill="#0b6e4f"/>
+    <text x="62" y="359" class="sans" font-size="12" fill="#33403b">兜底夜间低谷流量与瞬时脉冲</text>
+    <circle cx="52" cy="381" r="3" fill="#0b6e4f"/>
+    <text x="62" y="385" class="sans" font-size="12" fill="#33403b">保留 L1/L2/L3 热点前缀缓存</text>
+    <circle cx="52" cy="407" r="3" fill="#0b6e4f"/>
+    <text x="62" y="411" class="sans" font-size="12" font-weight="600" fill="#08402f">永不被训练任务抢占</text>
+  </g>
+
+  <!-- Pool 2: Tidal Elastic Pool -->
+  <g filter="url(#cardShadow)">
+    <rect x="322" y="246" width="276" height="190" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1.4"/>
+    <rect x="322" y="246" width="276" height="6" rx="3" fill="#b54708"/>
+
+    <text x="338" y="276" class="sans" font-size="15" font-weight="700" fill="#16201c">潮汐弹性池</text>
+    <rect x="522" y="259" width="60" height="22" rx="11" fill="#fdf1e4"/>
+    <text x="552" y="274" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#9a3c06">~52%</text>
+    <text x="338" y="295" class="mono" font-size="11" fill="#7c5d41">Tidal Elastic Pool</text>
+
+    <!-- Day / Night Split Pill -->
+    <rect x="338" y="308" width="116" height="26" rx="5" fill="#eef6f2" stroke="#b9d8c9" stroke-width="1"/>
+    <text x="396" y="325" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#08402f">白天 · InferGround</text>
+    <text x="460" y="325" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#b54708">⇄</text>
+    <rect x="466" y="308" width="116" height="26" rx="5" fill="#fdf1e4" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="524" y="325" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#9a3c06">夜间 · PostGround</text>
+
+    <circle cx="346" cy="355" r="3" fill="#b54708"/>
+    <text x="356" y="359" class="sans" font-size="12" fill="#33403b">低谷连续释放 8–10h 承接训练</text>
+    <circle cx="346" cy="381" r="3" fill="#b54708"/>
+    <text x="356" y="385" class="sans" font-size="12" fill="#33403b">高峰 1–3 分钟极速回切并网</text>
+    <circle cx="346" cy="407" r="3" fill="#b54708"/>
+    <text x="356" y="411" class="sans" font-size="12" font-weight="600" fill="#9a3c06">在线推理 SLA 拥有 P0 抢占权</text>
+  </g>
+
+  <!-- Pool 3: Anchor Training Pool -->
+  <g filter="url(#cardShadow)">
+    <rect x="616" y="246" width="276" height="190" rx="10" fill="#ffffff" stroke="#9ecbc5" stroke-width="1.3"/>
+    <rect x="616" y="246" width="276" height="6" rx="3" fill="#0f766e"/>
+
+    <text x="632" y="276" class="sans" font-size="15" font-weight="700" fill="#16201c">常驻训练池</text>
+    <rect x="816" y="259" width="60" height="22" rx="11" fill="#dff3f0"/>
+    <text x="846" y="274" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#0f5f59">~26%</text>
+    <text x="632" y="295" class="mono" font-size="11" fill="#4f6d6a">Anchor Training Pool</text>
+
+    <rect x="632" y="308" width="244" height="26" rx="5" fill="#e8f6f4" stroke="#b2dcd6" stroke-width="1"/>
+    <text x="754" y="325" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#0f5f59">InferGround 高效推理静态省出</text>
+
+    <circle cx="640" cy="355" r="3" fill="#0f766e"/>
+    <text x="650" y="359" class="sans" font-size="12" fill="#33403b">24h 专职运行 PostGround</text>
+    <circle cx="640" cy="381" r="3" fill="#0f766e"/>
+    <text x="650" y="385" class="sans" font-size="12" fill="#33403b">充当跨集群 Learner / 训练锚点</text>
+    <circle cx="640" cy="407" r="3" fill="#0f766e"/>
+    <text x="650" y="411" class="sans" font-size="12" font-weight="600" fill="#0f5f59">永不被在线推理打断</text>
+  </g>
+
+  <!-- Bottom Fleet Allocation Bar -->
+  <rect x="28" y="452" width="190" height="30" rx="5" fill="#0b6e4f"/>
+  <text x="123" y="471" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#ffffff">常驻推理 ~22%（22 台）</text>
+
+  <rect x="222" y="452" width="444" height="30" rx="5" fill="#b54708"/>
+  <text x="444" y="471" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#ffffff">潮汐弹性池 ~52%（52 台 · 白天推理 / 夜间训练）</text>
+
+  <rect x="670" y="452" width="222" height="30" rx="5" fill="#0f766e"/>
+  <text x="781" y="471" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#ffffff">常驻训练锚点 ~26%（26 台）</text>
+</svg>
