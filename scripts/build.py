@@ -388,24 +388,25 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
         for m in c["hero"]["metrics"]
     )
 
-    # Long Agent table rows + peer bars (v2026.12.21 centerpiece)
+    # Long Agent table rows (v2026.12.28 centerpiece, Node A)
     agent_rows_html = []
     for row in AGENT_DATA:
+        model_label = row["model_en"] if lang == "en" else row["model_zh"]
         peer_str = (
-            f"{row['peer_name']}: {row['peer_total']:,} / {row['peer_out']:,}"
+            f"{row['peer_name']}: {row['peer_total']:,} / {row['peer_user']}"
             if row["peer_total"] is not None
-            else row["peer_name"]
+            else (row["peer_en"] if lang == "en" else row["peer_zh"])
         )
-        ratio_str = row["ratio_en"] if lang == "en" else row["ratio_zh"]
+        ratio_total = row["ratio_total_en"] if lang == "en" else row["ratio_total_zh"]
         agent_rows_html.append(
             f"""<tr>
-              <td><a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer" class="table-link">{row['model']}</a></td>
-              <td class="num mono muted">{row['prev_total']}</td>
+              <td><a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer" class="table-link">{model_label}</a></td>
               <td class="num mono strong">{row['curr_total']:,}</td>
-              <td class="num mono delta-text">{row['delta']}</td>
               <td class="num mono">{row['curr_out']:,}</td>
+              <td class="num mono">{row['curr_user']}</td>
               <td class="mono small">{peer_str}</td>
-              <td class="num mono strong">{ratio_str}</td>
+              <td class="num mono strong">{ratio_total}</td>
+              <td class="num mono">{row['ratio_user']}</td>
             </tr>"""
         )
 
@@ -417,6 +418,7 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
     for row in BOUNDS_DATA:
         att_text = row["attainable_en"] if lang == "en" else row["attainable_zh"]
         att_share = row["attainable_share_en"] if lang == "en" else row["attainable_share_zh"]
+        delta_text = row["delta_en"] if lang == "en" else row["delta_zh"]
         att_marker = ""
         if row["attainable_bar_pct"] is not None:
             att_marker = (
@@ -430,7 +432,7 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
                   <div class="bound-row-head">
                     <div class="bound-model">
                       <a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer">{row['model']} ↗</a>
-                      <span class="delta-badge mono">{row['delta']}</span>
+                      <span class="delta-badge mono">{delta_text}</span>
                     </div>
                     <div class="bound-nums mono">
                       <span class="num-primary">{row['curr_tps']:,}</span>
@@ -456,15 +458,15 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
               <td><a href="{row['perf_url']}" target="_blank" rel="noopener noreferrer" class="table-link">{row['model']}</a></td>
               <td class="num mono">{prev_cell}</td>
               <td class="num mono strong">{row['curr_tps']:,}</td>
-              <td class="num mono delta-text">{row['delta']}</td>
+              <td class="num mono delta-text">{delta_text}</td>
               <td class="num mono">{att_text}</td>
               <td class="num mono muted">{theory_cell}</td>
             </tr>"""
         )
 
-        # Peer comparison card (for MiMo-V2.6-Flash use Node A alternated 12,393 when comparing against SGLang Node A)
-        ig_peer_tps = 12393 if row["id"] == "mimo26f" else row["curr_tps"]
-        ig_peer_label = f"InferGround {RELEASE_VERSION}" + (" (Node A)" if row["id"] == "mimo26f" else "")
+        # Peer comparison card (all 7 LLMs measured directly on Node A in v2026.12.28)
+        ig_peer_tps = row["curr_tps"]
+        ig_peer_label = f"InferGround {RELEASE_VERSION}"
         max_tps = max([ig_peer_tps] + [p["tps"] for p in row["peers"]])
         peer_bars = [
             f"""<div class="peer-bar-row is-ig">
@@ -759,12 +761,12 @@ def render_homepage(lang: str, posts: List[Post], base_path: str = "", base_url:
                   <thead>
                     <tr>
                       <th>{c['bounds']['th_model']}</th>
-                      <th class="num">{c['bounds']['th_agent_prev']}</th>
-                      <th class="num">{c['bounds']['th_agent_curr']}</th>
-                      <th class="num">{c['bounds']['th_delta']}</th>
+                      <th class="num">{c['bounds']['th_agent_total']}</th>
                       <th class="num">{c['bounds']['th_agent_out']}</th>
+                      <th class="num">{c['bounds']['th_agent_user']}</th>
                       <th>{c['bounds']['th_agent_peer']}</th>
-                      <th class="num">{c['bounds']['th_agent_ratio']}</th>
+                      <th class="num">{c['bounds']['th_agent_ratio_total']}</th>
+                      <th class="num">{c['bounds']['th_agent_ratio_user']}</th>
                     </tr>
                   </thead>
                   <tbody>
