@@ -1,6 +1,7 @@
 ---
 title: "脱离硬件谈性能都是外行：评“推理引擎适配已死”与通用软件通吃硬件的迷思"
 date: 2026-12-28
+order: 3
 author: InferGround 团队
 tags: [系统工程, 观点, 硬件优先, 推理引擎]
 slug: hardware-first-performance-engineering

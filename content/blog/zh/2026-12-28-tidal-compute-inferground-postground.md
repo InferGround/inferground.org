@@ -1,6 +1,7 @@
 ---
 title: "算力中心潮汐破局：用 InferGround 压出整机余量，构建 PostGround 跨集群分时后训练体系"
 date: 2026-12-28
+order: 2
 author: InferGround 团队
 tags: [架构设计, 潮汐调度, InferGround, PostGround, 后训练]
 slug: tidal-compute-inferground-postground

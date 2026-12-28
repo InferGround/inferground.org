@@ -1,6 +1,7 @@
 ---
 title: "Breaking the Diurnal Compute Bottleneck: Freeing Whole Nodes with InferGround for Cross-Cluster Time-Shared Post-Training on PostGround"
 date: 2026-12-28
+order: 2
 author: InferGround Team
 tags: [Architecture, Tidal Scheduling, InferGround, PostGround, Post-Training]
 slug: tidal-compute-inferground-postground

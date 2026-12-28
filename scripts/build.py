@@ -52,6 +52,7 @@ class Post:
     translation: Optional[str]
     featured: bool
     doc: ParsedDoc
+    order: int = 0
     popular_rank: Optional[int] = None
     custom_html_path: Optional[Path] = None
 
@@ -99,6 +100,8 @@ def load_posts(content_dir: Path, lang: str, base_path: str = "") -> List[Post]:
         summary = str(meta.get("summary") or "").strip()
         translation = str(meta.get("translation")).strip() if meta.get("translation") else None
         featured = bool(meta.get("featured", False))
+        order_raw = meta.get("order")
+        order_val = int(str(order_raw).strip()) if order_raw is not None and str(order_raw).strip().lstrip("-").isdigit() else 0
         popular_raw = meta.get("popular")
         popular_rank: Optional[int] = None
         if popular_raw is True:
@@ -128,12 +131,13 @@ def load_posts(content_dir: Path, lang: str, base_path: str = "") -> List[Post]:
                 translation=translation,
                 featured=featured,
                 doc=doc,
+                order=order_val,
                 popular_rank=popular_rank,
                 custom_html_path=custom_html_path,
             )
         )
 
-    posts.sort(key=lambda p: (p.date, p.slug), reverse=True)
+    posts.sort(key=lambda p: (p.date, p.order, p.slug), reverse=True)
     return posts
 
 

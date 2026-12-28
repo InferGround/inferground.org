@@ -1,6 +1,7 @@
 ---
 title: "Talking Performance Without Hardware Is Amateur Hour: On \"Inference Engine Adaptation Is Dead\" and the Myth of Universal Software"
 date: 2026-12-28
+order: 3
 author: InferGround Team
 tags: [Systems Engineering, Perspective, Hardware-First, Inference Engine]
 slug: hardware-first-performance-engineering
