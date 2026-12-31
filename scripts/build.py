@@ -40,6 +40,32 @@ from site_data import (  # noqa: E402
 )
 
 
+OFFICIAL_SITE = {"en": "https://inferground.com/en/", "zh": "https://inferground.cn/"}
+
+# Same @id as the Organization on inferground.com / inferground.cn, so that
+# search engines treat the three sites as one organization.
+ORG_ID = "https://inferground.com/#organization"
+ORG_JSONLD = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORG_ID,
+    "name": "InferGround",
+    "url": "https://inferground.com/",
+    "sameAs": [
+        "https://github.com/InferGround",
+        "https://github.com/InferGround/inferground",
+        "https://inferground.com/",
+        "https://inferground.cn/",
+        "https://inferground.org/",
+    ],
+}
+
+
+def jsonld_script(data: dict) -> str:
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{payload}</script>'
+
+
 @dataclass
 class Post:
     slug: str
@@ -179,6 +205,7 @@ def render_shell(
     has_math: bool = False,
     has_mermaid: bool = False,
     og_type: str = "website",
+    article_jsonld: Optional[dict] = None,
 ) -> str:
     c = COPY[lang]
     prefix = "/zh" if lang == "zh" else ""
@@ -228,6 +255,10 @@ def render_shell(
     });
   </script>"""
 
+    jsonld_head = jsonld_script(ORG_JSONLD)
+    if article_jsonld:
+        jsonld_head += "\n  " + jsonld_script(article_jsonld)
+
     return f"""<!DOCTYPE html>
 <html lang="{c['lang_code']}">
 <head>
@@ -262,6 +293,7 @@ def render_shell(
       document.documentElement.setAttribute('data-theme', theme);
     }})();
   </script>{katex_head}
+  {jsonld_head}
 </head>
 <body>
   <header class="site-header">
@@ -359,6 +391,7 @@ def render_shell(
       </div>
       <div class="footer-col">
         <div class="footer-heading mono">{c['footer']['links_resources']}</div>
+        <a href="{OFFICIAL_SITE[lang]}" target="_blank" rel="noopener">{c['footer']['official_site']} ↗</a>
         <a href="{GITHUB_REPO}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="{HARDWAREGROUND_REPO}" target="_blank" rel="noopener noreferrer">HardwareGround ↗</a>
         <a href="{GITHUB_REPO}/blob/main/docs/en/architecture.md" target="_blank" rel="noopener noreferrer">{c['footer']['docs']} ↗</a>
@@ -1197,6 +1230,17 @@ def render_post(
         base_url=base_url,
         has_math=post.doc.has_math,
         og_type="article",
+        article_jsonld={
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            "headline": post.title,
+            "description": post.summary,
+            "datePublished": post.date,
+            "inLanguage": c["lang_code"],
+            "url": post.abs_url(base_url),
+            "author": {"@id": ORG_ID},
+            "publisher": {"@id": ORG_ID},
+        },
     )
 
 
@@ -1466,6 +1510,49 @@ def render_rss(lang: str, posts: List[Post], base_url: str = SITE_URL) -> str:
 """
 
 
+def render_llms_txt(en_posts: List[Post], zh_posts: List[Post], base_url: str = SITE_URL) -> str:
+    """Plain-text site index for AI crawlers, served at /llms.txt."""
+
+    def post_lines(posts: List[Post]) -> str:
+        return "\n".join(
+            f"- [{p.title}]({p.abs_url(base_url)})" + (f": {p.summary}" if p.summary else "") for p in posts
+        )
+
+    def handbook_lines(lang: str) -> str:
+        return "\n".join(
+            f"- [{ch['num']} {ch['short_' + lang]}]({base_url}{_handbook_chapter_url(lang, ch['slug'])})"
+            for ch in HANDBOOK_CHAPTERS
+            if ch["slug"]
+        )
+
+    return f"""# InferGround Engineering Blog and HardwareGround
+
+> Official engineering blog of inferground, an open-source LLM inference engine, and home of the HardwareGround handbook.
+
+- Official site (English): {OFFICIAL_SITE["en"]}
+- Official site (Chinese): {OFFICIAL_SITE["zh"]}
+- Source code (Apache-2.0): {GITHUB_REPO}
+- HardwareGround: {HARDWAREGROUND_REPO}
+- Sitemap: {base_url}/sitemap.xml
+
+## Engineering blog (English)
+
+{post_lines(en_posts)}
+
+## 工程博客（中文）
+
+{post_lines(zh_posts)}
+
+## HardwareGround handbook (English)
+
+{handbook_lines("en")}
+
+## HardwareGround 手册（中文）
+
+{handbook_lines("zh")}
+"""
+
+
 def render_sitemap(urls: List[str], base_url: str = SITE_URL) -> str:
     entries = "\n".join(
         f"  <url><loc>{base_url}{u}</loc></url>" for u in sorted(set(urls))
@@ -1583,6 +1670,7 @@ def build(output_dir: Path, base_path: str = "", origin: str = "") -> None:
         f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n",
     )
     write_text(output_dir / "sitemap.xml", render_sitemap(sitemap_urls, base_url))
+    write_text(output_dir / "llms.txt", render_llms_txt(en_posts, zh_posts, base_url))
 
     print(
         f"Built {base_url} -> {output_dir} "
