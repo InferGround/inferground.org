@@ -81,6 +81,7 @@ def main() -> int:
         "zh/rss.xml",
         "sitemap.xml",
         "robots.txt",
+        "llms.txt",
         "assets/style.css",
         "assets/app.js",
         "assets/favicon.svg",
