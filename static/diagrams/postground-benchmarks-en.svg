@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 536" width="920" height="536" role="img" aria-labelledby="title desc">
+  <title id="title">PostGround Cross-Platform Empirical Benchmarks: Speedups vs Open Frameworks and Full-Param SFT vs PyTorch LoRA</title>
+  <desc id="desc">Left panel shows same-node throughput speedups on 8xB200 and 8xM890P (3.07x to 3.80x) plus 8xMetaX C500 efficiency (53.04%+ MFU, 132.5x mcGraph rollout). Right panel shows real hotel voice-outbound V5.2 delivery where full-parameter SFT beats PyTorch 80M LoRA in both wall-clock time (22.72m and 29.42m vs 51.18m) and strict red-line pass rate (87.50% and 75.00% vs 68.75%).</desc>
+  <defs>
+    <pattern id="pgDotGrid2En" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="pgGreenHdr2En" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <linearGradient id="pgAmberHdr2En" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9a3c06"/>
+      <stop offset="100%" stop-color="#b54708"/>
+    </linearGradient>
+    <filter id="pgShadow2En" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
+    </filter>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="920" height="536" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="536" rx="10" fill="url(#pgDotGrid2En)"/>
+
+  <!-- Top Header -->
+  <text x="28" y="33" class="sans" font-size="14" font-weight="700" fill="#16201c">Three-Platform Benchmarks · Speedups vs Open Frameworks &amp; Full-Param vs LoRA</text>
+  <rect x="668" y="15" width="224" height="24" rx="12" fill="#dcede5" stroke="#9ecbb7" stroke-width="1"/>
+  <text x="780" y="31" text-anchor="middle" class="mono" font-size="10.2" font-weight="600" fill="#08402f">B200 · MetaX C500 · T-Head M890P</text>
+
+  <!-- LEFT CARD: Same-Node Speedup vs Open-Source Frameworks -->
+  <g filter="url(#pgShadow2En)">
+    <rect x="28" y="54" width="454" height="428" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <path d="M 28 64 Q 28 54 38 54 L 472 54 Q 482 54 482 64 L 482 88 L 28 88 Z" fill="url(#pgGreenHdr2En)"/>
+    <text x="44" y="75.5" class="sans" font-size="12.6" font-weight="700" fill="#ffffff">Same-Node Throughput Speedup (Baseline = 1.00×)</text>
+
+    <!-- Baseline 1.0x Reference Line: subtle behind text -->
+    <line x1="130" y1="112" x2="130" y2="364" stroke="#c8d8d0" stroke-width="1.1" stroke-dasharray="3,3"/>
+    <rect x="86" y="96" width="88" height="16" rx="8" fill="#eef3f0" stroke="#c8d8d0" stroke-width="0.8"/>
+    <text x="130" y="107.5" text-anchor="middle" class="mono" font-size="9.2" font-weight="600" fill="#47554f">Baseline 1.00×</text>
+
+    <!-- Bar 1: 8xB200 DPO 3.80x -->
+    <text x="44" y="132" class="sans" font-size="11.5" font-weight="700" fill="#16201c">8×B200 · Qwen4-35B-A3B Full DPO</text>
+    <text x="466" y="132" text-anchor="end" class="mono" font-size="9.8" fill="#5a6661">vs ms-swift (6.97 pair/s)</text>
+    <rect x="44" y="139" width="356" height="22" rx="4" fill="#f1f5f3"/>
+    <rect x="44" y="139" width="86" height="22" rx="4" fill="#d5dfd9"/>
+    <rect x="44" y="139" width="327" height="22" rx="4" fill="#0b6e4f"/>
+    <text x="54" y="154" class="mono" font-size="10" font-weight="600" fill="#ffffff">26.47 pair/s (35.1 / 5.04× amort.)</text>
+    <text x="466" y="155" text-anchor="end" class="mono" font-size="13.5" font-weight="700" fill="#08402f">3.80×</text>
+
+    <!-- Bar 2: 8xB200 SFT+MTP 3.46x -->
+    <text x="44" y="194" class="sans" font-size="11.5" font-weight="700" fill="#16201c">8×B200 · Qwen4-35B-A3B SFT+MTP</text>
+    <text x="466" y="194" text-anchor="end" class="mono" font-size="9.8" fill="#5a6661">vs ms-swift (30,100 tok/s)</text>
+    <rect x="44" y="201" width="356" height="22" rx="4" fill="#f1f5f3"/>
+    <rect x="44" y="201" width="86" height="22" rx="4" fill="#d5dfd9"/>
+    <rect x="44" y="201" width="298" height="22" rx="4" fill="#0b6e4f"/>
+    <text x="54" y="216" class="mono" font-size="10" font-weight="600" fill="#ffffff">104,006 tok/s (14.6% MFU, w/ MTP)</text>
+    <text x="466" y="217" text-anchor="end" class="mono" font-size="13.5" font-weight="700" fill="#08402f">3.46×</text>
+
+    <!-- Bar 3: 8xM890P Rollout 3.18x -->
+    <text x="44" y="256" class="sans" font-size="11.5" font-weight="700" fill="#16201c">8×M890P · Qwen3.5-35B-A3B Rollout</text>
+    <text x="466" y="256" text-anchor="end" class="mono" font-size="9.8" fill="#5a6661">vs SGLang 1.0 (2,174.5 tok/s)</text>
+    <rect x="44" y="263" width="356" height="22" rx="4" fill="#f1f5f3"/>
+    <rect x="44" y="263" width="86" height="22" rx="4" fill="#d5dfd9"/>
+    <rect x="44" y="263" width="273" height="22" rx="4" fill="#0f766e"/>
+    <text x="54" y="278" class="mono" font-size="10" font-weight="600" fill="#ffffff">6,919.2 tok/s (in-proc zero-copy)</text>
+    <text x="466" y="279" text-anchor="end" class="mono" font-size="13.5" font-weight="700" fill="#0f5f59">3.18×</text>
+
+    <!-- Bar 4: 8xM890P Pure Rust SFT 3.07x -->
+    <text x="44" y="318" class="sans" font-size="11.5" font-weight="700" fill="#16201c">8×M890P · Qwen3.5-35B Pure-Rust SFT</text>
+    <text x="466" y="318" text-anchor="end" class="mono" font-size="9.8" fill="#5a6661">vs FSDP2 (4,479.6 tok/s)</text>
+    <rect x="44" y="325" width="356" height="22" rx="4" fill="#f1f5f3"/>
+    <rect x="44" y="325" width="86" height="22" rx="4" fill="#d5dfd9"/>
+    <rect x="44" y="325" width="264" height="22" rx="4" fill="#0f766e"/>
+    <text x="54" y="340" class="mono" font-size="10" font-weight="600" fill="#ffffff">13,749.9 tok/s (2.68× w/ MTP)</text>
+    <text x="466" y="341" text-anchor="end" class="mono" font-size="13.5" font-weight="700" fill="#0f5f59">3.07×</text>
+
+    <!-- Bottom Highlight Box: MetaX C500 Physical Efficiency -->
+    <rect x="44" y="376" width="422" height="90" rx="8" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1.2"/>
+    <text x="56" y="396" class="sans" font-size="11.2" font-weight="700" fill="#9a3c06">8× MetaX C500 (MACA / Wave64) · Qwen3.5-9B Physical Efficiency</text>
+
+    <rect x="56" y="406" width="128" height="48" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="120" y="427" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#08402f">53.04%+</text>
+    <text x="120" y="445" text-anchor="middle" class="sans" font-size="9.6" fill="#47554f">Full SFT MFU (to 55.6%)</text>
+
+    <rect x="191" y="406" width="128" height="48" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="255" y="427" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#b54708">132.5×</text>
+    <text x="255" y="445" text-anchor="middle" class="sans" font-size="9.6" fill="#47554f">mcGraph Rollout Gain</text>
+
+    <rect x="326" y="406" width="128" height="48" rx="6" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="390" y="427" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#0f5f59">74.86 GB/s</text>
+    <text x="390" y="445" text-anchor="middle" class="sans" font-size="9.6" fill="#47554f">0.491s Host Hot Swap</text>
+  </g>
+
+  <!-- RIGHT CARD: Real Production V5.2 Full-Param vs LoRA -->
+  <g filter="url(#pgShadow2En)">
+    <rect x="498" y="54" width="394" height="428" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1.3"/>
+    <path d="M 498 64 Q 498 54 508 54 L 882 54 Q 892 54 892 64 L 892 88 L 498 88 Z" fill="url(#pgAmberHdr2En)"/>
+    <text x="514" y="75.5" class="sans" font-size="12.6" font-weight="700" fill="#ffffff">Production V5.2: Full-Param SFT Beats LoRA</text>
+
+    <!-- Section A: Wall-Clock Time (Lower is better) -->
+    <text x="514" y="112" class="sans" font-size="11.5" font-weight="700" fill="#16201c">1. End-to-End SFT Wall-Clock Time (Lower is Better)</text>
+
+    <!-- Time Row 1 -->
+    <text x="514" y="135" class="sans" font-size="10.8" fill="#47554f">C500 · PyTorch+PEFT (80M LoRA baseline)</text>
+    <rect x="514" y="142" width="248" height="20" rx="4" fill="#f1f5f3"/>
+    <rect x="514" y="142" width="230" height="20" rx="4" fill="#8b9993"/>
+    <text x="772" y="156" class="mono" font-size="11.2" font-weight="700" fill="#47554f">51.18 min</text>
+
+    <!-- Time Row 2 -->
+    <text x="514" y="182" class="sans" font-size="10.8" font-weight="600" fill="#0f5f59">C500 · PostGround (9.20B Full · 115× params)</text>
+    <rect x="514" y="189" width="248" height="20" rx="4" fill="#f1f5f3"/>
+    <rect x="514" y="189" width="132" height="20" rx="4" fill="#0f766e"/>
+    <text x="653" y="203" class="mono" font-size="10" font-weight="700" fill="#0f5f59">1.74× faster</text>
+    <text x="772" y="203" class="mono" font-size="11.2" font-weight="700" fill="#0f5f59">29.42 min</text>
+
+    <!-- Time Row 3 -->
+    <text x="514" y="229" class="sans" font-size="10.8" font-weight="700" fill="#08402f">M890P · PostGround (34.66B Full · 432× params)</text>
+    <rect x="514" y="236" width="248" height="20" rx="4" fill="#f1f5f3"/>
+    <rect x="514" y="236" width="102" height="20" rx="4" fill="#0b6e4f"/>
+    <text x="623" y="250" class="mono" font-size="10" font-weight="700" fill="#08402f">2.25× faster</text>
+    <text x="772" y="250" class="mono" font-size="11.2" font-weight="700" fill="#08402f">22.72 min</text>
+
+    <!-- Divider -->
+    <line x1="514" y1="270" x2="876" y2="270" stroke="#e2eae6" stroke-width="1"/>
+
+    <!-- Section B: Strict Business Red-Line Pass Rate -->
+    <text x="514" y="292" class="sans" font-size="11.5" font-weight="700" fill="#16201c">2. Strict Business Red-Line Pass Rate (Higher is Better)</text>
+
+    <!-- Quality Row 1 -->
+    <text x="514" y="313" class="sans" font-size="10.5" fill="#47554f">PyTorch 80M LoRA (FP32→BF16, drops mtp.*)</text>
+    <rect x="514" y="319" width="230" height="18" rx="4" fill="#f1f5f3"/>
+    <rect x="514" y="319" width="158" height="18" rx="4" fill="#8b9993"/>
+    <text x="876" y="332" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#47554f">11/16 (68.75%)</text>
+
+    <!-- Quality Row 2 -->
+    <text x="514" y="354" class="sans" font-size="10.5" font-weight="600" fill="#0f5f59">C500 PG 9.20B Full (keeps 48/48 FP32 + mtp.*)</text>
+    <rect x="514" y="360" width="230" height="18" rx="4" fill="#f1f5f3"/>
+    <rect x="514" y="360" width="173" height="18" rx="4" fill="#0f766e"/>
+    <text x="876" y="373" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#0f5f59">12/16 (75.00%)</text>
+
+    <!-- Quality Row 3 -->
+    <text x="514" y="395" class="sans" font-size="10.5" font-weight="700" fill="#08402f">M890P PG 34.66B Full (6 core scenarios 100%)</text>
+    <rect x="514" y="401" width="230" height="18" rx="4" fill="#f1f5f3"/>
+    <rect x="514" y="401" width="201" height="18" rx="4" fill="#0b6e4f"/>
+    <text x="876" y="414" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#08402f">14/16 (87.50%)</text>
+
+    <!-- Bottom Fidelity Callout -->
+    <rect x="514" y="429" width="362" height="38" rx="6" fill="#eef6f2" stroke="#b9d8c9" stroke-width="1"/>
+    <text x="695" y="445" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#08402f">M890P Delivery: 7.2 MB Zero-Python / Zero-PyTorch Rust ELF</text>
+    <text x="695" y="460" text-anchor="middle" class="sans" font-size="9.6" fill="#33403b">SFT 22.72m + DPO 3.19m + GRPO-R3 8.87m · 71.93 GB export 16/16 exact</text>
+  </g>
+
+  <!-- Bottom Summary Strip -->
+  <rect x="28" y="496" width="864" height="28" rx="6" fill="#eef3f0" stroke="#c8d8d0" stroke-width="1"/>
+  <text x="460" y="514" text-anchor="middle" class="sans" font-size="10.7" fill="#23332d">
+    <tspan font-weight="700" fill="#08402f">Takeaway:</tspan> Eliminating framework overhead lets full-param SFT beat PyTorch LoRA in quality, fidelity, and wall-clock time (<tspan font-weight="700" fill="#9a3c06">1.74×–2.25×</tspan>)
+  </text>
+</svg>

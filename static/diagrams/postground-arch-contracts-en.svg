@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 668" width="920" height="668" role="img" aria-labelledby="title desc">
+  <title id="title">PostGround Single-Process Zero-Copy Architecture and Five Contracts</title>
+  <desc id="desc">Shows PostGround's three-tier architecture: Native Rust Host Orchestration (C-D data pipeline, C-R TITO session server, static Arena scheduler), Single-Process Same-GPU HBM (C-W in-place shared weights, mutually exclusive Train/Rollout Arenas, Two-Pass Chunked LCE), and Pinned Host RAM full-duplex hot-swap with dual-track science gates.</desc>
+  <defs>
+    <pattern id="pgDotGrid1En" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="pgCtrlHeader1En" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <filter id="pgShadow1En" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
+    </filter>
+    <marker id="pgArrGreenEn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
+    </marker>
+    <marker id="pgArrAmberEn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b54708"/>
+    </marker>
+    <marker id="pgArrTealEn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="920" height="668" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="668" rx="10" fill="url(#pgDotGrid1En)"/>
+
+  <!-- Top Figure Header -->
+  <text x="28" y="33" class="sans" font-size="14" font-weight="700" fill="#16201c">PostGround Single-Process Zero-Copy Architecture · Five Contracts</text>
+  <rect x="676" y="15" width="216" height="24" rx="12" fill="#dcede5" stroke="#9ecbb7" stroke-width="1"/>
+  <text x="784" y="31" text-anchor="middle" class="mono" font-size="10.2" font-weight="600" fill="#08402f">O(1) Model × Device Single Binary</text>
+
+  <!-- TIER 1: Rust Native Host Orchestration Layer -->
+  <g filter="url(#pgShadow1En)">
+    <rect x="28" y="52" width="864" height="122" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <path d="M 28 62 Q 28 52 38 52 L 882 52 Q 892 52 892 62 L 892 86 L 28 86 Z" fill="url(#pgCtrlHeader1En)"/>
+    <text x="44" y="74" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">Native Rust Host Orchestration Layer</text>
+    <text x="876" y="74" text-anchor="end" class="mono" font-size="10.2" fill="#c7e8d9">ZERO PYTHON · ZERO GIL · ZERO AUTOGRAD · ZERO RAY</text>
+
+    <!-- Host Sub-card 1: Contract C-D -->
+    <rect x="44" y="98" width="266" height="64" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <rect x="54" y="106" width="34" height="18" rx="4" fill="#0b6e4f"/>
+    <text x="71" y="118.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">C-D</text>
+    <text x="96" y="119" class="sans" font-size="12" font-weight="700" fill="#08402f">Deterministic Data Pipeline</text>
+    <text x="54" y="139" class="sans" font-size="10.8" fill="#33403b">6 isolated state boundaries (lossless packing)</text>
+    <text x="54" y="155" class="sans" font-size="10.3" fill="#5a6661">Per-token loss_weight + incremental ChatML</text>
+
+    <!-- Host Sub-card 2: Contract C-R -->
+    <rect x="327" y="98" width="266" height="64" rx="7" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
+    <rect x="337" y="106" width="34" height="18" rx="4" fill="#b54708"/>
+    <text x="354" y="118.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ffffff">C-R</text>
+    <text x="379" y="119" class="sans" font-size="12" font-weight="700" fill="#9a3c06">Native TITO Session Server</text>
+    <text x="337" y="139" class="sans" font-size="10.8" fill="#33403b">OpenAI-compatible API + Partial Rollout</text>
+    <text x="337" y="155" class="sans" font-size="10.3" fill="#574a3e">1-step async (Δv ≤ 1) + TIS/MIS correction</text>
+
+    <!-- Host Sub-card 3: Static Arena & Fused Kernels -->
+    <rect x="610" y="98" width="266" height="64" rx="7" fill="#f0f9f7" stroke="#b2dcd6" stroke-width="1"/>
+    <rect x="620" y="106" width="44" height="18" rx="4" fill="#0f766e"/>
+    <text x="642" y="118.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">ARENA</text>
+    <text x="672" y="119" class="sans" font-size="12" font-weight="700" fill="#0f5f59">Static Arena &amp; Phase Sched</text>
+    <text x="620" y="139" class="sans" font-size="10.8" fill="#33403b">Mutually exclusive Train / Rollout HBM</text>
+    <text x="620" y="155" class="sans" font-size="10.3" fill="#4f6d6a">Device-specific fused kernels · 0 hot malloc</text>
+  </g>
+
+  <!-- Connectors: Host -> HBM -->
+  <line x1="240" y1="174" x2="240" y2="210" stroke="#0b6e4f" stroke-width="2" marker-end="url(#pgArrGreenEn)"/>
+  <rect x="134" y="182" width="212" height="20" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="240" y="195.5" text-anchor="middle" class="sans" font-size="10.3" font-weight="600" fill="#08402f">Packed micro-batches + loss_weight</text>
+
+  <line x1="680" y1="174" x2="680" y2="210" stroke="#b54708" stroke-width="2" marker-end="url(#pgArrAmberEn)"/>
+  <rect x="564" y="182" width="232" height="20" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1"/>
+  <text x="680" y="195.5" text-anchor="middle" class="sans" font-size="10.3" font-weight="600" fill="#9a3c06">Multi-turn agent rollouts &amp; tool loops</text>
+
+  <!-- TIER 2: Single-Process Same-GPU HBM -->
+  <g filter="url(#pgShadow1En)">
+    <rect x="28" y="214" width="864" height="270" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
+    <path d="M 28 224 Q 28 214 38 214 L 882 214 Q 892 214 892 224 L 892 246 L 28 246 Z" fill="#e6f3ec"/>
+    <line x1="28" y1="246" x2="892" y2="246" stroke="#b9d8c9" stroke-width="1"/>
+    <text x="44" y="235" class="sans" font-size="13" font-weight="700" fill="#08402f">Single-Process Same-GPU HBM · Contract C-W: Zero-Copy In-Place Weights</text>
+    <rect x="730" y="220" width="148" height="20" rx="10" fill="#0b6e4f"/>
+    <text x="804" y="233.5" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#ffffff">SAME-GPU IN-PROCESS</text>
+
+    <!-- Resident Model Weights Banner -->
+    <rect x="44" y="257" width="832" height="46" rx="8" fill="#eef7f3" stroke="#0b6e4f" stroke-width="1.5"/>
+    <rect x="56" y="270" width="38" height="20" rx="4" fill="#0b6e4f"/>
+    <text x="75" y="283.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">C-W</text>
+    <text x="104" y="277" class="sans" font-size="12.3" font-weight="700" fill="#08402f">Resident Model Weights (Device Pointers Never Move · In-Place Optimizer Update)</text>
+    <text x="104" y="294" class="mono" font-size="10.3" fill="#33403b">MoE: EP8 + DP8 ZeRO-1 (Qwen4 / Qwen3.5-35B)   |   Dense: DP8 + ZeRO-1 (Qwen3.5-9B)   |   0 IPC · 0 Reshard</text>
+
+    <!-- Arrows from Weights to Train & Rollout Arenas -->
+    <line x1="240" y1="308" x2="240" y2="348" stroke="#0b6e4f" stroke-width="2" marker-start="url(#pgArrGreenEn)" marker-end="url(#pgArrGreenEn)"/>
+    <rect x="132" y="318" width="216" height="20" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1"/>
+    <text x="240" y="331.5" text-anchor="middle" class="sans" font-size="10.3" font-weight="600" fill="#08402f">In-place read &amp; update (0 IPC / 0 copy)</text>
+
+    <line x1="680" y1="305" x2="680" y2="348" stroke="#b54708" stroke-width="2" marker-end="url(#pgArrAmberEn)"/>
+    <rect x="562" y="318" width="236" height="20" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1"/>
+    <text x="680" y="331.5" text-anchor="middle" class="sans" font-size="10.3" font-weight="600" fill="#9a3c06">Stable pointers (no graph recapture)</text>
+
+    <!-- Train Arena (Left) -->
+    <rect x="44" y="353" width="396" height="118" rx="8" fill="#f3faf6" stroke="#0b6e4f" stroke-width="1.2"/>
+    <text x="58" y="375" class="sans" font-size="12.5" font-weight="700" fill="#08402f">Training Phase Arena</text>
+    <rect x="330" y="361" width="98" height="19" rx="9.5" fill="#dcede5"/>
+    <text x="379" y="374" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#08402f">SFT/DPO/RM/RL</text>
+    <circle cx="62" cy="394" r="2.8" fill="#0b6e4f"/>
+    <text x="72" y="398" class="sans" font-size="11" fill="#33403b">Activations + selective recompute + grad/optimizer shards</text>
+
+    <!-- Nested Two-Pass Chunked LCE box -->
+    <rect x="56" y="409" width="372" height="50" rx="6" fill="#ffffff" stroke="#9ecbb7" stroke-width="1"/>
+    <text x="68" y="428" class="sans" font-size="11.3" font-weight="700" fill="#08402f">Unified Two-Pass Chunked LCE Loss Head</text>
+    <text x="68" y="447" class="sans" font-size="10.3" fill="#47554f">V=248,320 never materializes FP32 logits · Shared by SFT/DPO/RL/OPD</text>
+
+    <!-- Center Bridge between Train & Rollout -->
+    <rect x="444" y="374" width="32" height="28" rx="6" fill="#eef3f0" stroke="#b2c3ba" stroke-width="1"/>
+    <text x="460" y="387" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" fill="#33403b">HBM</text>
+    <text x="460" y="398" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" fill="#08402f">MUX</text>
+    <line x1="478" y1="444" x2="444" y2="444" stroke="#b54708" stroke-width="2.2" marker-end="url(#pgArrAmberEn)"/>
+
+    <!-- Rollout Arena (Right) -->
+    <rect x="480" y="353" width="396" height="118" rx="8" fill="#fffaf4" stroke="#b54708" stroke-width="1.2"/>
+    <text x="494" y="375" class="sans" font-size="12.5" font-weight="700" fill="#9a3c06">Rollout Phase Arena</text>
+    <rect x="762" y="361" width="102" height="19" rx="9.5" fill="#fdf1e4"/>
+    <text x="813" y="374" text-anchor="middle" class="mono" font-size="9.2" font-weight="600" fill="#9a3c06">IN-PROC ENGINE</text>
+    <circle cx="498" cy="394" r="2.8" fill="#b54708"/>
+    <text x="508" y="398" class="sans" font-size="11" fill="#33403b">KV Cache + GDN state pool (reuses Train Arena HBM)</text>
+    <circle cx="498" cy="415" r="2.8" fill="#b54708"/>
+    <text x="508" y="419" class="sans" font-size="11" fill="#33403b">Static graph replay: CUDA Graph / mcGraph (132.5× C500)</text>
+
+    <!-- TITO return pill -->
+    <rect x="492" y="430" width="372" height="29" rx="5" fill="#fdf1e4" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="678" y="448.5" text-anchor="middle" class="sans" font-size="10.4" font-weight="600" fill="#9a3c06">← TITO Token IDs + behavior_logp + R3 routing (0 re-tok)</text>
+  </g>
+
+  <!-- Connectors: HBM <-> Host RAM -->
+  <line x1="240" y1="487" x2="240" y2="521" stroke="#0f766e" stroke-width="2.2" marker-start="url(#pgArrTealEn)" marker-end="url(#pgArrTealEn)"/>
+  <rect x="70" y="494" width="340" height="20" rx="10" fill="#dff3f0" stroke="#9ecbc5" stroke-width="1"/>
+  <text x="240" y="507.5" text-anchor="middle" class="sans" font-size="10.2" font-weight="600" fill="#0f5f59">Full-duplex DMA swap (D2H ∥ H2D · 74.86 GB/s on C500)</text>
+
+  <line x1="680" y1="486" x2="680" y2="521" stroke="#0b6e4f" stroke-width="2" marker-end="url(#pgArrGreenEn)"/>
+  <rect x="546" y="494" width="268" height="20" rx="10" fill="#dcede5" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="680" y="507.5" text-anchor="middle" class="sans" font-size="10.2" font-weight="600" fill="#08402f">Bitwise checkpoints &amp; lossless HF safetensors</text>
+
+  <!-- TIER 3: Host Pinned Memory & Persistence -->
+  <g filter="url(#pgShadow1En)">
+    <rect x="28" y="524" width="864" height="98" rx="10" fill="#ffffff" stroke="#9ecbc5" stroke-width="1.3"/>
+    <path d="M 28 534 Q 28 524 38 524 L 882 524 Q 892 524 892 534 L 892 552 L 28 552 Z" fill="#e8f6f4"/>
+    <line x1="28" y1="552" x2="892" y2="552" stroke="#b2dcd6" stroke-width="1"/>
+    <text x="44" y="542.5" class="sans" font-size="12.5" font-weight="700" fill="#0f5f59">Host Pinned Memory &amp; Persistence (1.5–2.0 TiB Pinned RAM + NVMe)</text>
+    <text x="876" y="542.5" text-anchor="end" class="mono" font-size="10" fill="#0f5f59">DUAL-WEIGHT SWAP · DUAL-TRACK GATES</text>
+
+    <!-- Host RAM Left: Hot Swap -->
+    <rect x="44" y="562" width="408" height="48" rx="7" fill="#f5fbfa" stroke="#b2dcd6" stroke-width="1"/>
+    <text x="56" y="581" class="sans" font-size="11.5" font-weight="700" fill="#0f5f59">Pinned Dual-Weight Hot Swap (DPO Ref / RM / Teacher)</text>
+    <text x="56" y="599" class="sans" font-size="10.4" fill="#33403b">No second cluster · 36.79 GB bidirectional swap in 0.491 s · 0-bit exact</text>
+
+    <!-- Host RAM Right: Verification & Export -->
+    <rect x="468" y="562" width="408" height="48" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <text x="480" y="581" class="sans" font-size="11.5" font-weight="700" fill="#08402f">Dual-Track Science Gates &amp; Lossless Format Fidelity</text>
+    <text x="480" y="599" class="sans" font-size="10.4" fill="#33403b">CPU FP64 (&lt;1e-12) · Keeps native FP32 &amp; mtp.* · SHA-256 round-trip</text>
+  </g>
+
+  <!-- Bottom Five-Contract Summary Strip -->
+  <rect x="28" y="632" width="864" height="26" rx="6" fill="#eef3f0" stroke="#c8d8d0" stroke-width="1"/>
+  <text x="460" y="649" text-anchor="middle" class="sans" font-size="10.6" fill="#23332d">
+    <tspan font-weight="700" fill="#08402f">Five Contracts:</tspan> ① C-W In-Place Zero-Copy  ·  ② Rust + Fused Kernels  ·  ③ C-D Packing &amp; Chunked LCE  ·  ④ C-R TITO &amp; Swap  ·  ⑤ Dual-Track Gates
+  </text>
+</svg>

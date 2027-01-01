@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 638" width="920" height="638" role="img" aria-labelledby="title desc">
+  <title id="title">InferGround + Tidal-PostGround Three-Pool and Cross-Cluster Tidal Synergy Architecture</title>
+  <desc id="desc">Shows the global load-aware tidal control plane using InferGround per-DP-rank /metrics and Global TITO Broker to coordinate Center A's three pools (22% Base Inference, 52% Tidal Elastic, 26% Anchor Training) with remote off-peak Centers B and C, lifting 100-node 8xB200 utilization from ~48% to ~86%-90%.</desc>
+  <defs>
+    <pattern id="pgDotGrid3En" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="pgCtrlHeader3En" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <filter id="pgShadow3En" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
+    </filter>
+    <marker id="pgArrGreen3En" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
+    </marker>
+    <marker id="pgArrAmber3En" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b54708"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="920" height="638" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="638" rx="10" fill="url(#pgDotGrid3En)"/>
+
+  <!-- Top Header & Legend -->
+  <text x="28" y="33" class="sans" font-size="14" font-weight="700" fill="#16201c">InferGround + Tidal-PostGround · Three-Pool &amp; Cross-Cluster Synergy</text>
+  <line x1="596" y1="28" x2="622" y2="28" stroke="#0b6e4f" stroke-width="2.2"/>
+  <text x="628" y="32" class="sans" font-size="10.8" fill="#33403b">Intra-DC IB/RoCE</text>
+  <line x1="742" y1="28" x2="768" y2="28" stroke="#b54708" stroke-width="2.2" stroke-dasharray="5,3"/>
+  <text x="774" y="32" class="sans" font-size="10.8" fill="#33403b">Cross-DC Eth / WAN</text>
+
+  <!-- TIER 1: Global Load-Aware Tidal Control Plane -->
+  <g filter="url(#pgShadow3En)">
+    <rect x="28" y="50" width="864" height="118" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <path d="M 28 60 Q 28 50 38 50 L 882 50 Q 892 50 892 60 L 892 84 L 28 84 Z" fill="url(#pgCtrlHeader3En)"/>
+    <text x="44" y="72" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">Global Load-Aware Tidal Control Plane</text>
+    <text x="876" y="72" text-anchor="end" class="mono" font-size="10.2" fill="#c7e8d9">LOAD-AWARE TIDAL CONTROL PLANE · ZERO SLA LOSS</text>
+
+    <!-- Control Module 1 -->
+    <rect x="44" y="96" width="266" height="58" rx="7" fill="#f3f7f5" stroke="#c8d8d0" stroke-width="1"/>
+    <text x="58" y="116" class="sans" font-size="11.8" font-weight="700" fill="#08402f">InferGround Per-Rank /metrics</text>
+    <text x="58" y="135" class="mono" font-size="10" fill="#0b6e4f">--metrics-compat vllm</text>
+    <text x="58" y="149" class="sans" font-size="10.2" fill="#47554f">Plugs into llm-d / K8s Gateway API</text>
+
+    <!-- Control Module 2 -->
+    <rect x="327" y="96" width="266" height="58" rx="7" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="341" y="116" class="sans" font-size="11.8" font-weight="700" fill="#9a3c06">Tidal Scheduler</text>
+    <text x="341" y="135" class="sans" font-size="10.4" fill="#574a3e">Forecast pre-warm + hysteresis + P0 preempt</text>
+    <text x="341" y="149" class="sans" font-size="10.2" fill="#7c5d41">1–2 Warm Standby nodes · min lease guard</text>
+
+    <!-- Control Module 3 -->
+    <rect x="610" y="96" width="266" height="58" rx="7" fill="#f0f9f7" stroke="#b2dcd6" stroke-width="1"/>
+    <text x="624" y="116" class="sans" font-size="11.8" font-weight="700" fill="#0f5f59">Global TITO Broker &amp; ΔW Tree</text>
+    <text x="624" y="135" class="sans" font-size="10.4" fill="#33403b">Cross-DC Partial Rollout trajectory relay</text>
+    <text x="624" y="149" class="sans" font-size="10.2" fill="#4f6d6a">Delta-W compressed to 1/10–1/20 full size</text>
+  </g>
+
+  <!-- Network Links -->
+  <line x1="303" y1="173" x2="303" y2="218" stroke="#0b6e4f" stroke-width="2.2" marker-start="url(#pgArrGreen3En)" marker-end="url(#pgArrGreen3En)"/>
+  <rect x="122" y="185" width="362" height="22" rx="11" fill="#dcede5" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="303" y="199.5" text-anchor="middle" class="sans" font-size="10.4" font-weight="600" fill="#08402f">Intra-DC IB / RoCE · Graceful Drain &amp; 1–3 min Re-Entry</text>
+
+  <line x1="743" y1="173" x2="743" y2="218" stroke="#b54708" stroke-width="2.2" stroke-dasharray="6,4" marker-start="url(#pgArrAmber3En)" marker-end="url(#pgArrAmber3En)"/>
+  <rect x="594" y="185" width="298" height="22" rx="11" fill="#fdf1e4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="743" y="199.5" text-anchor="middle" class="sans" font-size="10.4" font-weight="600" fill="#9a3c06">Commodity Eth / WAN · 5–10s Preempt &amp; Relay</text>
+
+  <!-- TIER 2 LEFT: Primary Inference Center A (3 Pools) -->
+  <g filter="url(#pgShadow3En)">
+    <rect x="28" y="222" width="550" height="278" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
+    <path d="M 28 232 Q 28 222 38 222 L 568 222 Q 578 222 578 232 L 578 258 L 28 258 Z" fill="#e6f3ec"/>
+    <line x1="28" y1="258" x2="578" y2="258" stroke="#b9d8c9" stroke-width="1"/>
+    <text x="44" y="245" class="sans" font-size="12.6" font-weight="700" fill="#08402f">Primary Inference Center A (100× 8×B200 · IB/RoCE)</text>
+    <rect x="480" y="230" width="84" height="20" rx="10" fill="#0b6e4f"/>
+    <text x="522" y="243.5" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#ffffff">PRIMARY DC</text>
+
+    <!-- Pool 1: Base Inference Pool (~22%) -->
+    <rect x="42" y="270" width="166" height="216" rx="8" fill="#f7fbf9" stroke="#b9d8c9" stroke-width="1.2"/>
+    <rect x="42" y="270" width="166" height="5" rx="2.5" fill="#0b6e4f"/>
+    <text x="52" y="295" class="sans" font-size="12.2" font-weight="700" fill="#16201c">Base Inference</text>
+    <rect x="150" y="280" width="48" height="20" rx="10" fill="#dcede5"/>
+    <text x="174" y="293.5" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#08402f">~22%</text>
+    <text x="52" y="313" class="mono" font-size="9.8" fill="#5a6661">22 nodes · 24×7 Online</text>
+    <rect x="52" y="324" width="146" height="24" rx="5" fill="#dcede5"/>
+    <text x="125" y="340" text-anchor="middle" class="sans" font-size="10.4" font-weight="600" fill="#08402f">Dedicated InferGround</text>
+    <circle cx="57" cy="368" r="2.5" fill="#0b6e4f"/>
+    <text x="65" y="372" class="sans" font-size="10.5" fill="#33403b">Covers trough traffic</text>
+    <circle cx="57" cy="394" r="2.5" fill="#0b6e4f"/>
+    <text x="65" y="398" class="sans" font-size="10.5" fill="#33403b">Keeps L3 prefix cache</text>
+    <circle cx="57" cy="420" r="2.5" fill="#0b6e4f"/>
+    <text x="65" y="424" class="sans" font-size="10.5" fill="#33403b">Warm standby cushion</text>
+    <circle cx="57" cy="446" r="2.5" fill="#0b6e4f"/>
+    <text x="65" y="450" class="sans" font-size="10.5" font-weight="600" fill="#08402f">Never preempted</text>
+
+    <!-- Pool 2: Tidal Elastic Pool (~52%) -->
+    <rect x="220" y="270" width="166" height="216" rx="8" fill="#fffaf4" stroke="#dfa974" stroke-width="1.3"/>
+    <rect x="220" y="270" width="166" height="5" rx="2.5" fill="#b54708"/>
+    <text x="230" y="295" class="sans" font-size="12.2" font-weight="700" fill="#16201c">Tidal Elastic</text>
+    <rect x="328" y="280" width="48" height="20" rx="10" fill="#fdf1e4"/>
+    <text x="352" y="293.5" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#9a3c06">~52%</text>
+    <text x="230" y="313" class="mono" font-size="9.8" fill="#7c5d41">52 nodes · Day / Night</text>
+    <rect x="230" y="324" width="146" height="24" rx="5" fill="#fdf1e4" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="303" y="340" text-anchor="middle" class="sans" font-size="10.2" font-weight="600" fill="#9a3c06">Day: Serve ⇄ Night: Train</text>
+    <circle cx="235" cy="368" r="2.5" fill="#b54708"/>
+    <text x="243" y="372" class="sans" font-size="10.5" fill="#33403b">Day: full InferGround</text>
+    <circle cx="235" cy="394" r="2.5" fill="#b54708"/>
+    <text x="243" y="398" class="sans" font-size="10.5" fill="#33403b">Night: 8–10h PostGround</text>
+    <circle cx="235" cy="420" r="2.5" fill="#b54708"/>
+    <text x="243" y="424" class="sans" font-size="10.5" fill="#33403b">Elastic DP / Local Rollout</text>
+    <circle cx="235" cy="446" r="2.5" fill="#b54708"/>
+    <text x="243" y="450" class="sans" font-size="10.5" font-weight="600" fill="#9a3c06">P0 SLA preemption</text>
+
+    <!-- Pool 3: Anchor Training Pool (~26%) -->
+    <rect x="398" y="270" width="166" height="216" rx="8" fill="#f2faf8" stroke="#9ecbc5" stroke-width="1.3"/>
+    <rect x="398" y="270" width="166" height="5" rx="2.5" fill="#0f766e"/>
+    <text x="408" y="295" class="sans" font-size="12.2" font-weight="700" fill="#16201c">Anchor Pool</text>
+    <rect x="506" y="280" width="48" height="20" rx="10" fill="#dff3f0"/>
+    <text x="530" y="293.5" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#0f5f59">~26%</text>
+    <text x="408" y="313" class="mono" font-size="9.8" fill="#4f6d6a">26 nodes · Reclaimed</text>
+    <rect x="408" y="324" width="146" height="24" rx="5" fill="#dff3f0"/>
+    <text x="481" y="340" text-anchor="middle" class="sans" font-size="10.4" font-weight="600" fill="#0f5f59">24×7 PostGround</text>
+    <circle cx="413" cy="368" r="2.5" fill="#0f766e"/>
+    <text x="421" y="372" class="sans" font-size="10.5" fill="#33403b">Freed by 1.35× serving</text>
+    <circle cx="413" cy="394" r="2.5" fill="#0f766e"/>
+    <text x="421" y="398" class="sans" font-size="10.5" fill="#33403b">RL Learner authority</text>
+    <circle cx="413" cy="420" r="2.5" fill="#0f766e"/>
+    <text x="421" y="424" class="sans" font-size="10.5" fill="#33403b">W_t &amp; DiLoCo anchor</text>
+    <circle cx="413" cy="446" r="2.5" fill="#0f766e"/>
+    <text x="421" y="450" class="sans" font-size="10.5" font-weight="600" fill="#0f5f59">Never stalls 24×7</text>
+  </g>
+
+  <!-- TIER 2 RIGHT: Remote / Off-Peak Inference Centers B / C -->
+  <g filter="url(#pgShadow3En)">
+    <rect x="594" y="222" width="298" height="278" rx="10" fill="#ffffff" stroke="#d9b48a" stroke-width="1.4"/>
+    <path d="M 594 232 Q 594 222 604 222 L 882 222 Q 892 222 892 232 L 892 258 L 594 258 Z" fill="#fcf3e8"/>
+    <line x1="594" y1="258" x2="892" y2="258" stroke="#e8caa7" stroke-width="1"/>
+    <text x="610" y="245" class="sans" font-size="12.6" font-weight="700" fill="#7c3508">Remote / Off-Peak DCs B &amp; C</text>
+    <rect x="810" y="230" width="68" height="20" rx="10" fill="#b54708"/>
+    <text x="844" y="243.5" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#ffffff">WAN DCs</text>
+
+    <!-- Base Local Inference -->
+    <rect x="608" y="270" width="270" height="52" rx="7" fill="#f3f7f5" stroke="#b9d8c9" stroke-width="1"/>
+    <text x="620" y="290" class="sans" font-size="11.5" font-weight="700" fill="#08402f">Local Base Pool · InferGround</text>
+    <text x="620" y="310" class="sans" font-size="10.4" fill="#33403b">Covers local overnight traffic; never preempted</text>
+
+    <!-- Night / Off-Peak Elastic Nodes -->
+    <rect x="608" y="332" width="270" height="154" rx="8" fill="#fffaf4" stroke="#b54708" stroke-width="1.2"/>
+    <text x="620" y="353" class="sans" font-size="11.6" font-weight="700" fill="#9a3c06">Off-Peak Tidal Nodes (Zero-Copy Start)</text>
+
+    <rect x="618" y="364" width="250" height="34" rx="5" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="628" y="379" class="sans" font-size="10.8" font-weight="700" fill="#b54708">Remote Rollout (Async RL / Agent)</text>
+    <text x="628" y="393" class="sans" font-size="9.8" fill="#5a6661">TITO + Partial Rollout + 1-step async ΔW</text>
+
+    <rect x="618" y="404" width="250" height="34" rx="5" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="628" y="419" class="sans" font-size="10.8" font-weight="700" fill="#0b6e4f">OPD Teacher / RM Scoring</text>
+    <text x="628" y="433" class="sans" font-size="9.8" fill="#5a6661">Forward-only, zero grads · linear scaling</text>
+
+    <rect x="618" y="444" width="250" height="34" rx="5" fill="#ffffff" stroke="#e9cfa9" stroke-width="1"/>
+    <text x="628" y="459" class="sans" font-size="10.8" font-weight="700" fill="#0f766e">DiLoCo Sub-Cluster (SFT / DPO)</text>
+    <text x="628" y="473" class="sans" font-size="9.8" fill="#5a6661">H=50–200 inner steps · 50–200× less sync</text>
+  </g>
+
+  <!-- TIER 3: Utilization Leap Comparison Bar Panel -->
+  <g filter="url(#pgShadow3En)">
+    <rect x="28" y="514" width="864" height="110" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
+    <text x="44" y="536" class="sans" font-size="12" font-weight="700" fill="#16201c">100-Node 8×B200 Fleet 24h Utilization Leap (CapEx = 0 · Zero SLA Compromise)</text>
+    <rect x="620" y="520" width="256" height="22" rx="11" fill="#dcede5" stroke="#9ecbb7" stroke-width="1"/>
+    <text x="748" y="535" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#08402f">+45–50 eq. 8×B200 (360–400 GPUs)</text>
+
+    <!-- Row 1: Traditional ~48% -->
+    <text x="44" y="563" class="sans" font-size="10.8" fill="#47554f">1. Traditional Pure-Inference Fleet</text>
+    <rect x="252" y="550" width="530" height="17" rx="4" fill="#eef3f0"/>
+    <rect x="252" y="550" width="254" height="17" rx="4" fill="#8b9993"/>
+    <text x="379" y="562" text-anchor="middle" class="sans" font-size="9.6" font-weight="600" fill="#ffffff">Online Inference ~48%</text>
+    <text x="645" y="562" text-anchor="middle" class="sans" font-size="9.5" fill="#6b7a73">Off-peak idle ~52%</text>
+    <text x="876" y="563" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#5a6661">~48%</text>
+
+    <!-- Row 2: InferGround Only ~62% -->
+    <text x="44" y="587" class="sans" font-size="10.8" fill="#33403b">2. InferGround Only (No Tidal)</text>
+    <rect x="252" y="574" width="530" height="17" rx="4" fill="#eef3f0"/>
+    <rect x="252" y="574" width="191" height="17" rx="4" fill="#0b6e4f"/>
+    <text x="347" y="586" text-anchor="middle" class="sans" font-size="9.6" font-weight="600" fill="#ffffff">Serve ~36%</text>
+    <rect x="446" y="574" width="138" height="17" rx="4" fill="#0f766e"/>
+    <text x="515" y="586" text-anchor="middle" class="sans" font-size="9.6" font-weight="600" fill="#ffffff">Anchor 26%</text>
+    <text x="876" y="587" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#0f5f59">~62%</text>
+
+    <!-- Row 3: InferGround + Tidal-PostGround ~86-90% -->
+    <text x="44" y="611" class="sans" font-size="10.8" font-weight="700" fill="#08402f">3. InferGround + Tidal-PostGround</text>
+    <rect x="252" y="598" width="530" height="17" rx="4" fill="#eef3f0"/>
+    <rect x="252" y="598" width="191" height="17" rx="4" fill="#0b6e4f"/>
+    <text x="347" y="610" text-anchor="middle" class="sans" font-size="9.6" font-weight="600" fill="#ffffff">Serve ~36%</text>
+    <rect x="446" y="598" width="138" height="17" rx="4" fill="#0f766e"/>
+    <text x="515" y="610" text-anchor="middle" class="sans" font-size="9.6" font-weight="600" fill="#ffffff">Anchor 26%</text>
+    <rect x="587" y="598" width="142" height="17" rx="4" fill="#b54708"/>
+    <text x="658" y="610" text-anchor="middle" class="sans" font-size="9.6" font-weight="600" fill="#ffffff">Tidal Night +24–28%</text>
+    <text x="876" y="611" text-anchor="end" class="mono" font-size="12" font-weight="700" fill="#08402f">~86%–90%</text>
+  </g>
+</svg>
