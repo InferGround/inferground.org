@@ -6,13 +6,13 @@ author: InferGround Team
 tags: [PostGround, Post-Training, Architecture, Tidal Scheduling, HardwareGround]
 slug: postground-architecture-hardware-tidal-compute
 translation: postground-architecture-hardware-tidal-compute
-summary: "Grounded in real silicon measurements and production deliveries across NVIDIA 8×B200 (Qwen4-35B-A3B), MetaX 8×C500 (Qwen3.5-9B), and T-Head 8×ZW-M890P (Qwen3.5-35B-A3B, 7.2 MB pure-Rust zero-Python ELF), this deep dive unpacks PostGround's five architectural contracts, why its O(1) native paradigm outperforms stitched open-source RL stacks by 3×+, how it breaks CUDA lock-in on non-NVIDIA accelerators, and how Tidal-PostGround pairs with InferGround to lift 100-node 8×B200 fleet utilization from ~48% to ~86%–90%."
+summary: "Grounded in real silicon measurements and production deliveries across NVIDIA 8×B200 (Qwen4-35B-A3B), MetaX 8×C500 (Qwen3.5-9B), and T-Head 8×ZW-M890P (Qwen3.5-35B-A3B, 7.2 MB pure-Rust zero-Python ELF), this deep dive unpacks PostGround's five architectural contracts, its 3×+ speedup over stitched open-source RL stacks, rapid non-NVIDIA enablement, Tidal-PostGround synergy with InferGround (lifting 100-node 8×B200 utilization from ~48% to ~86%–90%), and cross-cluster heterogeneous silicon federation."
 featured: true
 ---
 
 > **Overview**: As frontier LLM progress shifts from brute-force thousand-GPU pre-training toward high-signal post-training, reinforcement learning (RL), and long-horizon agent iteration, the open-source ecosystem is still stitching together two giant Python stacks with Ray and shuffling hundred-gigabyte weight shards over NCCL—all tightly coupled to NVIDIA's proprietary third-party libraries. The result: expensive accelerators routinely plunge below 5%–15% MFU in post-training, bringing up a new model architecture or non-NVIDIA accelerator takes months to over a year, and hundred-million-dollar online inference fleets sit idle at 25%–35% utilization every night.
 >
-> **[PostGround](/blog/postground/)** is the InferGround team's native systems engine built specifically for end-to-end LLM post-training. Anchored in real silicon measurements and production deliveries across **NVIDIA 8×B200**, **MetaX 8×C500 (MACA)**, and **T-Head 8×ZW-M890P (PPU/SAIL)**, this article systematically examines four core themes: chasing physical limits, how PostGround diverges fundamentally from mainstream open-source frameworks, rapid non-NVIDIA hardware enablement, and the **Tidal-PostGround** compute synergy built alongside InferGround.
+> **[PostGround](/blog/postground/)** is the InferGround team's native systems engine built specifically for end-to-end LLM post-training. Anchored in real silicon measurements and production deliveries across **NVIDIA 8×B200**, **MetaX 8×C500 (MACA)**, and **T-Head 8×ZW-M890P (PPU/SAIL)**, this article systematically examines five core themes: chasing physical limits, how PostGround diverges fundamentally from mainstream open-source frameworks, rapid non-NVIDIA hardware enablement, the **Tidal-PostGround** compute synergy built alongside InferGround, and evolving toward **cross-cluster heterogeneous accelerator federation**.
 
 ---
 
@@ -24,6 +24,7 @@ featured: true
 | **2. Paradigm Break vs. Competitors** | Rejects the `O(N)` stitched paradigm ("PyTorch/Megatron trainer + vLLM/SGLang inference + Ray glue") for an `O(1)` compile-time specialized single-process architecture: zero-copy in-place shared weights (`C-W`), mathematically lossless packing & unified Two-Pass Chunked LCE (`C-D`), and native TITO / Partial Rollout (`C-R`) | Eliminates `transformers`/`vLLM`/`SGLang` dependency hell, 100 GB weight reshard copies, and Python launch bubbles; ships a **`7.2 MB` pure-Rust zero-Python/zero-PyTorch ELF** on `8×M890P` while preserving native FP32 tensors and `mtp.*` speculative heads |
 | **3. Non-NVIDIA Enablement** | **"If it has compute, it can run post-training"**: 80% pure-Rust common core reused untouched + ultra-thin pure-C ABI vendor layer + **[HardwareGround](/blog/hardwareground/)** operator contracts + AI-assisted kernel harvesting/generation + `CPU FP64 twin / 0-GPU CI`, tailored to each chip's physical topology | No 12–24 month wait for a full PyTorch/Megatron/Ray/vLLM ecosystem port; verified end-to-end on both **MetaX C500** and **T-Head M890P** in real hotel voice-outbound V5.2 production delivery (`34.66B` full-param SFT in just **`22.72 min`**—**`2.25×`** faster than C500 PyTorch `80M` LoRA with strict red-line pass rate reaching **`14/16 = 87.50%`**) |
 | **4. Tidal Synergy with InferGround** | Pairs with **InferGround** as a "spatial compression + temporal valley-filling" dual engine: InferGround compresses daytime inference to physical limits to reclaim whole nodes statically, while a node-level `/metrics`-driven tidal scheduler shifts overnight nodes losslessly to **Tidal-PostGround** | Continuing [Breaking the Diurnal Compute Bottleneck](/blog/tidal-compute-inferground-postground/): on a 100-node `8×B200` data center with zero new hardware CapEx and zero daytime SLA loss, 24h aggregate utilization jumps from **`~48%` to `~86%–90%`**, unlocking an equivalent **`~45–50` 8×B200 nodes (360–400 GPUs)** of 24×7 post-training capacity—with even greater compounding gains on domestic large-HBM centers like M890P |
+| **5. Cross-Cluster Heterogeneous Federation** | **Autonomous within clusters, zero collectives between clusters**: mixed silicon fleets (e.g., `B200` + `M890P` + `C500`) each run their own native binary and native collectives, exchanging only hardware-agnostic **TITO+R3 traces / Canonical `ΔW` / DiLoCo pseudo-gradients** | Prioritizes **flagship Anchor Learners + multi-vendor / off-peak heterogeneous Remote Rollout / Teacher / RM workers**, absorbing cross-chip numeric drift via **TIS/MIS + forced R3 replay + KL admission gates** and eliminating fast/slow stragglers via Pull work-stealing—weaving mixed legacy silicon islands into one post-training network |
 
 ---
 
@@ -255,7 +256,71 @@ A pragmatic three-phase rollout minimizes operational risk:
 
 ---
 
-## 5. Conclusion: The InferGround × PostGround × HardwareGround Triad
+## 5. Architecture Evolution: Cross-Cluster Heterogeneous Accelerator Federation — Unifying Mixed Silicon Islands
+
+In reality, most large enterprises and AI data centers face not only diurnal traffic swings inside one homogeneous cluster, but also an acute legacy-asset dilemma: **data-center halls almost always hold accelerators from multiple vendors and generations accumulated over years**—for instance, racks of `NVIDIA B200 / H100 / H20`, `T-Head M890P`, `MetaX C500`, and other domestic chips sitting side by side.
+
+A natural architectural question follows: **under PostGround’s design, can we go one step further and run joint post-training across multiple clusters equipped with different vendors and models of accelerators?**
+
+**The answer is unambiguously yes—and by virtue of PostGround’s existing contracts, cross-cluster heterogeneous post-training is not only viable, it is an order of magnitude cleaner than on stitched open-source stacks.** Still, first-principles discipline requires separating golden workloads, genuine cross-chip mathematical hurdles, and hard boundaries that must never be crossed.
+
+### 5.1 Why PostGround Naturally Enables Cross-Cluster Heterogeneous Federation
+
+Stitched open-source stacks (Megatron-LM / FSDP2 + vLLM / SGLang + Ray) are nearly impossible to federate across heterogeneous silicon because **they depend on a unified cross-node collective domain and a single framework runtime**: NVIDIA’s NCCL, T-Head’s PCCL, MetaX’s MCCL, and Huawei’s HCCL cannot interoperate natively. Forcing cross-vendor collectives falls back to host CPU Gloo over commodity Ethernet, collapsing MFU immediately.
+
+PostGround sidesteps that deadlock from the ground up:
+
+1. **Autonomous within clusters, zero collectives between clusters**: Every cluster—down to each 8-card server—is a self-contained elastic atom **running its own hardware-compiled native PostGround binary and local high-speed collective library** (e.g., Cluster A on `b200x8` + NCCL, Cluster B on `m890px8` pure-Rust + PCCL, Cluster C on `c500x8` + MCCL). No cross-vendor collective domain is ever formed across clusters.
+2. **Only 100% hardware-agnostic logical protocols cross cluster boundaries**: WAN links never carry chip-private tensor layouts or vendor collective primitives—only three clean logical data contracts:
+   - **TITO trajectories**: pure Token IDs + per-token FP32 `behavior_logp` + Reward + MoE R3 routing indices;
+   - **Canonical logical weights / deltas `ΔW`**: sparse low-bit compressed deltas defined over the Canonical Safetensors logical view;
+   - **DiLoCo outer-loop pseudo-gradients `ΔW_i`**: weight differences strictly in logical parameter space.
+3. **Strict cross-platform semantic parity**: Every hardware line shares the exact same pure-Rust tokenizer (`inferground-hf-tokenizer`), the same lossless packing boundary contract (`C-D`), and the same native format fidelity policy (sensitive `A_log`/`dt_bias` layers preserved in FP32, `mtp.*` preserved intact), eliminating silent format drift across clusters.
+
+![PostGround Cross-Cluster Heterogeneous Federation Architecture: Autonomous Clusters with Zero Inter-Cluster Collectives](/assets/diagrams/postground-heterogeneous-federation-en.svg)
+
+### 5.2 Workload Suitability Matrix for Cross-Cluster Heterogeneous Post-Training
+
+| Post-Training Workload | Typical Heterogeneous Division of Labor | Suitability & Economics | Core Mechanism & Scope Boundary |
+|---|---|---|---|
+| **1. Async RL / Multi-Turn Agent RL** (**Top Recommendation, Highest ROI**) | High-FLOPS cards as **Anchor Learner** (e.g., `8×B200` or `8×M890P`) + cost-effective / off-peak heterogeneous fleets as **Remote Rollout & Reward Workers** (e.g., `8×M890P`, `8×C500`, older H100/H20) | **Very High** (often **beats homogeneous flagship fleets** on cost-performance) | Rollout accounts for 70%–90% of RL compute with zero inter-node communication; **Pull work-stealing** lets faster cards pull more prompts and slower cards pull fewer—**zero straggler cliff**, pairing low-cost serving silicon with flagship backprop silicon |
+| **2. Online Distillation (OPD) & RM Batch Scoring** | High-HBM silicon (e.g., `144G` `8×M890P`) serves full-size flagship Teacher / RM scoring + another heterogeneous cluster (e.g., `8×C500` or `8×B200`) trains the Student | **Very High** (nearly turn-key, near-linear scaling) | Stateless forward-only decoupling; clusters exchange only `(tokens, teacher_logprobs/rewards)` with zero gradient sync or optimizer coupling |
+| **3. Large-Batch Full-Param SFT / DPO** | `8×B200` cluster + `8×M890P` / `8×C500` clusters cooperating via **Token-Weighted / Async DiLoCo Dual-Loop** | **Viable** (well-suited for large-batch long-horizon SFT / DPO) | Each cluster runs `H = 50–200` inner steps on its own optimal local parallelism, uploading logical pseudo-gradients `ΔW_i` only every 15–30 min; **token-weighted outer momentum** cleanly absorbs heterogeneous throughput gaps |
+| **4. Tight Per-Step Sync DP / Cross-Cluster TP·PP·EP** | Attempting synchronous All-Reduce or single-layer tensor/pipeline/expert splitting across different chip vendors in one optimizer step | **Infeasible / Prohibited** | Incompatible collectives + WAN latency + slow cards locking fast cards collapse MFU immediately; strictly excluded from architecture scope |
+
+### 5.3 Three Physical and Mathematical Hurdles Across Heterogeneous Chips — and PostGround’s Solutions
+
+Making heterogeneous post-training work in production is not about networking glue—it comes down to conquering three hard physical and mathematical obstacles:
+
+1. **Cross-Chip Train/Rollout Numeric Drift (Cross-Chip Mismatch) — The #1 Killer of Heterogeneous RL**
+   - When rollouts run on Chip B (e.g., `M890P` or `C500`) while the Learner runs on Chip A (e.g., `B200`), differing GEMM accumulation orders, attention tiling, or sampling precisions (e.g., FP8 rollout vs BF16 training) introduce small systematic `logp` discrepancies on identical sequences. In MoE models, even a `1e-3` logit perturbation near a routing boundary can flip Top-K expert selection, amplifying gradient variance or collapsing policy convergence.
+   - **PostGround’s three-layer mathematical guardrail**:
+     - **TIS / MIS importance-sampling correction**: Contract `C-R` mandates returning exact FP32 per-token `behavior_logp` from rollout; the Learner applies clipped/masked ratio corrections `r_t = exp(logp_learner - logp_rollout)`, rigorously absorbing cross-chip numeric drift as bounded off-policy variance;
+     - **Mandatory MoE R3 (Routing Replay)**: Rollout attaches per-layer selected expert indices directly to every TITO trace; the Learner replays those exact routes during forward/backward policy-gradient computation, eliminating gradient spikes caused by cross-chip router flips;
+     - **Cross-chip KL admission gate & live telemetry**: Before joining the federation, every new accelerator family passes an offline parity check comparing `|Δlogp|` and KL divergence on shared weights and fixed prompts to verify it sits inside TIS/MIS bounds; during live runs, KL is monitored per `chip_arch` with automatic down-weighting or quarantine on anomalies.
+
+2. **Heterogeneous Sharding Layouts & Precision Capabilities**
+   - The exact same 35B MoE model may use completely different memory layouts and parallelism strategies across `8×B200`, `8×M890P`, and `16×C500` (e.g., `EP8` vs `DP8`, native FP8 Tensor Cores vs pure BF16).
+   - **Solution**: Establish a federation-wide **Canonical logical weight baseline (BF16 backbone + native FP32 sensitive layers)**. Clusters only transfer hardware-agnostic logical deltas `ΔW`; each heterogeneous node unpacks `ΔW` according to its local topology and applies `W += ΔW` in-place into its fixed-pointer `C-W` weight slots—with zero graph recapture and zero service restart.
+
+3. **Fast-vs.-Slow Silicon Straggler Tails**
+   - **Async RL**: **Pull work-stealing** eliminates the straggler effect by construction—if `8×B200` generates 100 trajectories/min and `8×C500` generates 20 trajectories/min, the Broker merges both smoothly into the replay pool and fast chips never wait for slow ones;
+   - **Cross-cluster SFT / DPO (DiLoCo)**: Replace barrier-synced equal step counts with **time-window alignment + token-weighted (or async) DiLoCo**—allowing faster clusters to process more tokens and slower clusters fewer within the same window, then aggregating pseudo-gradients weighted by exact trained token counts under `C-D`’s strictly invariant per-token `loss_weight` normalization.
+
+### 5.4 Four Upper-Layer Building Blocks from Single-Node Closure to Production Heterogeneous Federation
+
+With full-parameter 8-card post-training and lossless HF export already verified on B200, C500, and M890P, scaling into cross-cluster heterogeneous federation requires zero rewrites to the single-node engines—only four clean upper-layer modules:
+
+1. **Canonical Logical Delta Codec (`Delta-W Codec`)**: Reuses each hardware line’s existing E1 HF logical tensor mapping to upgrade full Safetensors export/reload into sparse low-bit per-layer `ΔW` compressed transport plus local in-place `W += ΔW` injection;
+2. **Global TITO Broker (with Heterogeneous Telemetry & R3 Extensions)**: Lifts the in-process TITO session queue into a cross-DC Rust service supporting asynchronous prompt pulls, `(token_ids, behavior_logp, r3_routes, weight_version, chip_arch)` uploads, cross-DC Partial Rollout handoff, and per-chip KL monitoring;
+3. **Automated Cross-Chip Parity Gate (`Cross-Chip Parity Gate`)**: Provides an automated offline admission test for newly onboarded accelerator fleets (checking `logp` error, KL divergence, and reward agreement) so new hardware never contaminates gradients;
+4. **DiLoCo Outer-Loop Coordinator (for Heterogeneous SFT / DPO)**: Lets heterogeneous sub-clusters register by compute weight, submit logical pseudo-gradients asynchronously, and run outer-loop Nesterov momentum updates.
+
+> **Commercial and strategic impact**: With this federation layer, mixed legacy fleets accumulated across data centers (multiple NVIDIA generations + diverse domestic accelerators) stop acting as fragmented islands and instead specialize by physical strength—**flagship training cards serve as 24×7 Anchor Learners while legacy, domestic, and overnight off-peak cards power heterogeneous Remote Rollout, full-size Teacher/RM scoring, and DiLoCo sub-clusters**—extending “if it has compute, it can run post-training” from single nodes to **unified cross-cluster heterogeneous compute networks**.
+
+---
+
+## 6. Conclusion: The InferGround × PostGround × HardwareGround Triad
 
 LLM infrastructure is moving past the brute-force era of stacking GPUs and stitching Python frameworks into a precision systems era defined by **physical rooflines and 24-hour fleet efficiency**:
 
