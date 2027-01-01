@@ -9,9 +9,6 @@
       <stop offset="0%" stop-color="#08402f"/>
       <stop offset="100%" stop-color="#0b6e4f"/>
     </linearGradient>
-    <filter id="cardShadow2" x="-4%" y="-6%" width="108%" height="118%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
-    </filter>
     <marker id="arrowGreen2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
     </marker>
@@ -36,7 +33,8 @@
   <text x="780" y="32" class="sans" font-size="11" fill="#33403b">跨集群以太网/WAN</text>
 
   <!-- Global Control Plane -->
-  <g filter="url(#cardShadow2)">
+  <g>
+    <rect x="28" y="53" width="864" height="118" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="50" width="864" height="118" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
     <path d="M 28 60 Q 28 50 38 50 L 882 50 Q 892 50 892 60 L 892 84 L 28 84 Z" fill="url(#ctrlHeader2)"/>
     <text x="44" y="72" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">全局编排与状态同步控制面</text>
@@ -70,7 +68,8 @@
   <text x="676" y="206" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#9a3c06">跨集群普通以太网 / 专线 / WAN</text>
 
   <!-- Cluster A Container (Left) -->
-  <g filter="url(#cardShadow2)">
+  <g>
+    <rect x="28" y="239" width="416" height="320" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="236" width="416" height="320" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
     <path d="M 28 246 Q 28 236 38 236 L 434 236 Q 444 236 444 246 L 444 274 L 28 274 Z" fill="#e6f3ec"/>
     <line x1="28" y1="274" x2="444" y2="274" stroke="#b9d8c9" stroke-width="1"/>
@@ -104,7 +103,8 @@
   </g>
 
   <!-- Cluster B/C Container (Right) -->
-  <g filter="url(#cardShadow2)">
+  <g>
+    <rect x="460" y="239" width="432" height="320" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="460" y="236" width="432" height="320" rx="10" fill="#ffffff" stroke="#d9b48a" stroke-width="1.4"/>
     <path d="M 460 246 Q 460 236 470 236 L 882 236 Q 892 236 892 246 L 892 274 L 460 274 Z" fill="#fcf3e8"/>
     <line x1="460" y1="274" x2="892" y2="274" stroke="#e8caa7" stroke-width="1"/>

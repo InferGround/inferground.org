@@ -121,12 +121,7 @@ An unwritten dogma has long haunted AI infrastructure: even when domestic or non
 
 The bottleneck is rarely the silicon itself; it is the **multi-layer, tightly coupled dependency wall** of traditional open-source RL stacks:
 
-```text
-The 12–24 Month Porting Gauntlet of Stitched Open-Source RL:
-Device Driver / Compiler → PyTorch Backend Parity → Collectives Patching → DeepSpeed / Megatron-Core Forks
-→ TransformerEngine / FlashAttention Ports → vLLM / SGLang Serving Backend Ports
-→ Ray Heterogeneous Scheduling → Untangling Dual-Stack Version Conflicts & Colocate OOM Deadlocks
-```
+![Breaking CUDA Lock-In: Stitched 8-Layer Open-Source RL Chain vs. PostGround Hardware-First Direct Architecture](/assets/diagrams/postground-non-nvidia-porting-en.svg)
 
 If even one link in this chain has a gap—say `cuDNN SDPA` lacks `head_dim=256`, `vLLM` clashes with the trainer's `transformers` version, or the collective library misses an async FSDP2 primitive—the entire RL stack stalls or silently falls back to a 10×–100× slower CPU/eager path.
 

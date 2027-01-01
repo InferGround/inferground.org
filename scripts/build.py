@@ -1081,6 +1081,103 @@ def render_blog_index(lang: str, posts: List[Post], base_path: str = "", base_ur
     )
 
 
+def _inline_diagram_svgs(
+    html_body: str, static_dir: Path, lang: str
+) -> str:
+    """Inline local /assets/diagrams/*.svg figures for crisp native vector zoom on mobile."""
+    diagrams_dir = static_dir / "diagrams"
+    if not diagrams_dir.exists():
+        return html_body
+
+    pattern = re.compile(
+        r'<p><img\s+src="([^"]*/assets/diagrams/([A-Za-z0-9_.-]+\.svg))"\s+alt="([^"]*)"(?:\s+loading="lazy")?\s*/?></p>'
+    )
+    counter = [0]
+
+    zoom_label = "放大清晰查看" if lang == "zh" else "Zoom Vector"
+    raw_label = "原图 SVG ↗" if lang == "zh" else "Raw SVG ↗"
+    hint_label = "点击图表放大 · 支持双指无损缩放" if lang == "zh" else "Tap to zoom · Lossless vector"
+
+    def repl(m: re.Match[str]) -> str:
+        src = m.group(1)
+        fname = m.group(2)
+        alt_escaped = m.group(3)
+        svg_path = diagrams_dir / fname
+        if not svg_path.exists():
+            return m.group(0)
+
+        idx = counter[0]
+        counter[0] += 1
+        prefix = f"igd{idx}"
+
+        svg_raw = svg_path.read_text(encoding="utf-8").strip()
+        # Strip XML prolog if present
+        svg_raw = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", svg_raw)
+
+        # Extract viewBox dimensions
+        vb_m = re.search(r'viewBox="([^"]+)"', svg_raw)
+        vb_w, vb_h = "920", "600"
+        if vb_m:
+            parts = vb_m.group(1).replace(",", " ").split()
+            if len(parts) == 4:
+                vb_w, vb_h = parts[2], parts[3]
+
+        # Scope all internal IDs so multiple inline SVGs on one page never collide
+        ids = set(re.findall(r'\bid="([^"]+)"', svg_raw))
+        for old_id in sorted(ids, key=len, reverse=True):
+            new_id = f"{prefix}-{old_id}"
+            svg_raw = svg_raw.replace(f'id="{old_id}"', f'id="{new_id}"')
+            svg_raw = svg_raw.replace(f"url(#{old_id})", f"url(#{new_id})")
+            svg_raw = svg_raw.replace(f'href="#{old_id}"', f'href="#{new_id}"')
+
+        def repl_labelledby(lm: re.Match[str]) -> str:
+            toks = [f"{prefix}-{t}" if t in ids else t for t in lm.group(1).split()]
+            return f'aria-labelledby="{" ".join(toks)}"'
+
+        svg_raw = re.sub(r'aria-labelledby="([^"]+)"', repl_labelledby, svg_raw)
+
+        # Scope SVG <style> classes (.sans / .mono) to this diagram root class
+        def repl_style(sm: re.Match[str]) -> str:
+            css = sm.group(1)
+            css = re.sub(r"(?m)(^\s*)\.([A-Za-z_][\w-]*)\s*\{", rf"\1.{prefix} .\2 {{", css)
+            return f"<style>{css}</style>"
+
+        svg_raw = re.sub(r"<style>([\s\S]*?)</style>", repl_style, svg_raw)
+
+        # Normalize root <svg> attributes: remove fixed px width/height, keep viewBox & add responsive class
+        def repl_svg_open(om: re.Match[str]) -> str:
+            attrs = om.group(1)
+            attrs = re.sub(r'\s+(?:width|height)="[^"]*"', "", attrs)
+            if 'preserveAspectRatio="' not in attrs:
+                attrs += ' preserveAspectRatio="xMidYMid meet"'
+            if 'class="' in attrs:
+                attrs = re.sub(r'class="([^"]*)"', rf'class="\1 diagram-svg {prefix}"', attrs)
+            else:
+                attrs += f' class="diagram-svg {prefix}"'
+            return f"<svg{attrs}>"
+
+        svg_raw = re.sub(r"<svg([^>]*)>", repl_svg_open, svg_raw, count=1)
+
+        return (
+            f'<figure class="diagram-figure" data-diagram data-diagram-src="{src}" '
+            f'data-vb-w="{vb_w}" data-vb-h="{vb_h}" data-diagram-title="{alt_escaped}">'
+            f'<div class="diagram-stage" data-diagram-open role="button" tabindex="0" '
+            f'aria-label="{zoom_label}: {alt_escaped}">'
+            f"{svg_raw}"
+            f"</div>"
+            f'<figcaption class="diagram-bar">'
+            f'<span class="diagram-caption">{alt_escaped}<span class="diagram-hint"> · {hint_label}</span></span>'
+            f'<span class="diagram-actions">'
+            f'<button type="button" class="diagram-btn" data-diagram-open>{zoom_label}</button>'
+            f'<a class="diagram-btn diagram-btn-ghost" href="{src}" target="_blank" rel="noopener noreferrer">{raw_label}</a>'
+            f"</span>"
+            f"</figcaption>"
+            f"</figure>"
+        )
+
+    return pattern.sub(repl, html_body)
+
+
 def render_post(
     post: Post,
     all_posts_in_lang: List[Post],
@@ -1152,6 +1249,8 @@ def render_post(
             f'<a class="post-nav-card is-right" href="{older.href(base_path)}"><span class="mono small muted">{lbl} →</span><span class="strong">{html.escape(older.title)}</span></a>'
         )
 
+    rendered_post_html = _inline_diagram_svgs(post.doc.html, ROOT / "static", lang)
+
     body = f"""
     <article class="post-page">
       <header class="post-header">
@@ -1175,7 +1274,7 @@ def render_post(
 
       <div class="container post-layout">
         <div class="prose">
-          {post.doc.html}
+          {rendered_post_html}
           <nav class="post-pager" aria-label="Post navigation">
             {''.join(nav_cards)}
           </nav>

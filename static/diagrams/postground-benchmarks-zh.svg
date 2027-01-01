@@ -13,9 +13,6 @@
       <stop offset="0%" stop-color="#9a3c06"/>
       <stop offset="100%" stop-color="#b54708"/>
     </linearGradient>
-    <filter id="pgShadow2" x="-4%" y="-6%" width="108%" height="118%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
-    </filter>
     <style>
       .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
       .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -32,7 +29,8 @@
   <text x="772" y="31" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#08402f">B200 · 沐曦 C500 · 平头哥 M890P</text>
 
   <!-- LEFT CARD: Same-Node Speedup vs Open-Source Frameworks -->
-  <g filter="url(#pgShadow2)">
+  <g>
+    <rect x="28" y="57" width="454" height="428" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="54" width="454" height="428" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
     <path d="M 28 64 Q 28 54 38 54 L 472 54 Q 482 54 482 64 L 482 88 L 28 88 Z" fill="url(#pgGreenHdr2)"/>
     <text x="44" y="75.5" class="sans" font-size="13" font-weight="700" fill="#ffffff">同机实测吞吐加速比（主流开源基线 = 1.00×）</text>
@@ -96,7 +94,8 @@
   </g>
 
   <!-- RIGHT CARD: Real Production V5.2 Full-Param vs LoRA -->
-  <g filter="url(#pgShadow2)">
+  <g>
+    <rect x="498" y="57" width="394" height="428" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="498" y="54" width="394" height="428" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1.3"/>
     <path d="M 498 64 Q 498 54 508 54 L 882 54 Q 892 54 892 64 L 892 88 L 498 88 Z" fill="url(#pgAmberHdr2)"/>
     <text x="514" y="75.5" class="sans" font-size="13" font-weight="700" fill="#ffffff">真实生产交付（外呼 V5.2）：全参反超 LoRA</text>

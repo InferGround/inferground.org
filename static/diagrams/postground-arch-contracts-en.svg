@@ -9,9 +9,6 @@
       <stop offset="0%" stop-color="#08402f"/>
       <stop offset="100%" stop-color="#0b6e4f"/>
     </linearGradient>
-    <filter id="pgShadow1En" x="-4%" y="-6%" width="108%" height="118%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
-    </filter>
     <marker id="pgArrGreenEn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
     </marker>
@@ -37,7 +34,8 @@
   <text x="784" y="31" text-anchor="middle" class="mono" font-size="10.2" font-weight="600" fill="#08402f">O(1) Model × Device Single Binary</text>
 
   <!-- TIER 1: Rust Native Host Orchestration Layer -->
-  <g filter="url(#pgShadow1En)">
+  <g>
+    <rect x="28" y="55" width="864" height="122" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="52" width="864" height="122" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
     <path d="M 28 62 Q 28 52 38 52 L 882 52 Q 892 52 892 62 L 892 86 L 28 86 Z" fill="url(#pgCtrlHeader1En)"/>
     <text x="44" y="74" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">Native Rust Host Orchestration Layer</text>
@@ -78,7 +76,8 @@
   <text x="680" y="195.5" text-anchor="middle" class="sans" font-size="10.3" font-weight="600" fill="#9a3c06">Multi-turn agent rollouts &amp; tool loops</text>
 
   <!-- TIER 2: Single-Process Same-GPU HBM -->
-  <g filter="url(#pgShadow1En)">
+  <g>
+    <rect x="28" y="217" width="864" height="270" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="214" width="864" height="270" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
     <path d="M 28 224 Q 28 214 38 214 L 882 214 Q 892 214 892 224 L 892 246 L 28 246 Z" fill="#e6f3ec"/>
     <line x1="28" y1="246" x2="892" y2="246" stroke="#b9d8c9" stroke-width="1"/>
@@ -146,7 +145,8 @@
   <text x="680" y="507.5" text-anchor="middle" class="sans" font-size="10.2" font-weight="600" fill="#08402f">Bitwise checkpoints &amp; lossless HF safetensors</text>
 
   <!-- TIER 3: Host Pinned Memory & Persistence -->
-  <g filter="url(#pgShadow1En)">
+  <g>
+    <rect x="28" y="527" width="864" height="98" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="524" width="864" height="98" rx="10" fill="#ffffff" stroke="#9ecbc5" stroke-width="1.3"/>
     <path d="M 28 534 Q 28 524 38 524 L 882 524 Q 892 524 892 534 L 892 552 L 28 552 Z" fill="#e8f6f4"/>
     <line x1="28" y1="552" x2="892" y2="552" stroke="#b2dcd6" stroke-width="1"/>

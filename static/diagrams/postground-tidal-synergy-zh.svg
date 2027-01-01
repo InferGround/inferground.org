@@ -9,9 +9,6 @@
       <stop offset="0%" stop-color="#08402f"/>
       <stop offset="100%" stop-color="#0b6e4f"/>
     </linearGradient>
-    <filter id="pgShadow3" x="-4%" y="-6%" width="108%" height="118%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16201c" flood-opacity="0.07"/>
-    </filter>
     <marker id="pgArrGreen3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
     </marker>
@@ -36,7 +33,8 @@
   <text x="776" y="32" class="sans" font-size="11" fill="#33403b">跨中心以太网 / WAN</text>
 
   <!-- TIER 1: Global Load-Aware Tidal Control Plane -->
-  <g filter="url(#pgShadow3)">
+  <g>
+    <rect x="28" y="53" width="864" height="118" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="50" width="864" height="118" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
     <path d="M 28 60 Q 28 50 38 50 L 882 50 Q 892 50 892 60 L 892 84 L 28 84 Z" fill="url(#pgCtrlHeader3)"/>
     <text x="44" y="72" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">全局负载感知潮汐控制面</text>
@@ -71,7 +69,8 @@
   <text x="743" y="199.5" text-anchor="middle" class="sans" font-size="10.8" font-weight="600" fill="#9a3c06">普通以太网 / WAN · 5–10s 抢占 &amp; 异步轨迹</text>
 
   <!-- TIER 2 LEFT: Primary Inference Center A (3 Pools) -->
-  <g filter="url(#pgShadow3)">
+  <g>
+    <rect x="28" y="225" width="550" height="278" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="222" width="550" height="278" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
     <path d="M 28 232 Q 28 222 38 222 L 568 222 Q 578 222 578 232 L 578 258 L 28 258 Z" fill="#e6f3ec"/>
     <line x1="28" y1="258" x2="578" y2="258" stroke="#b9d8c9" stroke-width="1"/>
@@ -135,7 +134,8 @@
   </g>
 
   <!-- TIER 2 RIGHT: Remote / Off-Peak Inference Centers B / C -->
-  <g filter="url(#pgShadow3)">
+  <g>
+    <rect x="594" y="225" width="298" height="278" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="594" y="222" width="298" height="278" rx="10" fill="#ffffff" stroke="#d9b48a" stroke-width="1.4"/>
     <path d="M 594 232 Q 594 222 604 222 L 882 222 Q 892 222 892 232 L 892 258 L 594 258 Z" fill="#fcf3e8"/>
     <line x1="594" y1="258" x2="892" y2="258" stroke="#e8caa7" stroke-width="1"/>
@@ -166,7 +166,8 @@
   </g>
 
   <!-- TIER 3: Utilization Leap Comparison Bar Panel -->
-  <g filter="url(#pgShadow3)">
+  <g>
+    <rect x="28" y="517" width="864" height="110" rx="10" fill="#16201c" opacity="0.06"/>
     <rect x="28" y="514" width="864" height="110" rx="10" fill="#ffffff" stroke="#b2c3ba" stroke-width="1.2"/>
     <text x="44" y="536" class="sans" font-size="12.2" font-weight="700" fill="#16201c">100 台 8×B200 算力中心全天综合利用率跃迁（CapEx = 0 · 零妥协白天 SLA）</text>
     <rect x="624" y="520" width="252" height="22" rx="11" fill="#dcede5" stroke="#9ecbb7" stroke-width="1"/>

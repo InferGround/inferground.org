@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 588" width="920" height="588" role="img" aria-labelledby="title desc">
+  <title id="title">打破 CUDA 生态枷锁：传统开源 8 层依赖链 vs PostGround 非英伟达硬件优先直通架构</title>
+  <desc id="desc">对比传统开源后训练与 RL 栈适配新芯片的 8 层强耦合依赖链（耗时 12–24 个月）与 PostGround 硬件优先直通架构（80% 纯 Rust 底座 + 极薄纯 C ABI / HardwareGround + 双轨离线验证，以周计在沐曦 C500 与平头哥 M890P 落地量产）。</desc>
+  <defs>
+    <pattern id="pgDotGrid4" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="pgAmberHdr4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9a3c06"/>
+      <stop offset="100%" stop-color="#b54708"/>
+    </linearGradient>
+    <linearGradient id="pgGreenHdr4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <marker id="pgArrAmber4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b54708"/>
+    </marker>
+    <marker id="pgArrGreen4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="920" height="588" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="588" rx="10" fill="url(#pgDotGrid4)"/>
+
+  <!-- Top Figure Header -->
+  <text x="28" y="33" class="sans" font-size="14.5" font-weight="700" fill="#16201c">打破 CUDA 生态枷锁 · 传统开源拼接栈 vs PostGround 直通架构</text>
+  <rect x="646" y="15" width="246" height="24" rx="12" fill="#dcede5" stroke="#9ecbb7" stroke-width="1"/>
+  <text x="769" y="31" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#08402f">新芯片适配周期：12–24 个月 → 以周计</text>
+
+  <!-- PANEL 1: Traditional 8-Layer Stitched RL Dependency Chain -->
+  <rect x="28" y="55" width="864" height="202" rx="10" fill="#16201c" opacity="0.06"/>
+  <rect x="28" y="52" width="864" height="202" rx="10" fill="#ffffff" stroke="#d9b48a" stroke-width="1.3"/>
+  <path d="M 28 62 Q 28 52 38 52 L 882 52 Q 892 52 892 62 L 892 84 L 28 84 Z" fill="url(#pgAmberHdr4)"/>
+  <text x="44" y="73" class="sans" font-size="13" font-weight="700" fill="#ffffff">传统开源后训练 / RL 栈：8 层强耦合“漫长死亡链”</text>
+  <text x="876" y="73" text-anchor="end" class="mono" font-size="10.5" fill="#fde7cf">耗时 12–24 个月 · 任一环缺口即卡死</text>
+
+  <!-- Row 1 (Steps 01 -> 04) -->
+  <rect x="44" y="96" width="188" height="46" rx="7" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <rect x="52" y="103" width="22" height="16" rx="4" fill="#b54708"/>
+  <text x="63" y="114.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">01</text>
+  <text x="80" y="115" class="sans" font-size="11.5" font-weight="700" fill="#16201c">底层驱动 / 编译器</text>
+  <text x="52" y="133" class="sans" font-size="10.2" fill="#574a3e">工具链与类 CUDA 接口适配</text>
+
+  <line x1="232" y1="119" x2="253" y2="119" stroke="#b54708" stroke-width="1.8" marker-end="url(#pgArrAmber4)"/>
+
+  <rect x="258" y="96" width="188" height="46" rx="7" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <rect x="266" y="103" width="22" height="16" rx="4" fill="#b54708"/>
+  <text x="277" y="114.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">02</text>
+  <text x="294" y="115" class="sans" font-size="11.5" font-weight="700" fill="#16201c">PyTorch 后端对齐</text>
+  <text x="266" y="133" class="sans" font-size="10.2" fill="#574a3e">海量通用算子与动态图覆盖</text>
+
+  <line x1="446" y1="119" x2="467" y2="119" stroke="#b54708" stroke-width="1.8" marker-end="url(#pgArrAmber4)"/>
+
+  <rect x="472" y="96" width="188" height="46" rx="7" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <rect x="480" y="103" width="22" height="16" rx="4" fill="#b54708"/>
+  <text x="491" y="114.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">03</text>
+  <text x="508" y="115" class="sans" font-size="11.5" font-weight="700" fill="#16201c">集合通信库补丁</text>
+  <text x="480" y="133" class="sans" font-size="10.2" fill="#574a3e">对齐 NCCL / FSDP2 异步原语</text>
+
+  <line x1="660" y1="119" x2="681" y2="119" stroke="#b54708" stroke-width="1.8" marker-end="url(#pgArrAmber4)"/>
+
+  <rect x="686" y="96" width="188" height="46" rx="7" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <rect x="694" y="103" width="22" height="16" rx="4" fill="#b54708"/>
+  <text x="705" y="114.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">04</text>
+  <text x="722" y="115" class="sans" font-size="11.5" font-weight="700" fill="#16201c">DeepSpeed / Megatron</text>
+  <text x="694" y="133" class="sans" font-size="10.2" fill="#574a3e">框架魔改与并行切分重做</text>
+
+  <!-- Snake Connector Row 1 -> Row 2 -->
+  <path d="M 780 142 L 780 153 L 138 153 L 138 161" fill="none" stroke="#b54708" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#pgArrAmber4)"/>
+
+  <!-- Row 2 (Steps 05 -> 08) -->
+  <rect x="44" y="165" width="188" height="46" rx="7" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <rect x="52" y="172" width="22" height="16" rx="4" fill="#9a3c06"/>
+  <text x="63" y="183.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">05</text>
+  <text x="80" y="184" class="sans" font-size="11.5" font-weight="700" fill="#16201c">TE / FlashAttn 移植</text>
+  <text x="52" y="202" class="sans" font-size="10.2" fill="#574a3e">闭源黑盒缺口（如 hd=256）</text>
+
+  <line x1="232" y1="188" x2="253" y2="188" stroke="#b54708" stroke-width="1.8" marker-end="url(#pgArrAmber4)"/>
+
+  <rect x="258" y="165" width="188" height="46" rx="7" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <rect x="266" y="172" width="22" height="16" rx="4" fill="#9a3c06"/>
+  <text x="277" y="183.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">06</text>
+  <text x="294" y="184" class="sans" font-size="11.5" font-weight="700" fill="#16201c">vLLM / SGLang 移植</text>
+  <text x="266" y="202" class="sans" font-size="10.2" fill="#574a3e">第二套推理栈全量重复适配</text>
+
+  <line x1="446" y1="188" x2="467" y2="188" stroke="#b54708" stroke-width="1.8" marker-end="url(#pgArrAmber4)"/>
+
+  <rect x="472" y="165" width="188" height="46" rx="7" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <rect x="480" y="172" width="22" height="16" rx="4" fill="#9a3c06"/>
+  <text x="491" y="183.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">07</text>
+  <text x="508" y="184" class="sans" font-size="11.5" font-weight="700" fill="#16201c">Ray 异构调度适配</text>
+  <text x="480" y="202" class="sans" font-size="10.2" fill="#574a3e">跨进程控制与百 GB 权重同步</text>
+
+  <line x1="660" y1="188" x2="681" y2="188" stroke="#b54708" stroke-width="1.8" marker-end="url(#pgArrAmber4)"/>
+
+  <rect x="686" y="165" width="188" height="46" rx="7" fill="#fdf1e4" stroke="#b54708" stroke-width="1.2"/>
+  <rect x="694" y="172" width="22" height="16" rx="4" fill="#7c3508"/>
+  <text x="705" y="183.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">08</text>
+  <text x="722" y="184" class="sans" font-size="11.5" font-weight="700" fill="#7c3508">双栈冲突与死锁</text>
+  <text x="694" y="202" class="sans" font-size="10.2" fill="#7c3508">版本地狱 &amp; Colocate OOM</text>
+
+  <!-- Warning Bar -->
+  <rect x="44" y="221" width="830" height="23" rx="5" fill="#fdf1e4" stroke="#e9cfa9" stroke-width="1"/>
+  <text x="459" y="236" text-anchor="middle" class="sans" font-size="10.6" font-weight="600" fill="#7c3508">强耦合木桶效应：任意一环缺口（如 cuDNN 缺 hd=256 / transformers 版本冲突）即停滞或静默回退至慢几十倍的 CPU/Eager</text>
+
+  <!-- Paradigm Break Transition -->
+  <line x1="460" y1="255" x2="460" y2="292" stroke="#0b6e4f" stroke-width="2.4" marker-end="url(#pgArrGreen4)"/>
+  <rect x="220" y="262" width="480" height="22" rx="11" fill="#dcede5" stroke="#0b6e4f" stroke-width="1.1"/>
+  <text x="460" y="276.5" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#08402f">范式破壁：拆掉第三方黑盒库围墙 · 硬件物理拓扑优先（Hardware-First）</text>
+
+  <!-- PANEL 2: PostGround Hardware-First Direct Path -->
+  <rect x="28" y="299" width="864" height="246" rx="10" fill="#16201c" opacity="0.06"/>
+  <rect x="28" y="296" width="864" height="246" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
+  <path d="M 28 306 Q 28 296 38 296 L 882 296 Q 892 296 892 306 L 892 328 L 28 328 Z" fill="url(#pgGreenHdr4)"/>
+  <text x="44" y="317" class="sans" font-size="13" font-weight="700" fill="#ffffff">PostGround 硬件优先直通架构：“只要有算力就可以做后训练”</text>
+  <text x="876" y="317" text-anchor="end" class="mono" font-size="10.5" fill="#c7e8d9">以周计上线 · 零 PYTHON / 零 PYTORCH / 零 RAY</text>
+
+  <!-- Pillar 1 -->
+  <rect x="44" y="340" width="266" height="114" rx="8" fill="#f3faf6" stroke="#8fc3ad" stroke-width="1.2"/>
+  <rect x="54" y="349" width="44" height="18" rx="4" fill="#0b6e4f"/>
+  <text x="76" y="361.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">80%复用</text>
+  <text x="106" y="362" class="sans" font-size="12" font-weight="700" fill="#08402f">纯 Rust 公共底座</text>
+  <circle cx="60" cy="384" r="2.6" fill="#0b6e4f"/>
+  <text x="69" y="388" class="sans" font-size="10.8" fill="#33403b">postground-rl（GRPO/DAPO/R3/TIS）</text>
+  <circle cx="60" cy="405" r="2.6" fill="#0b6e4f"/>
+  <text x="69" y="409" class="sans" font-size="10.8" fill="#33403b">无损 Packing / loss_weight / 分词器</text>
+  <circle cx="60" cy="426" r="2.6" fill="#0b6e4f"/>
+  <text x="69" y="430" class="sans" font-size="10.8" fill="#33403b">确定性 Checkpoint &amp; HF 无损往返</text>
+  <text x="56" y="446" class="sans" font-size="10" font-weight="600" fill="#0b6e4f">切换新芯片几乎零改动直接编译</text>
+
+  <!-- Pillar 2 -->
+  <rect x="327" y="340" width="266" height="114" rx="8" fill="#f2faf8" stroke="#9ecbc5" stroke-width="1.2"/>
+  <rect x="337" y="349" width="44" height="18" rx="4" fill="#0f766e"/>
+  <text x="359" y="361.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">极薄层</text>
+  <text x="389" y="362" class="sans" font-size="12" font-weight="700" fill="#0f5f59">纯 C ABI + HardwareGround</text>
+  <circle cx="343" cy="384" r="2.6" fill="#0f766e"/>
+  <text x="352" y="388" class="sans" font-size="10.8" fill="#33403b">仅接内存/流 + mccl/pccl + 基础 GEMM</text>
+  <circle cx="343" cy="405" r="2.6" fill="#0f766e"/>
+  <text x="352" y="409" class="sans" font-size="10.8" fill="#33403b">0-GPU 离线核收割 / 生成并 SHA-256 锁定</text>
+  <circle cx="343" cy="426" r="2.6" fill="#0f766e"/>
+  <text x="352" y="430" class="sans" font-size="10.8" fill="#33403b">Fail-Loud 计数器实时抓黑盒静默回退</text>
+  <text x="339" y="446" class="sans" font-size="10" font-weight="600" fill="#0f5f59">按物理拓扑（SM/Wave/NUMA）量体裁衣</text>
+
+  <!-- Pillar 3 -->
+  <rect x="610" y="340" width="266" height="114" rx="8" fill="#fdf8f3" stroke="#e3bc91" stroke-width="1.2"/>
+  <rect x="620" y="349" width="44" height="18" rx="4" fill="#b54708"/>
+  <text x="642" y="361.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">双轨门</text>
+  <text x="672" y="362" class="sans" font-size="12" font-weight="700" fill="#9a3c06">离线孪生 + P0–P8 阶段门</text>
+  <circle cx="626" cy="384" r="2.6" fill="#b54708"/>
+  <text x="635" y="388" class="sans" font-size="10.8" fill="#33403b">CPU FP64 孪生对照（rel-L2 &lt; 1e-12）</text>
+  <circle cx="626" cy="405" r="2.6" fill="#b54708"/>
+  <text x="635" y="409" class="sans" font-size="10.8" fill="#33403b">MOCK=1 + 0-GPU CI，上卡前清零 &gt;90% Bug</text>
+  <circle cx="626" cy="426" r="2.6" fill="#b54708"/>
+  <text x="635" y="430" class="sans" font-size="10.8" fill="#33403b">P0 探针 → P3 核 → P4–P7 全流程 → P8</text>
+  <text x="622" y="446" class="sans" font-size="10" font-weight="600" fill="#9a3c06">强制三组数看门狗杜绝主机瓶颈假测试</text>
+
+  <!-- Verified Silicon Strip -->
+  <rect x="44" y="464" width="408" height="66" rx="7" fill="#e8f6f4" stroke="#9ecbc5" stroke-width="1"/>
+  <text x="56" y="483" class="sans" font-size="11.5" font-weight="700" fill="#0f5f59">国产实证 ① · 沐曦 8×C500（MACA / Wave64 · Qwen3.5-9B）</text>
+  <text x="56" y="501" class="sans" font-size="10.6" fill="#23332d">单 NUMA DP8+ZeRO-1 · SFT 53.04% MFU · mcGraph Rollout 132.5×</text>
+  <text x="56" y="519" class="sans" font-size="10.4" font-weight="600" fill="#08402f">外呼 V5.2：9.20B 全参 29.42m（快过 PyTorch 80M LoRA 1.74×）</text>
+
+  <rect x="468" y="464" width="408" height="66" rx="7" fill="#e6f3ec" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="480" y="483" class="sans" font-size="11.5" font-weight="700" fill="#08402f">国产实证 ② · 平头哥 8×M890P（PPU / 39 大 SM · Qwen3.5-35B）</text>
+  <text x="480" y="501" class="sans" font-size="10.6" fill="#23332d">7.2 MB 零 Python ELF · SFT 3.07× FSDP2 · Rollout 3.18× SGLang</text>
+  <text x="480" y="519" class="sans" font-size="10.4" font-weight="600" fill="#08402f">外呼 V5.2：34.66B 全参 22.72m（快过 LoRA 2.25×）· 红线 87.50%</text>
+
+  <!-- Bottom Summary Strip -->
+  <rect x="28" y="553" width="864" height="25" rx="6" fill="#eef3f0" stroke="#c8d8d0" stroke-width="1"/>
+  <text x="460" y="569.5" text-anchor="middle" class="sans" font-size="10.8" fill="#23332d">
+    <tspan font-weight="700" fill="#08402f">核心结论：</tspan>无需苦等 1–2 年生态补全——只要芯片具备真实算力、HBM 带宽与干净底层驱动，数周即可跑出 <tspan font-weight="700" fill="#9a3c06">3× 竞品</tspan> 全参后训练
+  </text>
+</svg>

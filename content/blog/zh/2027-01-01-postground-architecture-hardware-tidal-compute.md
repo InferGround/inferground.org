@@ -121,12 +121,7 @@ featured: true
 
 根本原因不在硬件本身，而在传统开源后训练栈的**多层强耦合依赖墙**：
 
-```text
-传统 RL 适配新芯片的漫长死亡链：
-底层驱动/编译器 → PyTorch 后端对齐 → 通信库补丁 → DeepSpeed / Megatron-Core 魔改
-→ TransformerEngine / FlashAttention 移植 → vLLM / SGLang 推理后端移植
-→ Ray 异构资源适配 → 解决训练/推理双栈版本冲突与显存 Colocate 死锁（耗时 12–24 个月）
-```
+![打破 CUDA 生态枷锁：传统开源 8 层依赖链 vs PostGround 非英伟达硬件优先直通架构](/assets/diagrams/postground-non-nvidia-porting-zh.svg)
 
 只要这条依赖链上任意一环出现缺口——例如 `cuDNN SDPA` 不支持某个 `head_dim=256`、或者 `vLLM` 与训练器 `transformers` 版本冲突、或者通信库缺少某个 FSDP2 异步原语——整条后训练流水线就会陷入停滞或被迫回退到慢几十倍的 CPU/Eager 路径。
 
