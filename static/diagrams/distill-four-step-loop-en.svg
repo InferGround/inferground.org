@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 628" width="920" height="628" role="img" aria-labelledby="title desc">
+  <title id="title">Four-Step Enterprise Forward Distillation and Self-Evolution Engineering Loop</title>
+  <desc id="desc">Shows the four-step closed loop turning bounded workflows and paid API trajectories into sovereign model weights: four-source golden data pipeline with rejection sampling, 9B-35B-A3B sparse open base selection, PostGround 35-minute full-parameter SFT/DPO/GRPO (with single-node 8xM890P 7/16 to 14/16 proof), and InferGround 1/10-cost serving plus overnight Tidal-PostGround self-evolution.</desc>
+  <defs>
+    <pattern id="dsDotGrid2En" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
+    </pattern>
+    <linearGradient id="dsGreenHdr2En" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08402f"/>
+      <stop offset="100%" stop-color="#0b6e4f"/>
+    </linearGradient>
+    <marker id="dsArrGreen2En" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0b6e4f"/>
+    </marker>
+    <marker id="dsArrAmber2En" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b54708"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="920" height="628" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="628" rx="10" fill="url(#dsDotGrid2En)"/>
+
+  <!-- Top Figure Header -->
+  <text x="28" y="33" class="sans" font-size="14" font-weight="700" fill="#16201c">Four-Step Forward Distillation &amp; Self-Evolution Loop · PostGround + InferGround</text>
+  <rect x="668" y="15" width="224" height="24" rx="12" fill="#dcede5" stroke="#9ecbb7" stroke-width="1"/>
+  <text x="780" y="31" text-anchor="middle" class="mono" font-size="10.2" font-weight="600" fill="#08402f">Single 8×M890P · &lt; 35 min E2E</text>
+
+  <!-- STEP 1: Dual-Source Capture & 4-Signal Golden Data -->
+  <rect x="28" y="55" width="778" height="122" rx="10" fill="#16201c" opacity="0.06"/>
+  <rect x="28" y="52" width="778" height="122" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.3"/>
+  <path d="M 28 62 Q 28 52 38 52 L 796 52 Q 806 52 806 62 L 806 82 L 28 82 Z" fill="url(#dsGreenHdr2En)"/>
+  <text x="44" y="71.5" class="sans" font-size="12.2" font-weight="700" fill="#ffffff">Step 1 · Dual-Source Capture &amp; Filtering (Four-Source Golden Data)</text>
+  <text x="792" y="71.5" text-anchor="end" class="mono" font-size="9.6" fill="#c7e8d9">REJECTION SAMPLING · VERIFIER GATED</text>
+
+  <!-- 4 Data Source Cards -->
+  <rect x="42" y="92" width="178" height="72" rx="6" fill="#f3faf6" stroke="#b9d8c9" stroke-width="1"/>
+  <text x="52" y="110" class="sans" font-size="10.6" font-weight="700" fill="#08402f">1. Verified API Traces</text>
+  <text x="52" y="128" class="sans" font-size="9.6" fill="#33403b">Filter hallucinations &amp; errors</text>
+  <text x="52" y="143" class="sans" font-size="9.6" fill="#33403b">Transfer reasoning &amp; tool use</text>
+  <text x="52" y="158" class="mono" font-size="9" font-weight="600" fill="#0b6e4f">→ Cold-start SFT / OPD</text>
+
+  <rect x="232" y="92" width="178" height="72" rx="6" fill="#f2faf8" stroke="#b2dcd6" stroke-width="1"/>
+  <text x="242" y="110" class="sans" font-size="10.6" font-weight="700" fill="#0f5f59">2. Private Business Data</text>
+  <text x="242" y="128" class="sans" font-size="9.6" fill="#33403b">SOPs / tickets / codebases</text>
+  <text x="242" y="143" class="sans" font-size="9.6" fill="#33403b">Tacit know-how never public</text>
+  <text x="242" y="158" class="mono" font-size="9" font-weight="600" fill="#0f766e">→ Full SFT backbone</text>
+
+  <rect x="422" y="92" width="178" height="72" rx="6" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
+  <text x="432" y="110" class="sans" font-size="10.6" font-weight="700" fill="#9a3c06">3. Expert Edits &amp; Prefs</text>
+  <text x="432" y="128" class="sans" font-size="9.6" fill="#33403b">API draft vs expert final</text>
+  <text x="432" y="143" class="sans" font-size="9.6" fill="#33403b">Fixes subtle domain pitfalls</text>
+  <text x="432" y="158" class="mono" font-size="9" font-weight="600" fill="#b54708">→ DPO Chosen/Rejected</text>
+
+  <rect x="612" y="92" width="178" height="72" rx="6" fill="#eef6f2" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="622" y="110" class="sans" font-size="10.6" font-weight="700" fill="#08402f">4. Verifiable Outcomes</text>
+  <text x="622" y="128" class="sans" font-size="9.6" fill="#33403b">Unit tests / 0-violation gates</text>
+  <text x="622" y="143" class="sans" font-size="9.6" fill="#33403b">Conversion &amp; resolution signal</text>
+  <text x="622" y="158" class="mono" font-size="9" font-weight="600" fill="#08402f">→ GRPO / RLVR &gt; Teacher</text>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="417" y1="174" x2="417" y2="201" stroke="#0b6e4f" stroke-width="2" marker-end="url(#dsArrGreen2En)"/>
+  <rect x="242" y="178" width="350" height="19" rx="9.5" fill="#ffffff" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="417" y="191" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#08402f">Filter noise · Build SFT, preference pairs &amp; RLVR rewards</text>
+
+  <!-- STEP 2: Open Sparse Base Selection -->
+  <rect x="28" y="207" width="778" height="84" rx="10" fill="#16201c" opacity="0.06"/>
+  <rect x="28" y="204" width="778" height="84" rx="10" fill="#ffffff" stroke="#9ecbc5" stroke-width="1.3"/>
+  <path d="M 28 214 Q 28 204 38 204 L 796 204 Q 806 204 806 214 L 806 232 L 28 232 Z" fill="#e8f6f4"/>
+  <line x1="28" y1="232" x2="806" y2="232" stroke="#b2dcd6" stroke-width="1"/>
+  <text x="44" y="222" class="sans" font-size="12" font-weight="700" fill="#0f5f59">Step 2 · Pick a Right-Sized Open Sparse Base (9B–35B-A3B)</text>
+  <text x="792" y="222" text-anchor="end" class="mono" font-size="9.6" fill="#0f5f59">SPARSE MOE + LOSSLESS FORMAT</text>
+
+  <rect x="42" y="240" width="368" height="39" rx="6" fill="#f5fbfa" stroke="#b2dcd6" stroke-width="1"/>
+  <text x="54" y="256" class="sans" font-size="10.8" font-weight="700" fill="#0f5f59">Prefer Sparse MoE (e.g., 35B-A3B)</text>
+  <text x="54" y="271" class="sans" font-size="9.8" fill="#33403b">35B capacity memorizes rules; 3B active gives low latency</text>
+
+  <rect x="422" y="240" width="368" height="39" rx="6" fill="#f5fbfa" stroke="#b2dcd6" stroke-width="1"/>
+  <text x="434" y="256" class="sans" font-size="10.8" font-weight="700" fill="#0f5f59">Prevent Silent Format Degradation</text>
+  <text x="434" y="271" class="sans" font-size="9.8" fill="#33403b">Preserve native FP32 sensitive layers &amp; mtp.* speculative heads</text>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="417" y1="288" x2="417" y2="315" stroke="#0b6e4f" stroke-width="2" marker-end="url(#dsArrGreen2En)"/>
+
+  <!-- STEP 3: PostGround Full-Param Post-Training & RLVR -->
+  <rect x="28" y="321" width="778" height="128" rx="10" fill="#16201c" opacity="0.06"/>
+  <rect x="28" y="318" width="778" height="128" rx="10" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.4"/>
+  <path d="M 28 328 Q 28 318 38 318 L 796 318 Q 806 318 806 328 L 806 346 L 28 346 Z" fill="#e6f3ec"/>
+  <line x1="28" y1="346" x2="806" y2="346" stroke="#b9d8c9" stroke-width="1"/>
+  <text x="44" y="336.5" class="sans" font-size="12" font-weight="700" fill="#08402f">Step 3 · PostGround Full-Param Post-Training &amp; RLVR (35-Min Engineering)</text>
+  <text x="792" y="336.5" text-anchor="end" class="mono" font-size="9.6" fill="#08402f">7.2 MB PURE-RUST ELF · C-W ZERO-COPY</text>
+
+  <!-- 3 Post-Training Sub-Stages -->
+  <rect x="42" y="355" width="232" height="36" rx="6" fill="#f3faf6" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="158" y="370" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#08402f">Full SFT (22.72 min)</text>
+  <text x="158" y="384" text-anchor="middle" class="sans" font-size="9.5" fill="#33403b">Absorbs know-how · 2.25× faster than LoRA</text>
+
+  <line x1="274" y1="373" x2="294" y2="373" stroke="#0b6e4f" stroke-width="1.8" marker-end="url(#dsArrGreen2En)"/>
+
+  <rect x="298" y="355" width="232" height="36" rx="6" fill="#f2faf8" stroke="#9ecbc5" stroke-width="1"/>
+  <text x="414" y="370" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#0f5f59">Full DPO (3.19 min)</text>
+  <text x="414" y="384" text-anchor="middle" class="sans" font-size="9.5" fill="#33403b">Aligns expert preferences &amp; zero-tolerance rules</text>
+
+  <line x1="530" y1="373" x2="550" y2="373" stroke="#0b6e4f" stroke-width="1.8" marker-end="url(#dsArrGreen2En)"/>
+
+  <rect x="554" y="355" width="236" height="36" rx="6" fill="#eef6f2" stroke="#0b6e4f" stroke-width="1.1"/>
+  <text x="672" y="370" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#08402f">Online GRPO-R3 / OPD (8.87 min)</text>
+  <text x="672" y="384" text-anchor="middle" class="sans" font-size="9.5" fill="#33403b">Verifiable rewards surpass closed teachers</text>
+
+  <!-- Real Production Proof Strip -->
+  <rect x="42" y="399" width="748" height="38" rx="6" fill="#dcede5" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="416" y="415" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#08402f">Production Proof (Single 8×M890P · Qwen3.5-35B-A3B · 4,280 Real Outbound Dialogues)</text>
+  <text x="416" y="430" text-anchor="middle" class="sans" font-size="9.9" fill="#23332d">Strict red-lines 7/16 (43.75%) → 14/16 (87.50%) · 6 core scenarios 100% · Keeps 60/60 FP32 &amp; mtp.*</text>
+
+  <!-- Connector 3 -> 4 -->
+  <line x1="417" y1="446" x2="417" y2="473" stroke="#0b6e4f" stroke-width="2" marker-end="url(#dsArrGreen2En)"/>
+  <rect x="242" y="450" width="350" height="19" rx="9.5" fill="#ffffff" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="417" y="463" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#08402f">100% lossless native export · 71.93 GB exact reload</text>
+
+  <!-- STEP 4: InferGround Private Serving & Tidal Self-Evolution -->
+  <rect x="28" y="479" width="778" height="104" rx="10" fill="#16201c" opacity="0.06"/>
+  <rect x="28" y="476" width="778" height="104" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1.3"/>
+  <path d="M 28 486 Q 28 476 38 476 L 796 476 Q 806 476 806 486 L 806 504 L 28 504 Z" fill="#fcf3e8"/>
+  <line x1="28" y1="504" x2="806" y2="504" stroke="#e8caa7" stroke-width="1"/>
+  <text x="44" y="494.5" class="sans" font-size="12" font-weight="700" fill="#7c3508">Step 4 · InferGround Private Serving + Overnight Tidal-PostGround Evolution</text>
+  <text x="792" y="494.5" text-anchor="end" class="mono" font-size="9.6" fill="#9a3c06">1/10 COST · DAY SERVE / NIGHT EVOLVE</text>
+
+  <rect x="42" y="513" width="368" height="56" rx="6" fill="#eef6f2" stroke="#b9d8c9" stroke-width="1"/>
+  <text x="54" y="531" class="sans" font-size="10.8" font-weight="700" fill="#08402f">Daytime · InferGround Takes Over 90%+ Traffic</text>
+  <text x="54" y="547" class="sans" font-size="9.8" fill="#33403b">Node-level PD + 4-tier prefix cache + MTP speculative decode</text>
+  <text x="54" y="562" class="sans" font-size="9.6" font-weight="600" fill="#0b6e4f">≤ 1/10 cost of closed APIs · 100% private data &amp; low TTFT</text>
+
+  <rect x="422" y="513" width="368" height="56" rx="6" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
+  <text x="434" y="531" class="sans" font-size="10.8" font-weight="700" fill="#9a3c06">Overnight · Tidal-PostGround Same-Fleet Evolution</text>
+  <text x="434" y="547" class="sans" font-size="9.8" fill="#33403b">Trough nodes switch cleanly into SFT / DPO / GRPO / OPD</text>
+  <text x="434" y="562" class="sans" font-size="9.6" font-weight="600" fill="#b54708">Zero extra training racks · Weights improve every night</text>
+
+  <!-- RIGHT FEEDBACK CHANNEL (Step 4 -> Step 1) -->
+  <path d="M 806 528 L 856 528 L 856 112 L 812 112" fill="none" stroke="#b54708" stroke-width="2.4" marker-end="url(#dsArrAmber2En)"/>
+  <rect x="818" y="242" width="76" height="148" rx="8" fill="#fdf1e4" stroke="#dfa974" stroke-width="1.2"/>
+  <text x="856" y="268" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#9a3c06">Feedback</text>
+  <line x1="830" y1="278" x2="882" y2="278" stroke="#e9cfa9" stroke-width="1"/>
+  <text x="856" y="298" text-anchor="middle" class="sans" font-size="9.8" fill="#574a3e">Hard prod</text>
+  <text x="856" y="314" text-anchor="middle" class="sans" font-size="9.8" fill="#574a3e">edge cases</text>
+  <text x="856" y="333" text-anchor="middle" class="sans" font-size="9.8" fill="#574a3e">+ &lt;10% API</text>
+  <text x="856" y="349" text-anchor="middle" class="sans" font-size="9.8" fill="#574a3e">fallback</text>
+  <text x="856" y="374" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#b54708">↑ FLYWHEEL</text>
+
+  <!-- Bottom Summary Bar -->
+  <rect x="28" y="592" width="864" height="26" rx="6" fill="#eef3f0" stroke="#c8d8d0" stroke-width="1"/>
+  <text x="460" y="609" text-anchor="middle" class="sans" font-size="10.4" fill="#23332d">
+    <tspan font-weight="700" fill="#08402f">End-State:</tspan> With open bases plus PostGround + InferGround, any enterprise can ship weekly iterations and become a <tspan font-weight="700" fill="#9a3c06">sovereign vertical model company</tspan>
+  </text>
+</svg>
