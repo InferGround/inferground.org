@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 568" width="920" height="568" role="img" aria-labelledby="title desc">
-  <title id="title">为什么 InferGround 与 PostGround 跨芯片几乎无障碍：8 层通用栈 vs 80%+20% 驱动级解体</title>
-  <desc id="desc">左右对比传统通用 AI 框架因 8 层强耦合 Python/PyTorch/Ray 栈导致的 O(M×D) 跨芯片移植泥潭，与 InferGround/PostGround 通过 80% 纯 Rust 硬件无关底座、极薄纯 C99 ABI（HardwareGround）及 20% O(1) 硬件专属驱动实现快速跨越 NVIDIA B200、平头哥 M890P、沐曦 C500 的架构机理。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 622" width="920" height="622" role="img" aria-labelledby="title desc">
+  <title id="title">为什么 InferGround 与 PostGround 跨芯片几乎无障碍：8 层通用栈 vs 80%+20% 驱动级解耦</title>
+  <desc id="desc">左右对比传统通用 AI 框架因 8 层强耦合 Python/PyTorch/Ray 栈导致的 O(M×D) 跨芯片移植泥潭，与 InferGround/PostGround 通过 80% 纯 Rust 硬件无关底座、极薄纯 C99 ABI（HardwareGround）及 20% O(1) 硬件专属驱动实现快速跨越 NVIDIA B200、平头哥 M890P、沐曦 C500 与非 SIMT 燧原 L600 四类迥异芯片的架构机理。</desc>
   <defs>
     <pattern id="paDotGrid1" width="20" height="20" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
@@ -23,8 +23,8 @@
   </defs>
 
   <!-- Canvas -->
-  <rect width="920" height="568" rx="10" fill="#f8faf9"/>
-  <rect width="920" height="568" rx="10" fill="url(#paDotGrid1)"/>
+  <rect width="920" height="622" rx="10" fill="#f8faf9"/>
+  <rect width="920" height="622" rx="10" fill="url(#paDotGrid1)"/>
 
   <!-- Top Header -->
   <text x="28" y="33" class="sans" font-size="14.5" font-weight="700" fill="#16201c">为什么跨芯片几乎无障碍？传统 8 层强耦合栈 vs 80%+20% 驱动级解耦</text>
@@ -32,120 +32,126 @@
   <text x="784" y="31" text-anchor="middle" class="mono" font-size="10.4" font-weight="600" fill="#08402f">O(M×D) 泥潭 → O(1) 精准驱动</text>
 
   <!-- LEFT CARD: Traditional 8-Layer Monolith -->
-  <rect x="28" y="55" width="386" height="468" rx="10" fill="#16201c" opacity="0.06"/>
-  <rect x="28" y="52" width="386" height="468" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1.3"/>
+  <rect x="28" y="55" width="386" height="518" rx="10" fill="#16201c" opacity="0.06"/>
+  <rect x="28" y="52" width="386" height="518" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1.3"/>
   <path d="M 28 62 Q 28 52 38 52 L 404 52 Q 414 52 414 62 L 414 84 L 28 84 Z" fill="url(#paAmberHdr1)"/>
   <text x="44" y="73" class="sans" font-size="12.8" font-weight="700" fill="#ffffff">传统通用框架：8 层强耦合移植墙</text>
   <text x="398" y="73" text-anchor="end" class="mono" font-size="9.8" fill="#fde7cf">12–24 个月</text>
 
-  <!-- 8 Tightly Coupled Bricks -->
-  <rect x="44" y="96" width="354" height="36" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
-  <text x="56" y="118.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">01 · Python / GIL 运行时与依赖冲突墙</text>
-  <text x="386" y="118.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">transformers 冲突</text>
+  <!-- 8 Tightly Coupled Bricks (h=40, step=47) -->
+  <rect x="44" y="96" width="354" height="40" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="56" y="120.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">01 · Python / GIL 运行时与依赖冲突墙</text>
+  <text x="386" y="120.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">transformers 冲突</text>
 
-  <rect x="44" y="138" width="354" height="36" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
-  <text x="56" y="160.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">02 · Ray 分布式编排与跨进程权重同步</text>
-  <text x="386" y="160.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">Colocate OOM</text>
+  <rect x="44" y="143" width="354" height="40" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="56" y="167.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">02 · Ray 分布式编排与跨进程权重同步</text>
+  <text x="386" y="167.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">Colocate OOM</text>
 
-  <rect x="44" y="180" width="354" height="36" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
-  <text x="56" y="202.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">03 · vLLM / SGLang 独立推理框架移植</text>
-  <text x="386" y="202.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">第二套全栈</text>
+  <rect x="44" y="190" width="354" height="40" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="56" y="214.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">03 · vLLM / SGLang 独立推理框架移植</text>
+  <text x="386" y="214.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">第二套全栈</text>
 
-  <rect x="44" y="222" width="354" height="36" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
-  <text x="56" y="244.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">04 · Megatron-Core / DeepSpeed / FSDP2</text>
-  <text x="386" y="244.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">魔改并行模板</text>
+  <rect x="44" y="237" width="354" height="40" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="56" y="261.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">04 · Megatron-Core / DeepSpeed / FSDP2</text>
+  <text x="386" y="261.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">魔改并行模板</text>
 
-  <rect x="44" y="264" width="354" height="36" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
-  <text x="56" y="286.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">05 · TransformerEngine / FlashAttn 黑盒</text>
-  <text x="386" y="286.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">静默回退 CPU</text>
+  <rect x="44" y="284" width="354" height="40" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="56" y="308.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">05 · TransformerEngine / FlashAttn 黑盒</text>
+  <text x="386" y="308.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">静默回退 CPU</text>
 
-  <rect x="44" y="306" width="354" height="36" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
-  <text x="56" y="328.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">06 · PyTorch 数千个动态图通用算子</text>
-  <text x="386" y="328.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">Autograd 税</text>
+  <rect x="44" y="331" width="354" height="40" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="56" y="355.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">06 · PyTorch 数千个动态图通用算子</text>
+  <text x="386" y="355.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">Autograd 税</text>
 
-  <rect x="44" y="348" width="354" height="36" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
-  <text x="56" y="370.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">07 · 强绑 NVIDIA 习惯的集合通信补丁</text>
-  <text x="386" y="370.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">强行套 TP/FSDP</text>
+  <rect x="44" y="378" width="354" height="40" rx="6" fill="#fffaf4" stroke="#e3bc91" stroke-width="1"/>
+  <text x="56" y="402.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">07 · 强绑 NVIDIA 习惯的集合通信补丁</text>
+  <text x="386" y="402.5" text-anchor="end" class="mono" font-size="9.5" fill="#9a3c06">强行套 TP/FSDP</text>
 
-  <rect x="44" y="390" width="354" height="36" rx="6" fill="#fdf1e4" stroke="#b54708" stroke-width="1.1"/>
-  <text x="56" y="412.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">08 · 底层芯片驱动与编译器工具链</text>
-  <text x="386" y="412.5" text-anchor="end" class="mono" font-size="9.5" fill="#7c3508">仅此一层涉硬件</text>
+  <rect x="44" y="425" width="354" height="40" rx="6" fill="#fdf1e4" stroke="#b54708" stroke-width="1.1"/>
+  <text x="56" y="449.5" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">08 · 底层芯片驱动与编译器工具链</text>
+  <text x="386" y="449.5" text-anchor="end" class="mono" font-size="9.5" fill="#7c3508">仅此一层涉硬件</text>
 
   <!-- Left Diagnostic Callout -->
-  <rect x="44" y="438" width="354" height="68" rx="7" fill="#fdf1e4" stroke="#dfa974" stroke-width="1"/>
-  <text x="56" y="458" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">症结：90% 障碍根本不是芯片差异，而是软件税！</text>
-  <text x="56" y="477" class="sans" font-size="10.4" fill="#574a3e">每换一种新芯片，01–07 层全部牵一发而动全身；</text>
-  <text x="56" y="494" class="sans" font-size="10.4" fill="#574a3e">强迫非英伟达芯片假装 CUDA，结果耗时 1–2 年仍低效。</text>
+  <rect x="44" y="478" width="354" height="78" rx="7" fill="#fdf1e4" stroke="#dfa974" stroke-width="1"/>
+  <text x="56" y="499" class="sans" font-size="11.2" font-weight="700" fill="#7c3508">症结：90% 障碍根本不是芯片差异，而是软件税！</text>
+  <text x="56" y="519" class="sans" font-size="10.4" fill="#574a3e">每换一种新芯片（尤以非 SIMT 架构为甚），01–07 层</text>
+  <text x="56" y="538" class="sans" font-size="10.4" fill="#574a3e">全部牵一发而动全身，耗时 1–2 年仍陷低效泥潭。</text>
 
   <!-- RIGHT CARD: InferGround / PostGround 80% + 20% Decoupled Architecture -->
-  <rect x="430" y="55" width="462" height="468" rx="10" fill="#16201c" opacity="0.06"/>
-  <rect x="430" y="52" width="462" height="468" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
+  <rect x="430" y="55" width="462" height="518" rx="10" fill="#16201c" opacity="0.06"/>
+  <rect x="430" y="52" width="462" height="518" rx="10" fill="#ffffff" stroke="#8fc3ad" stroke-width="1.4"/>
   <path d="M 430 62 Q 430 52 440 52 L 882 52 Q 892 52 892 62 L 892 84 L 430 84 Z" fill="url(#paGreenHdr1)"/>
   <text x="446" y="73" class="sans" font-size="12.8" font-weight="700" fill="#ffffff">InferGround / PostGround：80% 共享 + 20% 驱动</text>
   <text x="876" y="73" text-anchor="end" class="mono" font-size="9.8" fill="#c7e8d9">以周计落地</text>
 
   <!-- 80% Pure Rust Hardware-Agnostic Core -->
-  <rect x="446" y="96" width="430" height="122" rx="8" fill="#f3faf6" stroke="#0b6e4f" stroke-width="1.3"/>
+  <rect x="446" y="96" width="430" height="120" rx="8" fill="#f3faf6" stroke="#0b6e4f" stroke-width="1.3"/>
   <rect x="458" y="106" width="84" height="20" rx="4" fill="#0b6e4f"/>
   <text x="500" y="119.5" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" fill="#ffffff">80% 零改动</text>
   <text x="552" y="120" class="sans" font-size="12.5" font-weight="700" fill="#08402f">纯 Rust 硬件无关公共底座</text>
 
-  <rect x="458" y="135" width="198" height="72" rx="6" fill="#ffffff" stroke="#b9d8c9" stroke-width="1"/>
-  <text x="468" y="152" class="sans" font-size="10.8" font-weight="700" fill="#08402f">InferGround 推理侧共享</text>
-  <text x="468" y="169" class="sans" font-size="10" fill="#33403b">OpenAI/Anthropic API · 分词器</text>
-  <text x="468" y="184" class="sans" font-size="10" fill="#33403b">持续批调度 · 四级 Prefix Cache</text>
-  <text x="468" y="199" class="sans" font-size="10" fill="#33403b">Grammar 掩码 · 投机解码控制流</text>
+  <rect x="458" y="134" width="198" height="72" rx="6" fill="#ffffff" stroke="#b9d8c9" stroke-width="1"/>
+  <text x="468" y="151" class="sans" font-size="10.8" font-weight="700" fill="#08402f">InferGround 推理侧共享</text>
+  <text x="468" y="168" class="sans" font-size="10" fill="#33403b">OpenAI/Anthropic API · 分词器</text>
+  <text x="468" y="183" class="sans" font-size="10" fill="#33403b">持续批调度 · 多级 Prefix Cache</text>
+  <text x="468" y="198" class="sans" font-size="10" fill="#33403b">Grammar 掩码 · 投机解码控制流</text>
 
-  <rect x="666" y="135" width="198" height="72" rx="6" fill="#ffffff" stroke="#b9d8c9" stroke-width="1"/>
-  <text x="676" y="152" class="sans" font-size="10.8" font-weight="700" fill="#08402f">PostGround 后训练侧共享</text>
-  <text x="676" y="169" class="sans" font-size="10" fill="#33403b">GRPO/DAPO/DPO/R3/TIS 数学核心</text>
-  <text x="676" y="184" class="sans" font-size="10" fill="#33403b">C-D 无损 Packing &amp; loss_weight</text>
-  <text x="676" y="199" class="sans" font-size="10" fill="#33403b">TITO 会话 · 确定性 Ckpt &amp; HF 导出</text>
+  <rect x="666" y="134" width="198" height="72" rx="6" fill="#ffffff" stroke="#b9d8c9" stroke-width="1"/>
+  <text x="676" y="151" class="sans" font-size="10.8" font-weight="700" fill="#08402f">PostGround 后训练侧共享</text>
+  <text x="676" y="168" class="sans" font-size="10" fill="#33403b">GRPO/DAPO/DPO/R3/TIS 数学核心</text>
+  <text x="676" y="183" class="sans" font-size="10" fill="#33403b">C-D 无损 Packing &amp; loss_weight</text>
+  <text x="676" y="198" class="sans" font-size="10" fill="#33403b">TITO 会话 · 确定性 Ckpt &amp; HF 导出</text>
 
   <!-- Ultra-Thin Pure C ABI / HardwareGround Seam -->
-  <line x1="661" y1="218" x2="661" y2="236" stroke="#0b6e4f" stroke-width="2" marker-end="url(#paArrGreen1)"/>
-  <rect x="446" y="239" width="430" height="58" rx="8" fill="#e8f6f4" stroke="#0f766e" stroke-width="1.3"/>
-  <rect x="458" y="248" width="112" height="19" rx="4" fill="#0f766e"/>
-  <text x="514" y="261" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">HardwareGround</text>
-  <text x="578" y="261.5" class="sans" font-size="11.8" font-weight="700" fill="#0f5f59">极薄纯 C99 ABI 接缝（零 Python/PyTorch）</text>
-  <text x="458" y="284" class="sans" font-size="10.4" fill="#23332d">仅收敛为 ~10–15 组物理原语（GEMM / Attn / MoE / Comm / 融合核）+ hg-verify 三道门</text>
+  <line x1="661" y1="216" x2="661" y2="233" stroke="#0b6e4f" stroke-width="2" marker-end="url(#paArrGreen1)"/>
+  <rect x="446" y="236" width="430" height="58" rx="8" fill="#e8f6f4" stroke="#0f766e" stroke-width="1.3"/>
+  <rect x="458" y="245" width="112" height="19" rx="4" fill="#0f766e"/>
+  <text x="514" y="258" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">HardwareGround</text>
+  <text x="578" y="258.5" class="sans" font-size="11.8" font-weight="700" fill="#0f5f59">极薄纯 C99 ABI 接缝（零 Python/PyTorch）</text>
+  <text x="458" y="281" class="sans" font-size="10.3" fill="#23332d">仅收敛为 ~10–15 组物理原语（GEMM / Attn / MoE / Comm / 融合核）+ hg-verify 三道门</text>
 
-  <!-- Connector to 3 Hardware Drivers -->
-  <line x1="514" y1="297" x2="514" y2="318" stroke="#0b6e4f" stroke-width="1.8" marker-end="url(#paArrGreen1)"/>
-  <line x1="661" y1="297" x2="661" y2="318" stroke="#0b6e4f" stroke-width="1.8" marker-end="url(#paArrGreen1)"/>
-  <line x1="808" y1="297" x2="808" y2="318" stroke="#0b6e4f" stroke-width="1.8" marker-end="url(#paArrGreen1)"/>
+  <!-- Connectors to 2x2 Hardware Drivers Grid -->
+  <line x1="551" y1="294" x2="551" y2="313" stroke="#0b6e4f" stroke-width="1.8" marker-end="url(#paArrGreen1)"/>
+  <line x1="771" y1="294" x2="771" y2="313" stroke="#0b6e4f" stroke-width="1.8" marker-end="url(#paArrGreen1)"/>
 
-  <!-- 20% Hardware-Specific Drivers (3 Real Proven Targets) -->
-  <rect x="446" y="322" width="136" height="106" rx="7" fill="#eef6f2" stroke="#8fc3ad" stroke-width="1.1"/>
-  <text x="514" y="341" text-anchor="middle" class="sans" font-size="11.4" font-weight="700" fill="#08402f">8× NVIDIA B200</text>
-  <text x="514" y="357" text-anchor="middle" class="mono" font-size="9.2" fill="#5a6661">SM100 · NVLink 5</text>
-  <text x="514" y="376" text-anchor="middle" class="sans" font-size="10" fill="#33403b">EP8+DP8 · Mega MoE</text>
-  <text x="514" y="394" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#08402f">DPO 3.80× / SFT 3.46×</text>
-  <text x="514" y="413" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#0b6e4f">推理 1.12×–1.63×</text>
+  <!-- 20% Hardware-Specific Drivers: 2x2 Grid (4 Real Proven Platforms) -->
+  <!-- Row 1 Col 1: NVIDIA B200 -->
+  <rect x="446" y="317" width="210" height="74" rx="7" fill="#eef6f2" stroke="#8fc3ad" stroke-width="1.1"/>
+  <text x="551" y="335" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#08402f">8× NVIDIA B200（SIMT）</text>
+  <text x="551" y="350" text-anchor="middle" class="mono" font-size="9" fill="#5a6661">SM100 · Warp32 · NVLink 5</text>
+  <text x="551" y="366" text-anchor="middle" class="mono" font-size="9.6" font-weight="700" fill="#08402f">DPO 3.80× / SFT 3.46×</text>
+  <text x="551" y="381" text-anchor="middle" class="mono" font-size="9.3" font-weight="600" fill="#0b6e4f">推理 1.12×–1.63× · EP8+DP8</text>
 
-  <rect x="593" y="322" width="136" height="106" rx="7" fill="#e8f6f4" stroke="#9ecbc5" stroke-width="1.1"/>
-  <text x="661" y="341" text-anchor="middle" class="sans" font-size="11.4" font-weight="700" fill="#0f5f59">8× 平头哥 M890P</text>
-  <text x="661" y="357" text-anchor="middle" class="mono" font-size="9.2" fill="#4f6d6a">39大SM · 144G HBM</text>
-  <text x="661" y="376" text-anchor="middle" class="sans" font-size="10" fill="#33403b">7.2 MB 零 Python ELF</text>
-  <text x="661" y="394" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#0f5f59">SFT 3.07× / RL 3.18×</text>
-  <text x="661" y="413" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#0f766e">PD 推理 1.73×–4.78×</text>
+  <!-- Row 1 Col 2: T-Head M890P -->
+  <rect x="666" y="317" width="210" height="74" rx="7" fill="#e8f6f4" stroke="#9ecbc5" stroke-width="1.1"/>
+  <text x="771" y="335" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#0f5f59">8× 平头哥 M890P（SIMT）</text>
+  <text x="771" y="350" text-anchor="middle" class="mono" font-size="9" fill="#4f6d6a">39大SM · 144G HBM · 零Python</text>
+  <text x="771" y="366" text-anchor="middle" class="mono" font-size="9.6" font-weight="700" fill="#0f5f59">SFT 3.07× / RL 3.18×</text>
+  <text x="771" y="381" text-anchor="middle" class="mono" font-size="9.3" font-weight="600" fill="#0f766e">PD 推理 1.73×–4.78×</text>
 
-  <rect x="740" y="322" width="136" height="106" rx="7" fill="#fdf8f3" stroke="#dfa974" stroke-width="1.1"/>
-  <text x="808" y="341" text-anchor="middle" class="sans" font-size="11.4" font-weight="700" fill="#9a3c06">8× 沐曦 C500</text>
-  <text x="808" y="357" text-anchor="middle" class="mono" font-size="9.2" fill="#7c5d41">MACA · Wave64</text>
-  <text x="808" y="376" text-anchor="middle" class="sans" font-size="10" fill="#33403b">单 NUMA DP8+ZeRO-1</text>
-  <text x="808" y="394" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#9a3c06">53.04%–55.6% MFU</text>
-  <text x="808" y="413" text-anchor="middle" class="mono" font-size="9.8" font-weight="600" fill="#b54708">mcGraph 132.5×</text>
+  <!-- Row 2 Col 1: MetaX C500 -->
+  <rect x="446" y="401" width="210" height="74" rx="7" fill="#fdf8f3" stroke="#dfa974" stroke-width="1.1"/>
+  <text x="551" y="419" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#9a3c06">8× 沐曦 C500（SIMT）</text>
+  <text x="551" y="434" text-anchor="middle" class="mono" font-size="9" fill="#7c5d41">MACA · Wave64 · 单NUMA DP8</text>
+  <text x="551" y="450" text-anchor="middle" class="mono" font-size="9.6" font-weight="700" fill="#9a3c06">53.04%–55.6% MFU</text>
+  <text x="551" y="465" text-anchor="middle" class="mono" font-size="9.3" font-weight="600" fill="#b54708">mcGraph 132.5× · 全参快1.74×</text>
+
+  <!-- Row 2 Col 2: Enflame L600 (Tier-2 Non-SIMT DSA!) -->
+  <rect x="666" y="401" width="210" height="74" rx="7" fill="#eef4fb" stroke="#8ab0d9" stroke-width="1.2"/>
+  <text x="771" y="419" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#164675">8× 燧原 L600（非 SIMT）</text>
+  <text x="771" y="434" text-anchor="middle" class="mono" font-size="9" fill="#466584">TTCU410 · 24-CP/DMCE · TCLE</text>
+  <text x="771" y="450" text-anchor="middle" class="mono" font-size="9.6" font-weight="700" fill="#164675">753B GLM-5.3 · 97.1% BF16</text>
+  <text x="771" y="465" text-anchor="middle" class="mono" font-size="9.1" font-weight="600" fill="#1e5a96">1.56–9.83× SGLang · +47% vLLM</text>
 
   <!-- Right Verification Shield Box -->
-  <rect x="446" y="438" width="430" height="68" rx="7" fill="#dcede5" stroke="#8fc3ad" stroke-width="1"/>
-  <text x="458" y="458" class="sans" font-size="11.2" font-weight="700" fill="#08402f">离线清零 + Fail-Loud：把跨硬件联调变成确定性工程</text>
-  <text x="458" y="477" class="sans" font-size="10.4" fill="#23332d">CPU FP64 孪生 (&lt;1e-12) + 0-GPU CI 上卡前清零 &gt;90% 逻辑 Bug；</text>
-  <text x="458" y="494" class="sans" font-size="10.4" fill="#23332d">AI 辅助核收割/生成 + 零开销派发计数，第一时间抓黑盒静默回退。</text>
+  <rect x="446" y="486" width="430" height="70" rx="7" fill="#dcede5" stroke="#8fc3ad" stroke-width="1"/>
+  <text x="458" y="506" class="sans" font-size="11.2" font-weight="700" fill="#08402f">离线清零 + Fail-Loud：把跨硬件联调变成确定性工程</text>
+  <text x="458" y="526" class="sans" font-size="10.4" fill="#23332d">CPU FP64 孪生 (&lt;1e-12) + 0-GPU CI 上卡前清零 &gt;90% 逻辑 Bug；</text>
+  <text x="458" y="544" class="sans" font-size="10.4" fill="#23332d">AI 辅助核收割/生成 + 三道门自动验收，连非 SIMT 芯片也一次闭环。</text>
 
   <!-- Bottom Takeaway Bar -->
-  <rect x="28" y="534" width="864" height="24" rx="6" fill="#eef3f0" stroke="#c8d8d0" stroke-width="1"/>
-  <text x="460" y="550" text-anchor="middle" class="sans" font-size="10.8" fill="#23332d">
-    <tspan font-weight="700" fill="#08402f">核心洞察：</tspan>跨芯片之所以“基本无障碍”，不是靠更聪明的通用框架，而是彻底拆掉了 7 层臃肿中间栈，直面底层物理原语
+  <rect x="28" y="584" width="864" height="26" rx="6" fill="#eef3f0" stroke="#c8d8d0" stroke-width="1"/>
+  <text x="460" y="601" text-anchor="middle" class="sans" font-size="10.8" fill="#23332d">
+    <tspan font-weight="700" fill="#08402f">核心洞察：</tspan>跨越四类迥异芯片（含非 SIMT 燧原 L600）几乎无障碍，靠的不是更聪明的通用框架，而是彻底拆掉了 7 层臃肿中间栈
   </text>
 </svg>

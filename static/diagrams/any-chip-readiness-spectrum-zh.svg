@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 622" width="920" height="622" role="img" aria-labelledby="title desc">
   <title id="title">任意 AI 加速卡物理极限可达性：四项最小硬件前提与三类芯片适配光谱</title>
-  <desc id="desc">展示决定任意 AI 加速卡能否借助 InferGround 与 PostGround 达到自身可达物理极限的四项最小硬件与驱动前提，以及 SIMT 类 GPU、脉动阵列/Cube+Vector NPU/TPU、封闭黑盒栈三类硬件的适配光谱与真实边界。</desc>
+  <desc id="desc">展示决定任意 AI 加速卡能否借助 InferGround 与 PostGround 达到自身可达物理极限的四项最小硬件与驱动前提，以及第一梯队 SIMT 类 GPU（B200/M890P/C500 已实证）、第二梯队非 SIMT DSA/NPU/TPU（燧原 L600 已实证 753B GLM-5.3 与 HardwareGround 三道门）、第三梯队封闭黑盒栈的适配光谱与真实边界。</desc>
   <defs>
     <pattern id="paDotGrid2" width="20" height="20" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#d5dfd9" opacity="0.7"/>
@@ -40,11 +40,11 @@
   <text x="44" y="71" class="sans" font-size="13" font-weight="700" fill="#ffffff">四张物理入场券：任意芯片接入并逼近自身物理极限的最小前提</text>
   <text x="876" y="71" text-anchor="end" class="mono" font-size="10" fill="#c7e8d9">4 MINIMAL HARDWARE &amp; DRIVER PREREQUISITES</text>
 
-  <!-- 4 Prerequisite Sub-cards (w=198, gap=14 -> x=44, 256, 468, 680; 680+198=878) -->
+  <!-- 4 Prerequisite Sub-cards -->
   <rect x="44" y="94" width="198" height="68" rx="7" fill="#f3faf6" stroke="#b9d8c9" stroke-width="1"/>
   <text x="54" y="113" class="sans" font-size="11.2" font-weight="700" fill="#08402f">① 开放的内核编程通路</text>
   <text x="54" y="131" class="sans" font-size="10.2" fill="#33403b">允许编写与编译自定义融合核</text>
-  <text x="54" y="148" class="sans" font-size="9.8" fill="#5a6661">CUDA/MACA/SAIL/HIP/AscendC</text>
+  <text x="54" y="148" class="sans" font-size="9.3" fill="#5a6661">CUDA/MACA/SAIL/TCLE/AscendC</text>
 
   <rect x="256" y="94" width="198" height="68" rx="7" fill="#f2faf8" stroke="#b2dcd6" stroke-width="1"/>
   <text x="266" y="113" class="sans" font-size="11.2" font-weight="700" fill="#0f5f59">② 显式内存与异步流</text>
@@ -54,7 +54,7 @@
   <rect x="468" y="94" width="198" height="68" rx="7" fill="#f3faf6" stroke="#b9d8c9" stroke-width="1"/>
   <text x="478" y="113" class="sans" font-size="11.2" font-weight="700" fill="#08402f">③ 可用 GEMM 与通信</text>
   <text x="478" y="131" class="sans" font-size="10.2" fill="#33403b">高算力矩阵乘 + 卡间集合通信</text>
-  <text x="478" y="148" class="sans" font-size="9.8" fill="#5a6661">NCCL/PCCL/MCCL/RCCL/HCCL</text>
+  <text x="478" y="148" class="sans" font-size="9.3" fill="#5a6661">NCCL/PCCL/MCCL/TFCCL/HCCL</text>
 
   <rect x="680" y="94" width="198" height="68" rx="7" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
   <text x="690" y="113" class="sans" font-size="11.2" font-weight="700" fill="#9a3c06">④ 可观测与确定性执行</text>
@@ -70,8 +70,8 @@
   <text x="166" y="218.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#08402f">四项全满足 · SIMT</text>
 
   <line x1="460" y1="202" x2="460" y2="232" stroke="#0f766e" stroke-width="2" marker-end="url(#paArrTeal2)"/>
-  <rect x="382" y="206" width="156" height="18" rx="9" fill="#dff3f0" stroke="#9ecbc5" stroke-width="1"/>
-  <text x="460" y="218.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#0f5f59">四项满足 · 非 SIMT 架构</text>
+  <rect x="372" y="206" width="176" height="18" rx="9" fill="#dff3f0" stroke="#9ecbc5" stroke-width="1"/>
+  <text x="460" y="218.5" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#0f5f59">四项满足 · 非 SIMT 已破冰</text>
 
   <line x1="754" y1="202" x2="754" y2="232" stroke="#b54708" stroke-width="2" marker-end="url(#paArrAmber2)"/>
   <rect x="688" y="206" width="132" height="18" rx="9" fill="#fdf1e4" stroke="#dfa974" stroke-width="1"/>
@@ -82,7 +82,7 @@
   <rect x="28" y="237" width="276" height="278" rx="10" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.4"/>
   <rect x="28" y="237" width="276" height="6" rx="3" fill="#0b6e4f"/>
 
-  <text x="42" y="266" class="sans" font-size="13.5" font-weight="700" fill="#08402f">第一梯队 · SIMT 类 GPU</text>
+  <text x="42" y="266" class="sans" font-size="13.2" font-weight="700" fill="#08402f">第一梯队 · SIMT 类 GPU</text>
   <rect x="218" y="250" width="72" height="20" rx="10" fill="#dcede5"/>
   <text x="254" y="263.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#08402f">已真机实证</text>
   <text x="42" y="285" class="mono" font-size="10" fill="#5a6661">B200 · M890P · C500 · AMD ROCm</text>
@@ -91,50 +91,50 @@
   <text x="166" y="313" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#08402f">数周落地 · 逼近 85%–95% 可达上界</text>
 
   <circle cx="50" cy="342" r="2.6" fill="#0b6e4f"/>
-  <text x="60" y="346" class="sans" font-size="11" fill="#33403b">80% Rust 控制面与 RL 零改动复用</text>
+  <text x="60" y="346" class="sans" font-size="10.6" fill="#33403b">80% Rust 控制面与 RL 零改动复用</text>
   <circle cx="50" cy="368" r="2.6" fill="#0b6e4f"/>
-  <text x="60" y="372" class="sans" font-size="11" fill="#33403b">底层编程模型高度同构（Warp/Wave）</text>
+  <text x="60" y="372" class="sans" font-size="10.6" fill="#33403b">底层编程模型高度同构（Warp/Wave）</text>
   <circle cx="50" cy="394" r="2.6" fill="#0b6e4f"/>
-  <text x="60" y="398" class="sans" font-size="11" fill="#33403b">动态 MoE 路由与变长 Packing 顺畅</text>
+  <text x="60" y="398" class="sans" font-size="10.6" fill="#33403b">动态 MoE 路由与变长 Packing 顺畅</text>
   <circle cx="50" cy="420" r="2.6" fill="#0b6e4f"/>
-  <text x="60" y="424" class="sans" font-size="11" fill="#33403b">可离线收割 FLA / DeepGEMM 等核</text>
+  <text x="60" y="424" class="sans" font-size="10.6" fill="#33403b">可离线收割 FLA / DeepGEMM 等核</text>
 
   <rect x="42" y="446" width="248" height="54" rx="6" fill="#f3faf6" stroke="#b9d8c9" stroke-width="1"/>
-  <text x="166" y="465" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#08402f">结论：推理 + 全流程后训练全面通吃</text>
-  <text x="166" y="483" text-anchor="middle" class="sans" font-size="10" fill="#33403b">已在三大不同微架构上稳定跑出 3×+ 竞品</text>
+  <text x="166" y="465" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#08402f">结论：推理 + 全流程后训练全面通吃</text>
+  <text x="166" y="483" text-anchor="middle" class="sans" font-size="9.8" fill="#33403b">已在三大 SIMT 微架构稳定跑出 3×+ 竞品</text>
 
-  <!-- TIER 2: Systolic / Cube+Vector / Static-Graph NPU & TPU -->
+  <!-- TIER 2: Non-SIMT DSA / NPU / TPU / ASIC (NOW PROVEN ON ENFLAME L600!) -->
   <rect x="322" y="240" width="276" height="278" rx="10" fill="#16201c" opacity="0.06"/>
-  <rect x="322" y="237" width="276" height="278" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <rect x="322" y="237" width="276" height="278" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
   <rect x="322" y="237" width="276" height="6" rx="3" fill="#0f766e"/>
 
-  <text x="336" y="266" class="sans" font-size="12.2" font-weight="700" fill="#0f5f59">第二梯队 · NPU / TPU / ASIC</text>
-  <rect x="520" y="250" width="66" height="20" rx="10" fill="#dff3f0"/>
-  <text x="553" y="263.5" text-anchor="middle" class="mono" font-size="9.2" font-weight="700" fill="#0f5f59">完全可达</text>
-  <text x="336" y="285" class="mono" font-size="10" fill="#4f6d6a">昇腾 Ascend · TPU · Trainium 等</text>
+  <text x="336" y="266" class="sans" font-size="12" font-weight="700" fill="#0f5f59">第二梯队 · 非 SIMT / NPU</text>
+  <rect x="504" y="250" width="82" height="20" rx="10" fill="#dff3f0"/>
+  <text x="545" y="263.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#0f5f59">L600 已实证</text>
+  <text x="336" y="285" class="mono" font-size="9.6" fill="#4f6d6a">燧原 L600 (TTCU410) · 昇腾 · TPU</text>
 
   <rect x="336" y="296" width="248" height="26" rx="5" fill="#e8f6f4" stroke="#b2dcd6" stroke-width="1"/>
-  <text x="460" y="313" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#0f5f59">数周至 1–2 月 · 经 HardwareGround 适配</text>
+  <text x="460" y="313" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#0f5f59">已破冰实证 · 经 HardwareGround 过门</text>
 
   <circle cx="344" cy="342" r="2.6" fill="#0f766e"/>
-  <text x="354" y="346" class="sans" font-size="11" fill="#33403b">上层 80% Rust 调度/RL/验证仍零改动</text>
+  <text x="354" y="346" class="sans" font-size="10.3" fill="#33403b">80% Rust 底座零改动（L600 零 Python）</text>
   <circle cx="344" cy="368" r="2.6" fill="#0f766e"/>
-  <text x="354" y="372" class="sans" font-size="11" fill="#33403b">需按 Cube/Vector 显式片上 DMA 重排</text>
+  <text x="354" y="372" class="sans" font-size="10.3" fill="#33403b">L600 过三道门：97.1% BF16 / 80.5% HBM</text>
   <circle cx="344" cy="394" r="2.6" fill="#0f766e"/>
-  <text x="354" y="398" class="sans" font-size="11" fill="#33403b">静态图架构需做 Shape 分桶与权重重排</text>
+  <text x="354" y="398" class="sans" font-size="10.3" fill="#33403b">须顺应 DMCE/Cube DMA + 静态图分桶</text>
   <circle cx="344" cy="420" r="2.6" fill="#0f766e"/>
-  <text x="354" y="424" class="sans" font-size="11" fill="#33403b">利用 hg_weight_repack 释放私有布局</text>
+  <text x="354" y="424" class="sans" font-size="10.1" fill="#33403b">L600 推理 1.56–9.83× SGLang / +47% vLLM</text>
 
   <rect x="336" y="446" width="248" height="54" rx="6" fill="#f0f9f7" stroke="#b2dcd6" stroke-width="1"/>
-  <text x="460" y="465" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#0f5f59">结论：同样可逼近自身物理上限</text>
-  <text x="460" y="483" text-anchor="middle" class="sans" font-size="10" fill="#33403b">底部 20% 须顺应原生执行模型做内核共设</text>
+  <text x="460" y="465" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#0f5f59">结论：非 SIMT 架构已真机证伪偏见</text>
+  <text x="460" y="483" text-anchor="middle" class="sans" font-size="9.8" fill="#33403b">L600 推理已达屋顶；后训练同契约可达</text>
 
   <!-- TIER 3: Sealed Black-Box / Broken Drivers -->
   <rect x="616" y="240" width="276" height="278" rx="10" fill="#16201c" opacity="0.06"/>
   <rect x="616" y="237" width="276" height="278" rx="10" fill="#ffffff" stroke="#dfa974" stroke-width="1.3"/>
   <rect x="616" y="237" width="276" height="6" rx="3" fill="#b54708"/>
 
-  <text x="630" y="266" class="sans" font-size="13.5" font-weight="700" fill="#7c3508">第三梯队 · 封闭黑盒 / 缺陷栈</text>
+  <text x="630" y="266" class="sans" font-size="13.2" font-weight="700" fill="#7c3508">第三梯队 · 封闭黑盒 / 缺陷栈</text>
   <rect x="812" y="250" width="66" height="20" rx="10" fill="#fdf1e4"/>
   <text x="845" y="263.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#9a3c06">物理硬墙</text>
   <text x="630" y="285" class="mono" font-size="10" fill="#7c5d41">禁止自定义核 · 驱动锁死/损坏</text>
@@ -143,22 +143,22 @@
   <text x="754" y="313" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#9a3c06">无法触及物理极限（需厂商先解封）</text>
 
   <circle cx="638" cy="342" r="2.6" fill="#b54708"/>
-  <text x="648" y="346" class="sans" font-size="11" fill="#33403b">完全封锁自定义融合核与底层 ISA</text>
+  <text x="648" y="346" class="sans" font-size="10.6" fill="#33403b">完全封锁自定义融合核与底层 ISA</text>
   <circle cx="638" cy="368" r="2.6" fill="#b54708"/>
-  <text x="648" y="372" class="sans" font-size="11" fill="#33403b">驱动每步强制 Host 同步或频繁死锁</text>
+  <text x="648" y="372" class="sans" font-size="10.6" fill="#33403b">驱动每步强制 Host 同步或频繁死锁</text>
   <circle cx="638" cy="394" r="2.6" fill="#b54708"/>
-  <text x="648" y="398" class="sans" font-size="11" fill="#33403b">缺乏可用通信库或硬件数值损坏</text>
+  <text x="648" y="398" class="sans" font-size="10.6" fill="#33403b">缺乏可用通信库或硬件数值损坏</text>
   <circle cx="638" cy="420" r="2.6" fill="#b54708"/>
-  <text x="648" y="424" class="sans" font-size="11" fill="#33403b">严苛动态图后训练受制于硬死板硬件</text>
+  <text x="648" y="424" class="sans" font-size="10.6" fill="#33403b">严苛动态图后训练受制于硬死板硬件</text>
 
   <rect x="630" y="446" width="248" height="54" rx="6" fill="#fdf8f3" stroke="#e9cfa9" stroke-width="1"/>
-  <text x="754" y="465" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#7c3508">诚实边界：软件无法绕过坏驱动</text>
-  <text x="754" y="483" text-anchor="middle" class="sans" font-size="10" fill="#574a3e">hg-verify 三道门会直接暴露并拒收此类栈</text>
+  <text x="754" y="465" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#7c3508">诚实边界：软件无法绕过坏驱动</text>
+  <text x="754" y="483" text-anchor="middle" class="sans" font-size="9.8" fill="#574a3e">hg-verify 三道门会直接暴露并拒收此类栈</text>
 
   <!-- Bottom Scientific Verdict Bar -->
   <rect x="28" y="530" width="864" height="78" rx="8" fill="#eef3f0" stroke="#b2c3ba" stroke-width="1.1"/>
   <text x="460" y="553" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#08402f">
-    科学定论：不是软件魔法，而是可复现的“物理极限提取方法论”
+    科学定论：不是软件魔法，而是经 SIMT 与非 SIMT（燧原 L600）双重实证的物理极限方法论
   </text>
   <text x="460" y="574" text-anchor="middle" class="sans" font-size="10.8" fill="#23332d">
     软件变不出芯片没有的 HBM 带宽或 FLOPS；但只要满足上述四项最小前提，
